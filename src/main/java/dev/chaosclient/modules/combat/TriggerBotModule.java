@@ -9,7 +9,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.EntityHitResult;
 
 public final class TriggerBotModule extends ClientModule {
-    private static final float REQUIRED_ATTACK_STRENGTH = 0.92F;
+    private static final float REQUIRED_ATTACK_STRENGTH = 0.98F;
 
     public TriggerBotModule() {
         super(
