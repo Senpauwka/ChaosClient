@@ -10,6 +10,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 
 public final class ScaffoldModule extends ClientModule {
     private static final int PLACE_DELAY_TICKS = 3;
@@ -57,7 +58,7 @@ public final class ScaffoldModule extends ClientModule {
             return;
         }
 
-        int blockSlot = findBlockSlot(player.getInventory().selected, player);
+        int blockSlot = findBlockSlot(player.getInventory().getSelectedSlot(), player);
         if (blockSlot < 0) {
             return;
         }
@@ -67,14 +68,18 @@ public final class ScaffoldModule extends ClientModule {
             return;
         }
 
-        int previousSlot = player.getInventory().selected;
+        int previousSlot = player.getInventory().getSelectedSlot();
         try {
-            player.getInventory().selected = blockSlot;
+            player.getInventory().setSelectedSlot(blockSlot);
+            client.getConnection().send(new ServerboundSetCarriedItemPacket(blockSlot));
             client.gameMode.useItemOn(player, InteractionHand.MAIN_HAND, placementHit);
             player.swing(InteractionHand.MAIN_HAND);
             placeCooldown = PLACE_DELAY_TICKS;
         } finally {
-            player.getInventory().selected = previousSlot;
+            player.getInventory().setSelectedSlot(previousSlot);
+            if (previousSlot != blockSlot) {
+                client.getConnection().send(new ServerboundSetCarriedItemPacket(previousSlot));
+            }
         }
     }
 
