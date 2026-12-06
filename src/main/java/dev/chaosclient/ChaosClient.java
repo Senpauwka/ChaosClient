@@ -7,7 +7,6 @@ import dev.chaosclient.gui.ChaosScreen;
 import dev.chaosclient.modules.movement.AutoJumpModule;
 import dev.chaosclient.modules.movement.AutoSprintModule;
 import dev.chaosclient.modules.player.ChatMacroModule;
-import dev.chaosclient.modules.trolling.SnowballPrankModule;
 import dev.chaosclient.modules.world.CoordinatesModule;
 import dev.chaosclient.modules.world.DirectionModule;
 import net.fabricmc.api.ClientModInitializer;
@@ -28,7 +27,6 @@ public final class ChaosClient implements ClientModInitializer {
     private static KeyMapping openGuiKey;
     private static KeyMapping toggleAutoSprintKey;
     private static KeyMapping sendChatMacroKey;
-    private static KeyMapping snowballPrankKey;
 
     @Override
     public void onInitializeClient() {
@@ -37,7 +35,6 @@ public final class ChaosClient implements ClientModInitializer {
         MODULES.register(new CoordinatesModule());
         MODULES.register(new DirectionModule());
         MODULES.register(new ChatMacroModule());
-        MODULES.register(new SnowballPrankModule());
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
@@ -61,13 +58,6 @@ public final class ChaosClient implements ClientModInitializer {
                 "key.chaosclient.send_chat_macro",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_H,
-                category
-        ));
-
-        snowballPrankKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.chaosclient.snowball_prank",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_G,
                 category
         ));
 
@@ -116,13 +106,6 @@ public final class ChaosClient implements ClientModInitializer {
                 ClientModule module = MODULES.getModule("ChatMacro");
                 if (module instanceof ChatMacroModule chatMacro) {
                     chatMacro.sendNextMessage(client);
-                }
-            }
-
-            while (snowballPrankKey.consumeClick()) {
-                ClientModule module = MODULES.getModule("SnowballPrank");
-                if (module instanceof SnowballPrankModule snowballPrank) {
-                    snowballPrank.throwAtTarget(client);
                 }
             }
 
