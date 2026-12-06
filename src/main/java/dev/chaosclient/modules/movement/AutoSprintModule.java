@@ -1,27 +1,17 @@
 package dev.chaosclient.modules.movement;
 
+import dev.chaosclient.core.ClientModule;
+import dev.chaosclient.core.ModuleCategory;
 import net.minecraft.client.Minecraft;
 
-public final class AutoSprintModule {
-    private static boolean enabled;
-
-    private AutoSprintModule() {
+public final class AutoSprintModule extends ClientModule {
+    public AutoSprintModule() {
+        super("AutoSprint", "Automatically sprint while moving forward", ModuleCategory.MOVEMENT);
     }
 
-    public static boolean isEnabled() {
-        return enabled;
-    }
-
-    public static void setEnabled(boolean value) {
-        enabled = value;
-    }
-
-    public static void toggle() {
-        enabled = !enabled;
-    }
-
-    public static void tick(Minecraft client) {
-        if (!enabled || client.player == null || client.player.input == null) {
+    @Override
+    protected void onTick(Minecraft client) {
+        if (client.player == null || client.player.input == null) {
             return;
         }
 
