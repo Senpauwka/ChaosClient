@@ -6,9 +6,9 @@ import dev.chaosclient.core.ModuleManager;
 import dev.chaosclient.gui.ChaosScreen;
 import dev.chaosclient.modules.movement.AutoJumpModule;
 import dev.chaosclient.modules.movement.AutoSprintModule;
+import dev.chaosclient.modules.player.ChatMacroModule;
 import dev.chaosclient.modules.world.CoordinatesModule;
 import dev.chaosclient.modules.world.DirectionModule;
-import dev.chaosclient.modules.trolling.FakeChatModule;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -26,6 +26,7 @@ public final class ChaosClient implements ClientModInitializer {
 
     private static KeyMapping openGuiKey;
     private static KeyMapping toggleAutoSprintKey;
+    private static KeyMapping sendChatMacroKey;
 
     @Override
     public void onInitializeClient() {
@@ -33,7 +34,7 @@ public final class ChaosClient implements ClientModInitializer {
         MODULES.register(new AutoJumpModule());
         MODULES.register(new CoordinatesModule());
         MODULES.register(new DirectionModule());
-        MODULES.register(new FakeChatModule());
+        MODULES.register(new ChatMacroModule());
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
@@ -50,6 +51,13 @@ public final class ChaosClient implements ClientModInitializer {
                 "key.chaosclient.toggle_autosprint",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_V,
+                category
+        ));
+
+        sendChatMacroKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.send_chat_macro",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_H,
                 category
         ));
 
@@ -78,18 +86,6 @@ public final class ChaosClient implements ClientModInitializer {
                 }
         );
 
-        HudElementRegistry.addLast(
-                Identifier.fromNamespaceAndPath(MOD_ID, "fake_chat"),
-                (graphics, deltaTracker) -> {
-                    ClientModule module = MODULES.getModule("FakeChat");
-                    net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
-                    if (module != null && module.isEnabled() && client.player != null) {
-                        String message = ((FakeChatModule) module).getCurrentMessage();
-                        graphics.text(client.font, message, 6, 32, 0xFFFFB74D, true);
-                    }
-                }
-        );
-
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openGuiKey.consumeClick()) {
                 if (client.screen == null) {
@@ -106,9 +102,16 @@ public final class ChaosClient implements ClientModInitializer {
                 }
             }
 
+            while (sendChatMacroKey.consumeClick()) {
+                ClientModule module = MODULES.getModule("ChatMacro");
+                if (module instanceof ChatMacroModule chatMacro) {
+                    chatMacro.sendNextMessage(client);
+                }
+            }
+
             MODULES.tick(client);
         });
 
-        LOGGER.info("Chaos Client {} initialized", "0.8.0");
+        LOGGER.info("Chaos Client {} initialized", "1.0.0");
     }
 }
