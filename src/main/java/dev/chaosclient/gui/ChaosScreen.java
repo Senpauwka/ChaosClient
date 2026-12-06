@@ -1,15 +1,19 @@
 package dev.chaosclient.gui;
 
-import dev.chaosclient.modules.movement.AutoSprintModule;
+import dev.chaosclient.ChaosClient;
+import dev.chaosclient.core.ClientModule;
+import dev.chaosclient.core.ModuleCategory;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+import java.util.List;
+
 public final class ChaosScreen extends Screen {
     private static final int RED = 0xFFE53945;
     private static final int MUTED = 0xFF9A9A9A;
-    private String selectedCategory = "Movement";
+    private ModuleCategory selectedCategory = ModuleCategory.MOVEMENT;
 
     public ChaosScreen() {
         super(Component.literal("Chaos Client"));
@@ -20,30 +24,36 @@ public final class ChaosScreen extends Screen {
         int left = this.width / 2 - 170;
         int top = this.height / 2 - 105;
 
-        addRenderableWidget(categoryButton("Combat", left + 14, top + 48, "Combat"));
-        addRenderableWidget(categoryButton("Movement", left + 96, top + 48, "Movement"));
-        addRenderableWidget(categoryButton("World", left + 178, top + 48, "World"));
-        addRenderableWidget(categoryButton("Trolling", left + 260, top + 48, "Trolling"));
+        addRenderableWidget(categoryButton(ModuleCategory.COMBAT, left + 14, top + 48));
+        addRenderableWidget(categoryButton(ModuleCategory.MOVEMENT, left + 96, top + 48));
+        addRenderableWidget(categoryButton(ModuleCategory.WORLD, left + 178, top + 48));
+        addRenderableWidget(categoryButton(ModuleCategory.TROLLING, left + 260, top + 48));
 
-        Button sprintButton = Button.builder(sprintLabel(), button -> {
-            AutoSprintModule.toggle();
-            button.setMessage(sprintLabel());
-        }).bounds(left + 14, top + 132, 150, 22).build();
-        addRenderableWidget(sprintButton);
+        List<ClientModule> modules = ChaosClient.MODULES.getModules(selectedCategory);
+        int moduleY = top + 132;
+        for (ClientModule module : modules) {
+            addRenderableWidget(Button.builder(moduleLabel(module), button -> {
+                module.toggle();
+                button.setMessage(moduleLabel(module));
+            }).bounds(left + 14, moduleY, 190, 22).build());
+            moduleY += 26;
+        }
 
         addRenderableWidget(Button.builder(Component.literal("Close"), button -> onClose())
                 .bounds(left + 250, top + 174, 76, 20)
                 .build());
     }
 
-    private Component sprintLabel() {
-        return Component.literal("AutoSprint: " + (AutoSprintModule.isEnabled() ? "ON" : "OFF"));
+    private Button categoryButton(ModuleCategory category, int x, int y) {
+        return Button.builder(Component.literal(category.getDisplayName()), button -> {
+            selectedCategory = category;
+            clearWidgets();
+            init();
+        }).bounds(x, y, 78, 20).build();
     }
 
-    private Button categoryButton(String label, int x, int y, String category) {
-        return Button.builder(Component.literal(label), button -> {
-            selectedCategory = category;
-        }).bounds(x, y, 78, 20).build();
+    private Component moduleLabel(ClientModule module) {
+        return Component.literal(module.getName() + ": " + (module.isEnabled() ? "ON" : "OFF"));
     }
 
     @Override
@@ -58,13 +68,18 @@ public final class ChaosScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
 
         graphics.text(this.font, "CHAOS CLIENT", left + 14, top + 14, 0xFFFFFFFF, true);
-        graphics.text(this.font, "0.3.0  /  CLIENT BUILD", left + 14, top + 29, MUTED, false);
-        graphics.text(this.font, "CATEGORY: " + selectedCategory.toUpperCase(), left + 14, top + 101, RED, true);
+        graphics.text(this.font, "0.4.0  /  MODULE SYSTEM", left + 14, top + 29, MUTED, false);
+        graphics.text(this.font, "CATEGORY: " + selectedCategory.getDisplayName().toUpperCase(), left + 14, top + 101, RED, true);
 
-        if ("Movement".equals(selectedCategory)) {
-            graphics.text(this.font, "AutoSprint - sprint while moving forward", left + 14, top + 116, 0xFFE0E0E0, false);
+        List<ClientModule> modules = ChaosClient.MODULES.getModules(selectedCategory);
+        if (modules.isEmpty()) {
+            graphics.text(this.font, "No modules in this category yet.", left + 14, top + 116, 0xFFE0E0E0, false);
         } else {
-            graphics.text(this.font, "Modules for this category are coming next.", left + 14, top + 116, 0xFFE0E0E0, false);
+            int descriptionY = top + 160;
+            for (ClientModule module : modules) {
+                graphics.text(this.font, module.getDescription(), left + 14, descriptionY, 0xFFE0E0E0, false);
+                descriptionY += 12;
+            }
         }
 
         graphics.text(this.font, "Right Shift  -  toggle interface", left + 14, top + 187, MUTED, false);
