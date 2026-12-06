@@ -4,6 +4,7 @@ public enum ModuleCategory {
     COMBAT("Combat"),
     MOVEMENT("Movement"),
     WORLD("World"),
+    PLAYER("Player"),
     TROLLING("Trolling");
 
     private final String displayName;
