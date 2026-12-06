@@ -13,7 +13,7 @@ import java.util.List;
 public final class ChaosScreen extends Screen {
     private static final int RED = 0xFFE53945;
     private static final int MUTED = 0xFF9A9A9A;
-    private ModuleCategory selectedCategory = ModuleCategory.MOVEMENT;
+    private ModuleCategory selectedCategory = ModuleCategory.WORLD;
 
     public ChaosScreen() {
         super(Component.literal("Chaos Client"));
@@ -68,7 +68,7 @@ public final class ChaosScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
 
         graphics.text(this.font, "CHAOS CLIENT", left + 14, top + 14, 0xFFFFFFFF, true);
-        graphics.text(this.font, "0.6.0  /  MOVEMENT MODULES", left + 14, top + 29, MUTED, false);
+        graphics.text(this.font, "0.7.0  /  WORLD MODULES", left + 14, top + 29, MUTED, false);
         graphics.text(this.font, "CATEGORY: " + selectedCategory.getDisplayName().toUpperCase(), left + 14, top + 101, RED, true);
 
         List<ClientModule> modules = ChaosClient.MODULES.getModules(selectedCategory);
