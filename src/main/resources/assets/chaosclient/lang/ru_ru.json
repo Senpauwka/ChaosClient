@@ -7,5 +7,6 @@
   "key.chaosclient.toggle_scaffold": "Переключить Scaffold (автоблоки под ногами)",
   "key.chaosclient.toggle_waterwalk": "Переключить WaterWalk (хождение по воде)",
   "key.chaosclient.perform_momentum_roll": "Выполнить MomentumRoll (усиленный перекат)",
-  "key.chaosclient.send_chat_macro": "Отправить сообщение в игровой чат"
+  "key.chaosclient.send_chat_macro": "Отправить сообщение в игровой чат",
+  "key.chaosclient.wall_cling": "Удерживать стену: Shift, оттолкнуться: Пробел"
 }

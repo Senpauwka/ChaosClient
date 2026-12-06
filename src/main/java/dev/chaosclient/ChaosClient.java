@@ -9,6 +9,7 @@ import dev.chaosclient.modules.combat.TriggerBotModule;
 import dev.chaosclient.modules.movement.AutoJumpModule;
 import dev.chaosclient.modules.movement.AutoSprintModule;
 import dev.chaosclient.modules.movement.MomentumRollModule;
+import dev.chaosclient.modules.movement.WallClingModule;
 import dev.chaosclient.modules.movement.WaterWalkModule;
 import dev.chaosclient.modules.player.ChatMacroModule;
 import dev.chaosclient.modules.world.CoordinatesModule;
@@ -46,6 +47,7 @@ public final class ChaosClient implements ClientModInitializer {
         MODULES.register(new AutoJumpModule());
         MODULES.register(new WaterWalkModule());
         MODULES.register(new MomentumRollModule());
+        MODULES.register(new WallClingModule());
         MODULES.register(new CoordinatesModule());
         MODULES.register(new DirectionModule());
         MODULES.register(new ScaffoldModule());
@@ -197,6 +199,6 @@ public final class ChaosClient implements ClientModInitializer {
             MODULES.tick(client);
         });
 
-        LOGGER.info("Chaos Client {} initialized", "1.5.0");
+        LOGGER.info("Chaos Client {} initialized", "1.6.0");
     }
 }
