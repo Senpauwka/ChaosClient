@@ -13,7 +13,7 @@ import java.util.List;
 public final class ChaosScreen extends Screen {
     private static final int RED = 0xFFE53945;
     private static final int MUTED = 0xFF9A9A9A;
-    private ModuleCategory selectedCategory = ModuleCategory.WORLD;
+    private ModuleCategory selectedCategory = ModuleCategory.PLAYER;
 
     public ChaosScreen() {
         super(Component.literal("Chaos Client"));
@@ -24,10 +24,10 @@ public final class ChaosScreen extends Screen {
         int left = this.width / 2 - 170;
         int top = this.height / 2 - 105;
 
-        addRenderableWidget(categoryButton(ModuleCategory.COMBAT, left + 14, top + 48));
-        addRenderableWidget(categoryButton(ModuleCategory.MOVEMENT, left + 96, top + 48));
-        addRenderableWidget(categoryButton(ModuleCategory.WORLD, left + 178, top + 48));
-        addRenderableWidget(categoryButton(ModuleCategory.TROLLING, left + 260, top + 48));
+        ModuleCategory[] categories = ModuleCategory.values();
+        for (int i = 0; i < categories.length; i++) {
+            addRenderableWidget(categoryButton(categories[i], left + 12 + i * 64, top + 48));
+        }
 
         List<ClientModule> modules = ChaosClient.MODULES.getModules(selectedCategory);
         int moduleY = top + 132;
@@ -49,7 +49,7 @@ public final class ChaosScreen extends Screen {
             selectedCategory = category;
             clearWidgets();
             init();
-        }).bounds(x, y, 78, 20).build();
+        }).bounds(x, y, 60, 20).build();
     }
 
     private Component moduleLabel(ClientModule module) {
@@ -68,7 +68,7 @@ public final class ChaosScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
 
         graphics.text(this.font, "CHAOS CLIENT", left + 14, top + 14, 0xFFFFFFFF, true);
-        graphics.text(this.font, "0.9.0  /  CLIENT MODULES", left + 14, top + 29, MUTED, false);
+        graphics.text(this.font, "1.0.0  /  WORLD & PLAYER INTERACTIONS", left + 14, top + 29, MUTED, false);
         graphics.text(this.font, "CATEGORY: " + selectedCategory.getDisplayName().toUpperCase(), left + 14, top + 101, RED, true);
 
         List<ClientModule> modules = ChaosClient.MODULES.getModules(selectedCategory);
@@ -82,7 +82,7 @@ public final class ChaosScreen extends Screen {
             }
         }
 
-        graphics.text(this.font, "Right Shift: GUI  |  V: AutoSprint", left + 14, top + 187, MUTED, false);
+        graphics.text(this.font, "Right Shift: GUI  |  V: AutoSprint  |  H: ChatMacro", left + 14, top + 187, MUTED, false);
     }
 
     @Override
