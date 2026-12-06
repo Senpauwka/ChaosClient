@@ -2,6 +2,7 @@ package dev.chaosclient;
 
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.chaosclient.gui.ChaosScreen;
+import dev.chaosclient.modules.movement.AutoSprintModule;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -38,8 +39,10 @@ public final class ChaosClient implements ClientModInitializer {
                     client.setScreen(null);
                 }
             }
+
+            AutoSprintModule.tick(client);
         });
 
-        LOGGER.info("Chaos Client {} initialized", "0.2.0");
+        LOGGER.info("Chaos Client {} initialized", "0.3.0");
     }
 }
