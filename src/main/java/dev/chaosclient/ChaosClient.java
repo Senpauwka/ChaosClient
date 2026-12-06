@@ -11,6 +11,7 @@ import dev.chaosclient.modules.movement.AutoSprintModule;
 import dev.chaosclient.modules.player.ChatMacroModule;
 import dev.chaosclient.modules.world.CoordinatesModule;
 import dev.chaosclient.modules.world.DirectionModule;
+import dev.chaosclient.modules.world.ScaffoldModule;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -31,6 +32,7 @@ public final class ChaosClient implements ClientModInitializer {
     private static KeyMapping sendChatMacroKey;
     private static KeyMapping toggleProjectileAimKey;
     private static KeyMapping toggleTriggerBotKey;
+    private static KeyMapping toggleScaffoldKey;
 
     @Override
     public void onInitializeClient() {
@@ -40,6 +42,7 @@ public final class ChaosClient implements ClientModInitializer {
         MODULES.register(new AutoJumpModule());
         MODULES.register(new CoordinatesModule());
         MODULES.register(new DirectionModule());
+        MODULES.register(new ScaffoldModule());
         MODULES.register(new ChatMacroModule());
 
         KeyMapping.Category category = KeyMapping.Category.register(
@@ -71,6 +74,13 @@ public final class ChaosClient implements ClientModInitializer {
                 "key.chaosclient.toggle_triggerbot",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_K,
+                category
+        ));
+
+        toggleScaffoldKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.toggle_scaffold",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_L,
                 category
         ));
 
@@ -136,6 +146,13 @@ public final class ChaosClient implements ClientModInitializer {
                 }
             }
 
+            while (toggleScaffoldKey.consumeClick()) {
+                ClientModule module = MODULES.getModule("Scaffold");
+                if (module != null) {
+                    module.toggle();
+                }
+            }
+
             while (sendChatMacroKey.consumeClick()) {
                 ClientModule module = MODULES.getModule("ChatMacro");
                 if (module instanceof ChatMacroModule chatMacro) {
@@ -146,6 +163,6 @@ public final class ChaosClient implements ClientModInitializer {
             MODULES.tick(client);
         });
 
-        LOGGER.info("Chaos Client {} initialized", "1.2.0");
+        LOGGER.info("Chaos Client {} initialized", "1.3.0");
     }
 }
