@@ -35,7 +35,7 @@ public final class ChaosScreen extends Screen {
             addRenderableWidget(Button.builder(moduleLabel(module), button -> {
                 module.toggle();
                 button.setMessage(moduleLabel(module));
-            }).bounds(left + 14, moduleY, 190, 22).build());
+            }).bounds(left + 14, moduleY, 142, 22).build());
             moduleY += 26;
         }
 
@@ -68,17 +68,17 @@ public final class ChaosScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
 
         graphics.text(this.font, "CHAOS CLIENT", left + 14, top + 14, 0xFFFFFFFF, true);
-        graphics.text(this.font, "0.5.0  /  MODULE SYSTEM", left + 14, top + 29, MUTED, false);
+        graphics.text(this.font, "0.6.0  /  MOVEMENT MODULES", left + 14, top + 29, MUTED, false);
         graphics.text(this.font, "CATEGORY: " + selectedCategory.getDisplayName().toUpperCase(), left + 14, top + 101, RED, true);
 
         List<ClientModule> modules = ChaosClient.MODULES.getModules(selectedCategory);
         if (modules.isEmpty()) {
             graphics.text(this.font, "No modules in this category yet.", left + 14, top + 116, 0xFFE0E0E0, false);
         } else {
-            int descriptionY = top + 160;
+            int descriptionY = top + 138;
             for (ClientModule module : modules) {
-                graphics.text(this.font, module.getDescription(), left + 14, descriptionY, 0xFFE0E0E0, false);
-                descriptionY += 12;
+                graphics.text(this.font, module.getDescription(), left + 164, descriptionY, 0xFFE0E0E0, false);
+                descriptionY += 26;
             }
         }
 
