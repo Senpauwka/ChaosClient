@@ -5,5 +5,6 @@
   "key.chaosclient.toggle_projectile_aim": "Переключить ProjectileAim",
   "key.chaosclient.toggle_triggerbot": "Переключить TriggerBot (автоатака)",
   "key.chaosclient.toggle_scaffold": "Переключить Scaffold (автоблоки под ногами)",
+  "key.chaosclient.toggle_waterwalk": "Переключить WaterWalk (хождение по воде)",
   "key.chaosclient.send_chat_macro": "Отправить сообщение в игровой чат"
 }
