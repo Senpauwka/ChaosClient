@@ -6,9 +6,11 @@ import dev.chaosclient.core.ModuleManager;
 import dev.chaosclient.gui.ChaosScreen;
 import dev.chaosclient.modules.movement.AutoJumpModule;
 import dev.chaosclient.modules.movement.AutoSprintModule;
+import dev.chaosclient.modules.world.CoordinatesModule;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
@@ -27,6 +29,7 @@ public final class ChaosClient implements ClientModInitializer {
     public void onInitializeClient() {
         MODULES.register(new AutoSprintModule());
         MODULES.register(new AutoJumpModule());
+        MODULES.register(new CoordinatesModule());
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
@@ -45,6 +48,28 @@ public final class ChaosClient implements ClientModInitializer {
                 GLFW.GLFW_KEY_V,
                 category
         ));
+
+        HudElementRegistry.addLast(
+                Identifier.fromNamespaceAndPath(MOD_ID, "coordinates"),
+                (graphics, deltaTracker) -> {
+                    ClientModule module = MODULES.getModule("Coordinates");
+                    if (module == null || !module.isEnabled()) {
+                        return;
+                    }
+
+                    String coordinates = ((CoordinatesModule) module).getCoordinates(net.minecraft.client.Minecraft.getInstance());
+                    if (!coordinates.isEmpty()) {
+                        graphics.text(
+                                net.minecraft.client.Minecraft.getInstance().font,
+                                coordinates,
+                                6,
+                                6,
+                                0xFFE53945,
+                                true
+                        );
+                    }
+                }
+        );
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openGuiKey.consumeClick()) {
@@ -65,6 +90,6 @@ public final class ChaosClient implements ClientModInitializer {
             MODULES.tick(client);
         });
 
-        LOGGER.info("Chaos Client {} initialized", "0.6.0");
+        LOGGER.info("Chaos Client {} initialized", "0.7.0");
     }
 }
