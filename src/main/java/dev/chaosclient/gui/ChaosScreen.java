@@ -68,7 +68,7 @@ public final class ChaosScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
 
         graphics.text(this.font, "CHAOS CLIENT", left + 14, top + 14, 0xFFFFFFFF, true);
-        graphics.text(this.font, "1.0.0  /  WORLD & PLAYER INTERACTIONS", left + 14, top + 29, MUTED, false);
+        graphics.text(this.font, "1.1.0  /  WORLD & PLAYER INTERACTIONS", left + 14, top + 29, MUTED, false);
         graphics.text(this.font, "CATEGORY: " + selectedCategory.getDisplayName().toUpperCase(), left + 14, top + 101, RED, true);
 
         List<ClientModule> modules = ChaosClient.MODULES.getModules(selectedCategory);
@@ -82,7 +82,7 @@ public final class ChaosScreen extends Screen {
             }
         }
 
-        graphics.text(this.font, "Right Shift: GUI  |  V: AutoSprint  |  H: ChatMacro", left + 14, top + 187, MUTED, false);
+        graphics.text(this.font, "Right Shift: GUI  |  V: AutoSprint  |  J: ProjectileAim", left + 14, top + 187, MUTED, false);
     }
 
     @Override
