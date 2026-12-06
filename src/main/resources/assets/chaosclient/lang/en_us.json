@@ -2,6 +2,5 @@
   "key.category.chaosclient.main": "Chaos Client",
   "key.chaosclient.open_gui": "Open ClickGUI",
   "key.chaosclient.toggle_autosprint": "Toggle AutoSprint",
-  "key.chaosclient.send_chat_macro": "Send chat macro",
-  "key.chaosclient.snowball_prank": "Throw snowball or egg at player"
+  "key.chaosclient.send_chat_macro": "Send chat macro"
 }
