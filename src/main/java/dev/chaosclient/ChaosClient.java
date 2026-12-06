@@ -7,6 +7,7 @@ import dev.chaosclient.gui.ChaosScreen;
 import dev.chaosclient.modules.movement.AutoJumpModule;
 import dev.chaosclient.modules.movement.AutoSprintModule;
 import dev.chaosclient.modules.world.CoordinatesModule;
+import dev.chaosclient.modules.world.DirectionModule;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -30,6 +31,7 @@ public final class ChaosClient implements ClientModInitializer {
         MODULES.register(new AutoSprintModule());
         MODULES.register(new AutoJumpModule());
         MODULES.register(new CoordinatesModule());
+        MODULES.register(new DirectionModule());
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
@@ -50,23 +52,26 @@ public final class ChaosClient implements ClientModInitializer {
         ));
 
         HudElementRegistry.addLast(
-                Identifier.fromNamespaceAndPath(MOD_ID, "coordinates"),
+                Identifier.fromNamespaceAndPath(MOD_ID, "world_info"),
                 (graphics, deltaTracker) -> {
-                    ClientModule module = MODULES.getModule("Coordinates");
-                    if (module == null || !module.isEnabled()) {
-                        return;
+                    net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
+                    ClientModule coordinatesModule = MODULES.getModule("Coordinates");
+                    ClientModule directionModule = MODULES.getModule("Direction");
+                    int y = 6;
+
+                    if (coordinatesModule != null && coordinatesModule.isEnabled()) {
+                        String coordinates = ((CoordinatesModule) coordinatesModule).getCoordinates(client);
+                        if (!coordinates.isEmpty()) {
+                            graphics.text(client.font, coordinates, 6, y, 0xFFE53945, true);
+                            y += 12;
+                        }
                     }
 
-                    String coordinates = ((CoordinatesModule) module).getCoordinates(net.minecraft.client.Minecraft.getInstance());
-                    if (!coordinates.isEmpty()) {
-                        graphics.text(
-                                net.minecraft.client.Minecraft.getInstance().font,
-                                coordinates,
-                                6,
-                                6,
-                                0xFFE53945,
-                                true
-                        );
+                    if (directionModule != null && directionModule.isEnabled()) {
+                        String direction = ((DirectionModule) directionModule).getDirection(client);
+                        if (!direction.isEmpty()) {
+                            graphics.text(client.font, direction, 6, y, 0xFFE53945, true);
+                        }
                     }
                 }
         );
@@ -90,6 +95,6 @@ public final class ChaosClient implements ClientModInitializer {
             MODULES.tick(client);
         });
 
-        LOGGER.info("Chaos Client {} initialized", "0.7.0");
+        LOGGER.info("Chaos Client {} initialized", "0.8.0");
     }
 }
