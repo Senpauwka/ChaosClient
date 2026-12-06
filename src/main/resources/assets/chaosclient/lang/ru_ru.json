@@ -1,5 +1,6 @@
 {
   "key.category.chaosclient.main": "Chaos Client",
   "key.chaosclient.open_gui": "Открыть ClickGUI",
-  "key.chaosclient.toggle_autosprint": "Переключить AutoSprint"
+  "key.chaosclient.toggle_autosprint": "Переключить AutoSprint",
+  "key.chaosclient.send_chat_macro": "Отправить сообщение в игровой чат"
 }
