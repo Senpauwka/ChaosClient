@@ -9,5 +9,6 @@
   "key.chaosclient.perform_momentum_roll": "Выполнить MomentumRoll (усиленный перекат)",
   "key.chaosclient.send_chat_macro": "Отправить сообщение в игровой чат",
   "key.chaosclient.wall_cling": "Удерживать стену: Shift, оттолкнуться: Пробел",
-  "key.chaosclient.toggle_autoshield": "Переключить AutoShield (автоблок щитом)"
+  "key.chaosclient.toggle_autoshield": "Переключить AutoShield (автоблок щитом)",
+  "key.chaosclient.toggle_autotool": "Переключить AutoTool (автовыбор инструмента)"
 }

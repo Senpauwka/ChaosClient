@@ -13,6 +13,7 @@ import dev.chaosclient.modules.movement.MomentumRollModule;
 import dev.chaosclient.modules.movement.WallClingModule;
 import dev.chaosclient.modules.movement.WaterWalkModule;
 import dev.chaosclient.modules.player.ChatMacroModule;
+import dev.chaosclient.modules.world.AutoToolModule;
 import dev.chaosclient.modules.world.CoordinatesModule;
 import dev.chaosclient.modules.world.DirectionModule;
 import dev.chaosclient.modules.world.ScaffoldModule;
@@ -53,6 +54,7 @@ public final class ChaosClient implements ClientModInitializer {
         MODULES.register(new CoordinatesModule());
         MODULES.register(new DirectionModule());
         MODULES.register(new ScaffoldModule());
+        MODULES.register(new AutoToolModule());
         MODULES.register(new ChatMacroModule());
 
         KeyMapping.Category category = KeyMapping.Category.register(
@@ -201,6 +203,6 @@ public final class ChaosClient implements ClientModInitializer {
             MODULES.tick(client);
         });
 
-        LOGGER.info("Chaos Client {} initialized", "1.7.0");
+        LOGGER.info("Chaos Client {} initialized", "1.8.0");
     }
 }

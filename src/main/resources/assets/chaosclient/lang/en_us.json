@@ -9,5 +9,6 @@
   "key.chaosclient.perform_momentum_roll": "Perform MomentumRoll",
   "key.chaosclient.send_chat_macro": "Send chat macro",
   "key.chaosclient.wall_cling": "Wall cling: hold Shift, wall jump: Space",
-  "key.chaosclient.toggle_autoshield": "Toggle AutoShield"
+  "key.chaosclient.toggle_autoshield": "Toggle AutoShield",
+  "key.chaosclient.toggle_autotool": "Toggle AutoTool"
 }
