@@ -42,7 +42,7 @@ public final class ChaosScreen extends Screen {
         int left = this.width / 2 - 170;
         int top = this.height / 2 - 105;
 
-        graphics.fill(left, top, left + 340, top + 205, 0xF0101014);
+        graphics.fill(left, top, left + 340, top + 42, 0xF0101014);
         graphics.fill(left, top, left + 340, top + 3, RED);
         graphics.fill(left + 12, top + 82, left + 328, top + 83, 0xFF34343A);
 
