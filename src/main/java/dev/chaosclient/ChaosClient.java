@@ -1,6 +1,7 @@
 package dev.chaosclient;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.chaosclient.core.ClientModule;
 import dev.chaosclient.core.ModuleManager;
 import dev.chaosclient.gui.ChaosScreen;
 import dev.chaosclient.modules.movement.AutoSprintModule;
@@ -19,6 +20,7 @@ public final class ChaosClient implements ClientModInitializer {
     public static final ModuleManager MODULES = new ModuleManager();
 
     private static KeyMapping openGuiKey;
+    private static KeyMapping toggleAutoSprintKey;
 
     @Override
     public void onInitializeClient() {
@@ -35,6 +37,13 @@ public final class ChaosClient implements ClientModInitializer {
                 category
         ));
 
+        toggleAutoSprintKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.toggle_autosprint",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_V,
+                category
+        ));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openGuiKey.consumeClick()) {
                 if (client.screen == null) {
@@ -44,9 +53,16 @@ public final class ChaosClient implements ClientModInitializer {
                 }
             }
 
+            while (toggleAutoSprintKey.consumeClick()) {
+                ClientModule module = MODULES.getModule("AutoSprint");
+                if (module != null) {
+                    module.toggle();
+                }
+            }
+
             MODULES.tick(client);
         });
 
-        LOGGER.info("Chaos Client {} initialized", "0.4.0");
+        LOGGER.info("Chaos Client {} initialized", "0.5.0");
     }
 }
