@@ -3,6 +3,7 @@ package dev.chaosclient.modules.movement;
 import dev.chaosclient.core.ClientModule;
 import dev.chaosclient.core.ModuleCategory;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 public final class MomentumRollModule extends ClientModule {
@@ -41,7 +42,7 @@ public final class MomentumRollModule extends ClientModule {
             return;
         }
 
-        Vec3 input = player.input.getMoveVector();
+        Vec2 input = player.input.getMoveVector();
         Vec3 direction = new Vec3(input.x, 0.0, input.y);
         if (direction.lengthSqr() < 0.0001) {
             direction = new Vec3(0.0, 0.0, 1.0);
@@ -63,7 +64,6 @@ public final class MomentumRollModule extends ClientModule {
         }
 
         player.setDeltaMovement(horizontal.x, velocity.y, horizontal.z);
-        player.hasImpulse = true;
         cooldownTicks = COOLDOWN_TICKS;
     }
 }
