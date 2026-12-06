@@ -8,6 +8,7 @@ import dev.chaosclient.modules.combat.ProjectileAimModule;
 import dev.chaosclient.modules.combat.TriggerBotModule;
 import dev.chaosclient.modules.movement.AutoJumpModule;
 import dev.chaosclient.modules.movement.AutoSprintModule;
+import dev.chaosclient.modules.movement.MomentumRollModule;
 import dev.chaosclient.modules.movement.WaterWalkModule;
 import dev.chaosclient.modules.player.ChatMacroModule;
 import dev.chaosclient.modules.world.CoordinatesModule;
@@ -35,6 +36,7 @@ public final class ChaosClient implements ClientModInitializer {
     private static KeyMapping toggleTriggerBotKey;
     private static KeyMapping toggleScaffoldKey;
     private static KeyMapping toggleWaterWalkKey;
+    private static KeyMapping performMomentumRollKey;
 
     @Override
     public void onInitializeClient() {
@@ -43,6 +45,7 @@ public final class ChaosClient implements ClientModInitializer {
         MODULES.register(new AutoSprintModule());
         MODULES.register(new AutoJumpModule());
         MODULES.register(new WaterWalkModule());
+        MODULES.register(new MomentumRollModule());
         MODULES.register(new CoordinatesModule());
         MODULES.register(new DirectionModule());
         MODULES.register(new ScaffoldModule());
@@ -91,6 +94,13 @@ public final class ChaosClient implements ClientModInitializer {
                 "key.chaosclient.toggle_waterwalk",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_U,
+                category
+        ));
+
+        performMomentumRollKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.perform_momentum_roll",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_R,
                 category
         ));
 
@@ -170,6 +180,13 @@ public final class ChaosClient implements ClientModInitializer {
                 }
             }
 
+            while (performMomentumRollKey.consumeClick()) {
+                ClientModule module = MODULES.getModule("MomentumRoll");
+                if (module instanceof MomentumRollModule momentumRoll) {
+                    momentumRoll.performRoll(client);
+                }
+            }
+
             while (sendChatMacroKey.consumeClick()) {
                 ClientModule module = MODULES.getModule("ChatMacro");
                 if (module instanceof ChatMacroModule chatMacro) {
@@ -180,6 +197,6 @@ public final class ChaosClient implements ClientModInitializer {
             MODULES.tick(client);
         });
 
-        LOGGER.info("Chaos Client {} initialized", "1.4.0");
+        LOGGER.info("Chaos Client {} initialized", "1.5.0");
     }
 }

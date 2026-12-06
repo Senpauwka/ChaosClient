@@ -6,5 +6,6 @@
   "key.chaosclient.toggle_triggerbot": "Toggle TriggerBot",
   "key.chaosclient.toggle_scaffold": "Toggle Scaffold",
   "key.chaosclient.toggle_waterwalk": "Toggle WaterWalk",
+  "key.chaosclient.perform_momentum_roll": "Perform MomentumRoll",
   "key.chaosclient.send_chat_macro": "Send chat macro"
 }
