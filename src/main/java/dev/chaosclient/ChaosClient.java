@@ -1,6 +1,7 @@
 package dev.chaosclient;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.chaosclient.core.ModuleManager;
 import dev.chaosclient.gui.ChaosScreen;
 import dev.chaosclient.modules.movement.AutoSprintModule;
 import net.fabricmc.api.ClientModInitializer;
@@ -15,11 +16,14 @@ import org.slf4j.LoggerFactory;
 public final class ChaosClient implements ClientModInitializer {
     public static final String MOD_ID = "chaosclient";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    public static final ModuleManager MODULES = new ModuleManager();
 
     private static KeyMapping openGuiKey;
 
     @Override
     public void onInitializeClient() {
+        MODULES.register(new AutoSprintModule());
+
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
         );
@@ -40,9 +44,9 @@ public final class ChaosClient implements ClientModInitializer {
                 }
             }
 
-            AutoSprintModule.tick(client);
+            MODULES.tick(client);
         });
 
-        LOGGER.info("Chaos Client {} initialized", "0.3.0");
+        LOGGER.info("Chaos Client {} initialized", "0.4.0");
     }
 }
