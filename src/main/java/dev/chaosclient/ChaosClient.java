@@ -5,6 +5,7 @@ import dev.chaosclient.core.ClientModule;
 import dev.chaosclient.core.ModuleManager;
 import dev.chaosclient.gui.ChaosScreen;
 import dev.chaosclient.modules.combat.ProjectileAimModule;
+import dev.chaosclient.modules.combat.AutoShieldModule;
 import dev.chaosclient.modules.combat.TriggerBotModule;
 import dev.chaosclient.modules.movement.AutoJumpModule;
 import dev.chaosclient.modules.movement.AutoSprintModule;
@@ -43,6 +44,7 @@ public final class ChaosClient implements ClientModInitializer {
     public void onInitializeClient() {
         MODULES.register(new ProjectileAimModule());
         MODULES.register(new TriggerBotModule());
+        MODULES.register(new AutoShieldModule());
         MODULES.register(new AutoSprintModule());
         MODULES.register(new AutoJumpModule());
         MODULES.register(new WaterWalkModule());
@@ -199,6 +201,6 @@ public final class ChaosClient implements ClientModInitializer {
             MODULES.tick(client);
         });
 
-        LOGGER.info("Chaos Client {} initialized", "1.6.0");
+        LOGGER.info("Chaos Client {} initialized", "1.7.0");
     }
 }

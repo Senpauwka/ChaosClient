@@ -22,7 +22,7 @@ public final class ChaosScreen extends Screen {
     @Override
     protected void init() {
         int left = this.width / 2 - 170;
-        int top = this.height / 2 - 105;
+        int top = this.height / 2 - 150;
 
         ModuleCategory[] categories = ModuleCategory.values();
         for (int i = 0; i < categories.length; i++) {
@@ -40,7 +40,7 @@ public final class ChaosScreen extends Screen {
         }
 
         addRenderableWidget(Button.builder(Component.literal("Close"), button -> onClose())
-                .bounds(left + 250, top + 174, 76, 20)
+                .bounds(left + 250, top + 270, 76, 20)
                 .build());
     }
 
@@ -59,16 +59,16 @@ public final class ChaosScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
         int left = this.width / 2 - 170;
-        int top = this.height / 2 - 105;
+        int top = this.height / 2 - 150;
 
-        graphics.fill(left, top, left + 340, top + 205, 0xF0101014);
+        graphics.fill(left, top, left + 340, top + 300, 0xF0101014);
         graphics.fill(left, top, left + 340, top + 3, RED);
         graphics.fill(left + 12, top + 82, left + 328, top + 83, 0xFF34343A);
 
         super.extractRenderState(graphics, mouseX, mouseY, delta);
 
         graphics.text(this.font, "CHAOS CLIENT", left + 14, top + 14, 0xFFFFFFFF, true);
-        graphics.text(this.font, "1.3.0  /  WORLD & PLAYER INTERACTIONS", left + 14, top + 29, MUTED, false);
+        graphics.text(this.font, "1.7.0  /  WORLD & PLAYER INTERACTIONS", left + 14, top + 29, MUTED, false);
         graphics.text(this.font, "CATEGORY: " + selectedCategory.getDisplayName().toUpperCase(), left + 14, top + 101, RED, true);
 
         List<ClientModule> modules = ChaosClient.MODULES.getModules(selectedCategory);
@@ -82,7 +82,7 @@ public final class ChaosScreen extends Screen {
             }
         }
 
-        graphics.text(this.font, "Right Shift: GUI  |  V: AutoSprint  |  J: ProjectileAim  |  K: TriggerBot  |  L: Scaffold", left + 14, top + 187, MUTED, false);
+        graphics.text(this.font, "Right Shift: GUI  |  V: AutoSprint  |  J: ProjectileAim  |  K: TriggerBot  |  L: Scaffold", left + 14, top + 285, MUTED, false);
     }
 
     @Override
