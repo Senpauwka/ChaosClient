@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.chaosclient.core.ClientModule;
 import dev.chaosclient.core.ModuleManager;
 import dev.chaosclient.gui.ChaosScreen;
+import dev.chaosclient.modules.combat.ProjectileAimModule;
 import dev.chaosclient.modules.movement.AutoJumpModule;
 import dev.chaosclient.modules.movement.AutoSprintModule;
 import dev.chaosclient.modules.player.ChatMacroModule;
@@ -27,9 +28,11 @@ public final class ChaosClient implements ClientModInitializer {
     private static KeyMapping openGuiKey;
     private static KeyMapping toggleAutoSprintKey;
     private static KeyMapping sendChatMacroKey;
+    private static KeyMapping toggleProjectileAimKey;
 
     @Override
     public void onInitializeClient() {
+        MODULES.register(new ProjectileAimModule());
         MODULES.register(new AutoSprintModule());
         MODULES.register(new AutoJumpModule());
         MODULES.register(new CoordinatesModule());
@@ -51,6 +54,13 @@ public final class ChaosClient implements ClientModInitializer {
                 "key.chaosclient.toggle_autosprint",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_V,
+                category
+        ));
+
+        toggleProjectileAimKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.toggle_projectile_aim",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_J,
                 category
         ));
 
@@ -102,6 +112,13 @@ public final class ChaosClient implements ClientModInitializer {
                 }
             }
 
+            while (toggleProjectileAimKey.consumeClick()) {
+                ClientModule module = MODULES.getModule("ProjectileAim");
+                if (module != null) {
+                    module.toggle();
+                }
+            }
+
             while (sendChatMacroKey.consumeClick()) {
                 ClientModule module = MODULES.getModule("ChatMacro");
                 if (module instanceof ChatMacroModule chatMacro) {
@@ -112,6 +129,6 @@ public final class ChaosClient implements ClientModInitializer {
             MODULES.tick(client);
         });
 
-        LOGGER.info("Chaos Client {} initialized", "1.0.0");
+        LOGGER.info("Chaos Client {} initialized", "1.1.0");
     }
 }
