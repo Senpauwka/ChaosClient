@@ -3,5 +3,6 @@
   "key.chaosclient.open_gui": "Open ClickGUI",
   "key.chaosclient.toggle_autosprint": "Toggle AutoSprint",
   "key.chaosclient.toggle_projectile_aim": "Toggle ProjectileAim",
+  "key.chaosclient.toggle_triggerbot": "Toggle TriggerBot",
   "key.chaosclient.send_chat_macro": "Send chat macro"
 }
