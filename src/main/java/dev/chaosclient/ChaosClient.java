@@ -4,8 +4,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.chaosclient.core.ClientModule;
 import dev.chaosclient.core.ModuleManager;
 import dev.chaosclient.gui.ChaosScreen;
-import dev.chaosclient.modules.combat.ProjectileAimModule;
 import dev.chaosclient.modules.combat.AutoShieldModule;
+import dev.chaosclient.modules.combat.ProjectileAimModule;
 import dev.chaosclient.modules.combat.TriggerBotModule;
 import dev.chaosclient.modules.movement.AutoJumpModule;
 import dev.chaosclient.modules.movement.AutoSprintModule;
@@ -23,6 +23,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
@@ -130,7 +131,7 @@ public final class ChaosClient implements ClientModInitializer {
         HudElementRegistry.addLast(
                 Identifier.fromNamespaceAndPath(MOD_ID, "world_info"),
                 (graphics, deltaTracker) -> {
-                    net.minecraft.client.Minecraft client = net.minecraft.client.Minecraft.getInstance();
+                    Minecraft client = Minecraft.getInstance();
                     ClientModule coordinatesModule = MODULES.getModule("Coordinates");
                     ClientModule directionModule = MODULES.getModule("Direction");
                     int y = 6;
@@ -144,7 +145,8 @@ public final class ChaosClient implements ClientModInitializer {
                     }
 
                     ClientModule shulkerPeekModule = MODULES.getModule("ShulkerPeek");
-                    if (shulkerPeekModule instanceof ShulkerPeekModule shulkerPeek && shulkerPeek.isEnabled()) {
+                    if (shulkerPeekModule instanceof ShulkerPeekModule shulkerPeek
+                            && shulkerPeek.isEnabled()) {
                         shulkerPeek.render(graphics, client);
                     }
 
@@ -153,7 +155,6 @@ public final class ChaosClient implements ClientModInitializer {
                         if (!direction.isEmpty()) {
                             graphics.text(client.font, direction, 6, y, 0xFFE53945, true);
                         }
-                    }
                     }
                 }
         );
@@ -221,7 +222,6 @@ public final class ChaosClient implements ClientModInitializer {
                 if (module instanceof ChatMacroModule chatMacro) {
                     chatMacro.sendNextMessage(client);
                 }
-            }
             }
 
             MODULES.tick(client);
