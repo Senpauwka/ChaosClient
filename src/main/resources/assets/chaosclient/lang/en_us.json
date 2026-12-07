@@ -11,5 +11,6 @@
   "key.chaosclient.wall_cling": "Wall cling: hold Shift, wall jump: Space",
   "key.chaosclient.toggle_autoshield": "Toggle AutoShield",
   "key.chaosclient.toggle_autotool": "Toggle AutoTool",
-  "key.chaosclient.toggle_shulkerpeek": "Toggle ShulkerPeek (held shulker preview)"
+  "key.chaosclient.toggle_shulkerpeek": "Toggle ShulkerPeek (shulker preview)",
+  "key.chaosclient.open_shulker": "Open held shulker (view / creative transfer)"
 }

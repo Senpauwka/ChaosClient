@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.chaosclient.core.ClientModule;
 import dev.chaosclient.core.ModuleManager;
 import dev.chaosclient.gui.ChaosScreen;
+import dev.chaosclient.gui.ShulkerScreen;
 import dev.chaosclient.modules.combat.AutoShieldModule;
 import dev.chaosclient.modules.combat.ProjectileAimModule;
 import dev.chaosclient.modules.combat.TriggerBotModule;
@@ -25,6 +26,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.ItemTags;
 import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -43,6 +45,7 @@ public final class ChaosClient implements ClientModInitializer {
     private static KeyMapping toggleWaterWalkKey;
     private static KeyMapping performMomentumRollKey;
     private static KeyMapping toggleShulkerPeekKey;
+    private static KeyMapping openShulkerKey;
 
     @Override
     public void onInitializeClient() {
@@ -118,6 +121,13 @@ public final class ChaosClient implements ClientModInitializer {
                 "key.chaosclient.toggle_shulkerpeek",
                 InputConstants.Type.KEYSYM,
                 GLFW.GLFW_KEY_P,
+                category
+        ));
+
+        openShulkerKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.open_shulker",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_O,
                 category
         ));
 
@@ -217,6 +227,13 @@ public final class ChaosClient implements ClientModInitializer {
                 }
             }
 
+            while (openShulkerKey.consumeClick()) {
+                if (client.player != null && client.screen == null
+                        && client.player.getMainHandItem().is(ItemTags.SHULKER_BOXES)) {
+                    client.setScreen(new ShulkerScreen(client.player.getInventory().getSelectedSlot()));
+                }
+            }
+
             while (sendChatMacroKey.consumeClick()) {
                 ClientModule module = MODULES.getModule("ChatMacro");
                 if (module instanceof ChatMacroModule chatMacro) {
@@ -227,6 +244,6 @@ public final class ChaosClient implements ClientModInitializer {
             MODULES.tick(client);
         });
 
-        LOGGER.info("Chaos Client {} initialized", "1.9.0");
+        LOGGER.info("Chaos Client {} initialized", "2.0.0");
     }
 }
