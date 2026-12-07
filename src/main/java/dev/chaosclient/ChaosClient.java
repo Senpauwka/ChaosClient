@@ -17,6 +17,7 @@ import dev.chaosclient.modules.world.AutoToolModule;
 import dev.chaosclient.modules.world.CoordinatesModule;
 import dev.chaosclient.modules.world.DirectionModule;
 import dev.chaosclient.modules.world.ScaffoldModule;
+import dev.chaosclient.modules.world.ShulkerPeekModule;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -40,6 +41,7 @@ public final class ChaosClient implements ClientModInitializer {
     private static KeyMapping toggleScaffoldKey;
     private static KeyMapping toggleWaterWalkKey;
     private static KeyMapping performMomentumRollKey;
+    private static KeyMapping toggleShulkerPeekKey;
 
     @Override
     public void onInitializeClient() {
@@ -55,6 +57,7 @@ public final class ChaosClient implements ClientModInitializer {
         MODULES.register(new DirectionModule());
         MODULES.register(new ScaffoldModule());
         MODULES.register(new AutoToolModule());
+        MODULES.register(new ShulkerPeekModule());
         MODULES.register(new ChatMacroModule());
 
         KeyMapping.Category category = KeyMapping.Category.register(
@@ -110,6 +113,13 @@ public final class ChaosClient implements ClientModInitializer {
                 category
         ));
 
+        toggleShulkerPeekKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.toggle_shulkerpeek",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_P,
+                category
+        ));
+
         sendChatMacroKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.send_chat_macro",
                 InputConstants.Type.KEYSYM,
@@ -133,7 +143,12 @@ public final class ChaosClient implements ClientModInitializer {
                         }
                     }
 
-                    if (directionModule != null && directionModule.isEnabled()) {
+                    ClientModule shulkerPeekModule = MODULES.getModule("ShulkerPeek");
+                    if (shulkerPeekModule instanceof ShulkerPeekModule shulkerPeek && shulkerPeek.isEnabled()) {
+                        shulkerPeek.render(graphics, client);
+                    }
+
+                    if (directionModule != null && directionModule.isEnabled())
                         String direction = ((DirectionModule) directionModule).getDirection(client);
                         if (!direction.isEmpty()) {
                             graphics.text(client.font, direction, 6, y, 0xFFE53945, true);
@@ -193,7 +208,14 @@ public final class ChaosClient implements ClientModInitializer {
                 }
             }
 
-            while (sendChatMacroKey.consumeClick()) {
+            while (toggleShulkerPeekKey.consumeClick()) {
+                ClientModule module = MODULES.getModule("ShulkerPeek");
+                if (module != null) {
+                    module.toggle();
+                }
+            }
+
+            while (sendChatMacroKey.consumeClick())
                 ClientModule module = MODULES.getModule("ChatMacro");
                 if (module instanceof ChatMacroModule chatMacro) {
                     chatMacro.sendNextMessage(client);
@@ -203,6 +225,6 @@ public final class ChaosClient implements ClientModInitializer {
             MODULES.tick(client);
         });
 
-        LOGGER.info("Chaos Client {} initialized", "1.8.0");
+        LOGGER.info("Chaos Client {} initialized", "1.9.0");
     }
 }

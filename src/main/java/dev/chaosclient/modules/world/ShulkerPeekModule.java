@@ -1,0 +1,83 @@
+package dev.chaosclient.modules.world;
+
+import dev.chaosclient.core.ClientModule;
+import dev.chaosclient.core.ModuleCategory;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.ItemContainerContents;
+
+public final class ShulkerPeekModule extends ClientModule {
+    private static final int PANEL_WIDTH = 170;
+    private static final int PANEL_HEIGHT = 76;
+    private static final int SLOT_SIZE = 16;
+    private static final int SLOT_STEP = 18;
+
+    public ShulkerPeekModule() {
+        super(
+                "ShulkerPeek",
+                "Show all 27 contents of the held shulker without placing it",
+                ModuleCategory.WORLD
+        );
+    }
+
+    public void render(GuiGraphicsExtractor graphics, Minecraft client) {
+        if (client.player == null || client.level == null) {
+            return;
+        }
+
+        ItemStack shulker = client.player.getMainHandItem();
+        if (shulker.isEmpty() || !shulker.is(ItemTags.SHULKER_BOXES)) {
+            return;
+        }
+
+        ItemContainerContents contents = shulker.getOrDefault(
+                DataComponents.CONTAINER,
+                ItemContainerContents.EMPTY
+        );
+
+        NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
+        contents.copyInto(items);
+
+        int filled = 0;
+        for (ItemStack item : items) {
+            if (!item.isEmpty()) {
+                filled++;
+            }
+        }
+
+        int screenWidth = client.getWindow().getGuiScaledWidth();
+        int x = screenWidth - PANEL_WIDTH - 8;
+        int y = 8;
+
+        graphics.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xE8101016);
+        graphics.fill(x, y, x + PANEL_WIDTH, y + 2, 0xFFE53945);
+        graphics.text(
+                client.font,
+                shulker.getHoverName().getString() + "  " + filled + "/27",
+                x + 5,
+                y + 5,
+                0xFFFFFFFF,
+                true
+        );
+
+        for (int slot = 0; slot < 27; slot++) {
+            int column = slot % 9;
+            int row = slot / 9;
+            int slotX = x + 3 + column * SLOT_STEP;
+            int slotY = y + 18 + row * SLOT_STEP;
+
+            graphics.fill(slotX, slotY, slotX + SLOT_SIZE, slotY + SLOT_SIZE, 0xFF34343C);
+            graphics.fill(slotX, slotY, slotX + SLOT_SIZE, slotY + 1, 0xFF55555F);
+
+            ItemStack item = items.get(slot);
+            if (!item.isEmpty()) {
+                graphics.item(item, slotX, slotY);
+                graphics.itemDecorations(client.font, item, slotX, slotY);
+            }
+        }
+    }
+}
