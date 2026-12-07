@@ -23,14 +23,14 @@ public final class ModuleSettingsScreen extends Screen {
  private WallClingModule wall(){return ChaosClient.MODULES.getModule("WallCling") instanceof WallClingModule m?m:null;}
  private void refresh(){clearWidgets();init();}
  @Override public void extractRenderState(GuiGraphicsExtractor g,int mx,int my,float delta){
-  int x=width/2-150,y=height/2-112;g.fill(x,y,x+300,y+230,0xF0101014);g.fill(x,y,x+300,y+3,0xFFE53945);super.extractRenderState(g,mx,my,delta);
+  int x=width/2-150,y=height/2-112;g.fill(x,y,x+300,y+230,0xF0101014);g.fill(x,y,x+300,y+3,ClientPreferences.getAccent());super.extractRenderState(g,mx,my,delta);
   MomentumRollModule r=roll();WallClingModule w=wall();
-  g.text(font,"MODULE SETTINGS",x+12,y+14,0xFFFFFFFF,true);g.text(font,"MOMENTUM ROLL",x+12,y+34,0xFFE53945,true);
-  g.text(font,String.format("Burst strength: %.2f",r==null?0:r.getRollDistance()),x+104,y+56,0xFFE0E0E0,false);
-  g.text(font,String.format("Cooldown: %.1f s",r==null?0:r.getConfiguredCooldownSeconds()),x+104,y+88,0xFFE0E0E0,false);
-  g.text(font,"WALL CLING",x+12,y+122,0xFFE53945,true);
-  g.text(font,"Space = climb; Space + W = optional wall kick",x+12,y+170,0xFFB8B8C0,false);
-  g.text(font,"Kick: "+(w!=null&&w.isRepulsionEnabled()?"enabled":"disabled"),x+12,y+184,0xFFB8B8C0,false);
+  g.text(font,ClientPreferences.text("MODULE SETTINGS","НАСТРОЙКИ МОДУЛЕЙ"),x+12,y+14,0xFFFFFFFF,true);g.text(font,ClientPreferences.text("MOMENTUM ROLL","РЫВОК"),x+12,y+34,0xFFE53945,true);
+  g.text(font,String.format(ClientPreferences.text("Burst strength: %.2f","Сила рывка: %.2f"),r==null?0:r.getRollDistance()),x+104,y+56,0xFFE2E2E8,false);
+  g.text(font,String.format(ClientPreferences.text("Cooldown: %.1f s","Перезарядка: %.1f с"),r==null?0:r.getConfiguredCooldownSeconds()),x+104,y+88,0xFFE0E0E0,false);
+  g.text(font,ClientPreferences.text("WALL CLING","ЦЕПЛЯНИЕ ЗА СТЕНУ"),x+12,y+122,0xFFE53945,true);
+  g.text(font,ClientPreferences.text("Space = climb; Space + W = optional wall kick","Пробел — подъём; пробел + движение — отталкивание"),x+12,y+170,0xFFB5B5BE,false);
+  g.text(font,ClientPreferences.text("Kick: ","Отталкивание: ")+(w!=null&&w.isRepulsionEnabled()?"enabled":"disabled"),x+12,y+184,0xFFB8B8C0,false);
  }
  @Override public void onClose(){Minecraft.getInstance().setScreen(parent);}
  @Override public boolean isPauseScreen(){return false;}
