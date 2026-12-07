@@ -6,7 +6,6 @@ import dev.chaosclient.core.ModuleManager;
 import dev.chaosclient.gui.ChaosScreen;
 import dev.chaosclient.gui.ShulkerScreen;
 import dev.chaosclient.mixin.client.AbstractContainerScreenAccessor;
-import dev.chaosclient.gui.ShulkerScreen;
 import dev.chaosclient.modules.combat.AutoShieldModule;
 import dev.chaosclient.modules.combat.ProjectileAimModule;
 import dev.chaosclient.modules.combat.TriggerBotModule;
@@ -268,6 +267,6 @@ public final class ChaosClient implements ClientModInitializer {
             MODULES.tick(client);
         });
 
-        LOGGER.info("Chaos Client {} initialized", "2.0.0");
+        LOGGER.info("Chaos Client {} initialized", "2.0.1");
     }
 }

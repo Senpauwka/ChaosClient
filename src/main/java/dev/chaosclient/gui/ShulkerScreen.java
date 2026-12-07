@@ -171,7 +171,7 @@ public final class ShulkerScreen extends Screen {
 
         ItemStack shulker = getShulkerStack();
         if (shulker.isEmpty() || !shulker.is(ItemTags.SHULKER_BOXES)) {
-            status = "The selected hotbar slot no longer holds a shulker";
+            status = "The selected inventory slot no longer holds a shulker";
             return;
         }
 
