@@ -39,9 +39,11 @@ public final class ChaosScreen extends Screen {
             }).bounds(left+14,rowY,158,Math.min(26,rowStep-3)).build());
             rowY+=rowStep;
         }
-        addRenderableWidget(Button.builder(Component.literal(ClientPreferences.text("Module tuning","Настройка модулей")),b->
-                Minecraft.getInstance().setScreen(new ModuleSettingsScreen(this)))
-                .bounds(left+14,top+ph-38,150,24).build());
+        if (selectedCategory == ModuleCategory.MOVEMENT) {
+            addRenderableWidget(Button.builder(Component.literal(ClientPreferences.text("Module tuning","Настройка модулей")),b->
+                    Minecraft.getInstance().setScreen(new ModuleSettingsScreen(this)))
+                    .bounds(left+14,top+ph-38,150,24).build());
+        }
         addRenderableWidget(Button.builder(Component.literal(ClientPreferences.text("Close","Закрыть")),b->onClose())
                 .bounds(left+pw-104,top+ph-38,90,24).build());
     }
