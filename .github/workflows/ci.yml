@@ -1,7 +1,7 @@
 name: Chaos Client Build (PR verification)
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
