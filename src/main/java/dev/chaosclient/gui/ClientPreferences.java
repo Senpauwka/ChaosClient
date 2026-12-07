@@ -1,6 +1,6 @@
 package dev.chaosclient.gui;
 
-import dev.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.FabricLoader;
 import dev.chaosclient.core.ClientModule;
 import java.io.IOException;
 import java.io.InputStream;
