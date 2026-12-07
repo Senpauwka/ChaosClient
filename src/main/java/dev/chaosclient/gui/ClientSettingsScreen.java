@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 
 public final class ClientSettingsScreen extends Screen {
     private static final int[] PALETTE = {
-            0xFFE53945,0xFFFF5252,0xFFFF7043,0xFFFFA726,
+            0xFFFF304F,0xFFFF1744,0xFFFF7043,0xFFFFA726,
             0xFFFFD54F,0xFF9CCC65,0xFF26A69A,0xFF26C6DA,
             0xFF42A5F5,0xFF5C6BC0,0xFF7E57C2,0xFFAB47BC,
             0xFFEC407A,0xFFEEEEEE,0xFF9E9E9E,0xFF546E7A
