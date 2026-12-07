@@ -1,4 +1,4 @@
-name: Chaos Client Build
+name: Chaos Client Build (PR verification)
 on:
   push:
     branches: [main]
