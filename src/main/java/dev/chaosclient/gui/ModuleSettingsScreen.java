@@ -12,12 +12,12 @@ public final class ModuleSettingsScreen extends Screen {
  public ModuleSettingsScreen(Screen parent){super(Component.literal("Chaos Client Settings"));this.parent=parent;}
  @Override protected void init(){
   int x=width/2-150,y=height/2-112;MomentumRollModule roll=roll();WallClingModule wall=wall();
-  addRenderableWidget(Button.builder(Component.literal("Distance  -"),b->{if(roll!=null)roll.adjustRollDistance(-0.25);refresh();}).bounds(x+8,y+50,86,22).build());
-  addRenderableWidget(Button.builder(Component.literal("Distance  +"),b->{if(roll!=null)roll.adjustRollDistance(0.25);refresh();}).bounds(x+204,y+50,86,22).build());
-  addRenderableWidget(Button.builder(Component.literal("Cooldown  -"),b->{if(roll!=null)roll.adjustCooldownTicks(-10);refresh();}).bounds(x+8,y+82,86,22).build());
-  addRenderableWidget(Button.builder(Component.literal("Cooldown  +"),b->{if(roll!=null)roll.adjustCooldownTicks(10);refresh();}).bounds(x+204,y+82,86,22).build());
-  addRenderableWidget(Button.builder(Component.literal("Wall kick: "+(wall!=null&&wall.isRepulsionEnabled()?"ON":"OFF")),b->{if(wall!=null)wall.toggleRepulsion();refresh();}).bounds(x+8,y+142,282,22).build());
-  addRenderableWidget(Button.builder(Component.literal("Back"),b->onClose()).bounds(x+204,y+190,86,20).build());
+  addRenderableWidget(Button.builder(Component.literal(ClientPreferences.text("Distance  -","Дистанция  −")),b->{if(roll!=null)roll.adjustRollDistance(-0.25);refresh();}).bounds(x+8,y+50,86,22).build());
+  addRenderableWidget(Button.builder(Component.literal(ClientPreferences.text("Distance  +","Дистанция  +")),b->{if(roll!=null)roll.adjustRollDistance(0.25);refresh();}).bounds(x+204,y+50,86,22).build());
+  addRenderableWidget(Button.builder(Component.literal(ClientPreferences.text("Cooldown  -","Перезарядка  −")),b->{if(roll!=null)roll.adjustCooldownTicks(-10);refresh();}).bounds(x+8,y+82,86,22).build());
+  addRenderableWidget(Button.builder(Component.literal(ClientPreferences.text("Cooldown  +","Перезарядка  +")),b->{if(roll!=null)roll.adjustCooldownTicks(10);refresh();}).bounds(x+204,y+82,86,22).build());
+  addRenderableWidget(Button.builder(Component.literal(ClientPreferences.text("Wall kick: ","Отталкивание: ")+(wall!=null&&wall.isRepulsionEnabled()?"ON":"OFF")),b->{if(wall!=null)wall.toggleRepulsion();refresh();}).bounds(x+8,y+142,282,22).build());
+  addRenderableWidget(Button.builder(Component.literal(ClientPreferences.text("Back","Назад")),b->onClose()).bounds(x+204,y+190,86,20).build());
  }
  private MomentumRollModule roll(){return ChaosClient.MODULES.getModule("MomentumRoll") instanceof MomentumRollModule m?m:null;}
  private WallClingModule wall(){return ChaosClient.MODULES.getModule("WallCling") instanceof WallClingModule m?m:null;}
