@@ -5,6 +5,9 @@
   "name": "Chaos Client",
   "description": "A client-side utility and playful interaction mod for Minecraft.",
   "environment": "client",
+  "mixins": [
+    "chaosclient.client.mixins.json"
+  ],
   "entrypoints": {
     "client": [
       "dev.chaosclient.ChaosClient"

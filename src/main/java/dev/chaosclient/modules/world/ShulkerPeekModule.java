@@ -34,11 +34,52 @@ public final class ShulkerPeekModule extends ClientModule {
             return;
         }
 
+        int screenWidth = client.getWindow().getGuiScaledWidth();
+        int screenHeight = client.getWindow().getGuiScaledHeight();
+        renderPreview(
+                graphics, client, shulker,
+                screenWidth - PANEL_WIDTH - 8, 8,
+                screenWidth, screenHeight, -1, -1
+        );
+    }
+
+    public void renderHovered(
+            GuiGraphicsExtractor graphics,
+            Minecraft client,
+            ItemStack shulker,
+            int mouseX,
+            int mouseY,
+            int screenWidth,
+            int screenHeight
+    ) {
+        int x = mouseX + 14;
+        int y = mouseY + 14;
+        if (x + PANEL_WIDTH > screenWidth - 4) {
+            x = mouseX - PANEL_WIDTH - 10;
+        }
+        if (y + PANEL_HEIGHT > screenHeight - 4) {
+            y = screenHeight - PANEL_HEIGHT - 4;
+        }
+        x = Math.max(4, x);
+        y = Math.max(4, y);
+        renderPreview(graphics, client, shulker, x, y, screenWidth, screenHeight, mouseX, mouseY);
+    }
+
+    private void renderPreview(
+            GuiGraphicsExtractor graphics,
+            Minecraft client,
+            ItemStack shulker,
+            int x,
+            int y,
+            int screenWidth,
+            int screenHeight,
+            int mouseX,
+            int mouseY
+    ) {
         ItemContainerContents contents = shulker.getOrDefault(
                 DataComponents.CONTAINER,
                 ItemContainerContents.EMPTY
         );
-
         NonNullList<ItemStack> items = NonNullList.withSize(27, ItemStack.EMPTY);
         contents.copyInto(items);
 
@@ -48,10 +89,6 @@ public final class ShulkerPeekModule extends ClientModule {
                 filled++;
             }
         }
-
-        int screenWidth = client.getWindow().getGuiScaledWidth();
-        int x = screenWidth - PANEL_WIDTH - 8;
-        int y = 8;
 
         graphics.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xE8101016);
         graphics.fill(x, y, x + PANEL_WIDTH, y + 2, 0xFFE53945);
@@ -77,6 +114,10 @@ public final class ShulkerPeekModule extends ClientModule {
             if (!item.isEmpty()) {
                 graphics.item(item, slotX, slotY);
                 graphics.itemDecorations(client.font, item, slotX, slotY);
+                if (mouseX >= slotX && mouseX < slotX + SLOT_SIZE
+                        && mouseY >= slotY && mouseY < slotY + SLOT_SIZE) {
+                    graphics.setTooltipForNextFrame(client.font, item, mouseX, mouseY);
+                }
             }
         }
     }
