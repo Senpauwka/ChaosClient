@@ -1,6 +1,7 @@
 package dev.chaosclient.gui;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.NonNullList;
@@ -98,7 +99,10 @@ public final class ShulkerScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         int left = this.width / 2 - PANEL_WIDTH / 2;
         int top = this.height / 2 - PANEL_HEIGHT / 2;
         int gridX = left + 28;
@@ -128,7 +132,7 @@ public final class ShulkerScreen extends Screen {
             }
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     private int getGridSlot(double mouseX, double mouseY, int x, int y, int rows) {
