@@ -148,11 +148,12 @@ public final class ChaosClient implements ClientModInitializer {
                         shulkerPeek.render(graphics, client);
                     }
 
-                    if (directionModule != null && directionModule.isEnabled())
+                    if (directionModule != null && directionModule.isEnabled()) {
                         String direction = ((DirectionModule) directionModule).getDirection(client);
                         if (!direction.isEmpty()) {
                             graphics.text(client.font, direction, 6, y, 0xFFE53945, true);
                         }
+                    }
                     }
                 }
         );
@@ -215,11 +216,12 @@ public final class ChaosClient implements ClientModInitializer {
                 }
             }
 
-            while (sendChatMacroKey.consumeClick())
+            while (sendChatMacroKey.consumeClick()) {
                 ClientModule module = MODULES.getModule("ChatMacro");
                 if (module instanceof ChatMacroModule chatMacro) {
                     chatMacro.sendNextMessage(client);
                 }
+            }
             }
 
             MODULES.tick(client);
