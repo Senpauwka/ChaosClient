@@ -25,6 +25,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
@@ -49,6 +51,27 @@ public final class ChaosClient implements ClientModInitializer {
     private static KeyMapping performMomentumRollKey;
     private static KeyMapping toggleShulkerPeekKey;
     private static KeyMapping openShulkerKey;
+
+    private static void useShulkerFromHotbar(Minecraft client, int slot) {
+        var player = client.player;
+        if (player == null || client.gameMode == null || slot < 0 || slot > 8) return;
+        if (player.getInventory().getItem(slot).getCount() != 1) {
+            player.displayClientMessage(
+                    net.minecraft.network.chat.Component.literal("Для серверного открытия нужен шалкер в количестве 1."),
+                    true
+            );
+            return;
+        }
+        int previous = player.getInventory().getSelectedSlot();
+        try {
+            player.getInventory().setSelectedSlot(slot);
+            client.getConnection().send(new ServerboundSetCarriedItemPacket(slot));
+            client.gameMode.useItem(player, InteractionHand.MAIN_HAND);
+        } finally {
+            player.getInventory().setSelectedSlot(previous);
+            if (previous != slot) client.getConnection().send(new ServerboundSetCarriedItemPacket(previous));
+        }
+    }
 
     @Override
     public void onInitializeClient() {
@@ -231,29 +254,39 @@ public final class ChaosClient implements ClientModInitializer {
             }
 
             while (openShulkerKey.consumeClick()) {
-                if (client.player == null) {
+                if (client.player == null || client.gameMode == null || client.getConnection() == null) {
                     continue;
                 }
 
                 int shulkerSlot = -1;
-                if (client.screen == null
-                        && client.player.getMainHandItem().is(ItemTags.SHULKER_BOXES)) {
-                    shulkerSlot = client.player.getInventory().getSelectedSlot();
-                } else if (client.screen instanceof AbstractContainerScreen<?>
+                if (client.screen instanceof AbstractContainerScreen<?>
                         && client.screen instanceof AbstractContainerScreenAccessor accessor) {
                     Slot hovered = accessor.chaos$getHoveredSlot();
                     if (hovered != null && hovered.getItem().is(ItemTags.SHULKER_BOXES)) {
-                        for (int slot = 0; slot < 36; slot++) {
+                        for (int slot = 0; slot < 9; slot++) {
                             if (client.player.getInventory().getItem(slot) == hovered.getItem()) {
                                 shulkerSlot = slot;
                                 break;
                             }
                         }
+                        if (shulkerSlot < 0) {
+                            client.player.displayClientMessage(
+                                    net.minecraft.network.chat.Component.literal(
+                                            "Перемести шалкер в хотбар: серверное открытие использует предмет в руке."
+                                    ), true
+                            );
+                        }
                     }
                 }
 
                 if (shulkerSlot >= 0) {
-                    client.setScreen(new ShulkerScreen(shulkerSlot, client.screen));
+                    useShulkerFromHotbar(client, shulkerSlot);
+                } else if (client.screen == null
+                        && client.player.getMainHandItem().is(ItemTags.SHULKER_BOXES)) {
+                    client.gameMode.useItem(client.player, InteractionHand.MAIN_HAND);
+                } else if (client.screen == null
+                        && client.player.getOffhandItem().is(ItemTags.SHULKER_BOXES)) {
+                    client.gameMode.useItem(client.player, InteractionHand.OFF_HAND);
                 }
             }
 
@@ -267,6 +300,6 @@ public final class ChaosClient implements ClientModInitializer {
             MODULES.tick(client);
         });
 
-        LOGGER.info("Chaos Client {} initialized", "2.0.1");
+        LOGGER.info("Chaos Client {} initialized", "2.1.0");
     }
 }

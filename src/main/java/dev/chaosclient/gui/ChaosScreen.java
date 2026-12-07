@@ -3,6 +3,7 @@ package dev.chaosclient.gui;
 import dev.chaosclient.ChaosClient;
 import dev.chaosclient.core.ClientModule;
 import dev.chaosclient.core.ModuleCategory;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -39,6 +40,11 @@ public final class ChaosScreen extends Screen {
             moduleY += 26;
         }
 
+        addRenderableWidget(Button.builder(Component.literal("Module settings"), button ->
+                Minecraft.getInstance().setScreen(new ModuleSettingsScreen(this)))
+                .bounds(left + 14, top + 270, 120, 20)
+                .build());
+
         addRenderableWidget(Button.builder(Component.literal("Close"), button -> onClose())
                 .bounds(left + 250, top + 270, 76, 20)
                 .build());
@@ -68,7 +74,7 @@ public final class ChaosScreen extends Screen {
         super.extractRenderState(graphics, mouseX, mouseY, delta);
 
         graphics.text(this.font, "CHAOS CLIENT", left + 14, top + 14, 0xFFFFFFFF, true);
-        graphics.text(this.font, "2.0.1  /  WORLD & PLAYER INTERACTIONS", left + 14, top + 29, MUTED, false);
+        graphics.text(this.font, "2.1.0  /  WORLD & PLAYER INTERACTIONS", left + 14, top + 29, MUTED, false);
         graphics.text(this.font, "CATEGORY: " + selectedCategory.getDisplayName().toUpperCase(), left + 14, top + 101, RED, true);
 
         List<ClientModule> modules = ChaosClient.MODULES.getModules(selectedCategory);

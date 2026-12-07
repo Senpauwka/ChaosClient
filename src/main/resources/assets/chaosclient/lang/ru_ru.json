@@ -12,5 +12,5 @@
   "key.chaosclient.toggle_autoshield": "Переключить AutoShield (автоблок щитом)",
   "key.chaosclient.toggle_autotool": "Переключить AutoTool (автовыбор инструмента)",
   "key.chaosclient.toggle_shulkerpeek": "Переключить ShulkerPeek (просмотр шалкера)",
-  "key.chaosclient.open_shulker": "Открыть шалкер из руки (просмотр и обмен в креативе)"
+  "key.chaosclient.open_shulker": "Открыть шалкер через серверную механику (O)"
 }
