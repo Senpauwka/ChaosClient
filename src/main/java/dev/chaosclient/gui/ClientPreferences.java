@@ -16,7 +16,7 @@ public final class ClientPreferences {
     private static final List<Integer> TEMPLATES = new ArrayList<>();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("chaosclient.properties");
     private static String language = "en";
-    private static int accent = 0xFFE53945;
+    private static int accent = 0xFFFF304F;
     private static int pendingAccent = accent;
 
     static { load(); }
@@ -85,7 +85,7 @@ public final class ClientPreferences {
         try {
             if(Files.exists(FILE))try(InputStream in=Files.newInputStream(FILE)){DATA.load(in);}
             language=DATA.getProperty("language","en");
-            accent=(int)Long.parseLong(DATA.getProperty("accent","FFE53945"),16);
+            accent=(int)Long.parseLong(DATA.getProperty("accent","FFFF304F"),16);
             pendingAccent=accent;
             int count=Integer.parseInt(DATA.getProperty("template.count","0"));
             for(int i=0;i<Math.min(8,count);i++)TEMPLATES.add((int)Long.parseLong(DATA.getProperty("template."+i,"FFE53945"),16));
