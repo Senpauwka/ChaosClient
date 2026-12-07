@@ -31,7 +31,7 @@ public final class ClientSettingsScreen extends Screen {
 
         for(int i=0;i<PALETTE.length;i++){
             final int color=PALETTE[i];int px=x+16+(i%8)*51,py=y+82+(i/8)*35;
-            addRenderableWidget(Button.builder(Component.literal("■"),b->{ClientPreferences.setPendingAccent(color);refresh();})
+            addRenderableWidget(Button.builder(Component.literal("■").withStyle(style->style.withColor(color & 0xFFFFFF)),b->{ClientPreferences.setPendingAccent(color);refresh();})
                     .bounds(px,py,43,27).build());
         }
 
