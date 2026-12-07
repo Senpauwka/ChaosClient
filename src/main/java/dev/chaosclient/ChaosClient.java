@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.chaosclient.core.ClientModule;
 import dev.chaosclient.core.ModuleManager;
 import dev.chaosclient.gui.ChaosScreen;
+import dev.chaosclient.gui.ClientPreferences;
 import dev.chaosclient.gui.ShulkerScreen;
 import dev.chaosclient.mixin.client.AbstractContainerScreenAccessor;
 import dev.chaosclient.modules.combat.AutoShieldModule;
@@ -169,7 +170,7 @@ public final class ChaosClient implements ClientModInitializer {
                     if (coordinatesModule != null && coordinatesModule.isEnabled()) {
                         String coordinates = ((CoordinatesModule) coordinatesModule).getCoordinates(client);
                         if (!coordinates.isEmpty()) {
-                            graphics.text(client.font, coordinates, 6, y, 0xFFE53945, true);
+                            graphics.text(client.font, coordinates, 6, y, ClientPreferences.getAccent(), true);
                             y += 12;
                         }
                     }
