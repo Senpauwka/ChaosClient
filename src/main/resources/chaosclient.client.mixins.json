@@ -3,7 +3,8 @@
   "minVersion": "0.8",
   "package": "dev.chaosclient.mixin.client",
   "client": [
-    "AbstractContainerScreenMixin"
+    "AbstractContainerScreenMixin",
+    "AbstractContainerScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

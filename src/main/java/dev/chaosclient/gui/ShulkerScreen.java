@@ -19,12 +19,14 @@ public final class ShulkerScreen extends Screen {
     private static final int SLOT_SIZE = 16;
     private static final int SLOT_STEP = 18;
 
-    private final int shulkerHotbarSlot;
+    private final int shulkerInventorySlot;
+    private final Screen returnScreen;
     private String status = "Survival is read-only without server-side support";
 
-    public ShulkerScreen(int shulkerHotbarSlot) {
+    public ShulkerScreen(int shulkerInventorySlot, Screen returnScreen) {
         super(Component.literal("Shulker Access"));
-        this.shulkerHotbarSlot = shulkerHotbarSlot;
+        this.shulkerInventorySlot = shulkerInventorySlot;
+        this.returnScreen = returnScreen;
     }
 
     @Override
@@ -179,7 +181,7 @@ public final class ShulkerScreen extends Screen {
             return;
         }
 
-        int destination = findEmptyInventorySlot(player, shulkerHotbarSlot);
+        int destination = findEmptyInventorySlot(player, shulkerInventorySlot);
         if (destination < 0) {
             status = "No empty inventory slot available";
             return;
@@ -203,7 +205,7 @@ public final class ShulkerScreen extends Screen {
             status = "Read-only: item transfers need Creative or server support";
             return;
         }
-        if (inventorySlot == shulkerHotbarSlot) {
+        if (inventorySlot == shulkerInventorySlot) {
             status = "The shulker cannot be inserted into itself";
             return;
         }
@@ -242,7 +244,7 @@ public final class ShulkerScreen extends Screen {
         if (client.player == null) {
             return ItemStack.EMPTY;
         }
-        return client.player.getInventory().getItem(shulkerHotbarSlot);
+        return client.player.getInventory().getItem(shulkerInventorySlot);
     }
 
     private NonNullList<ItemStack> readContents(ItemStack shulker) {
@@ -274,7 +276,7 @@ public final class ShulkerScreen extends Screen {
 
     private void updateShulker(Minecraft client, ItemStack shulker, NonNullList<ItemStack> contents) {
         shulker.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(contents));
-        int menuSlot = 36 + shulkerHotbarSlot;
+        int menuSlot = inventorySlotToMenuSlot(shulkerInventorySlot);
         sendCreativeSlot(client, menuSlot, shulker);
     }
 
@@ -286,6 +288,11 @@ public final class ShulkerScreen extends Screen {
 
     private int inventorySlotToMenuSlot(int inventorySlot) {
         return inventorySlot < 9 ? inventorySlot + 36 : inventorySlot;
+    }
+
+    @Override
+    public void onClose() {
+        Minecraft.getInstance().setScreen(returnScreen);
     }
 
     @Override

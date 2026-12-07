@@ -5,6 +5,8 @@ import dev.chaosclient.core.ClientModule;
 import dev.chaosclient.core.ModuleManager;
 import dev.chaosclient.gui.ChaosScreen;
 import dev.chaosclient.gui.ShulkerScreen;
+import dev.chaosclient.mixin.client.AbstractContainerScreenAccessor;
+import dev.chaosclient.gui.ShulkerScreen;
 import dev.chaosclient.modules.combat.AutoShieldModule;
 import dev.chaosclient.modules.combat.ProjectileAimModule;
 import dev.chaosclient.modules.combat.TriggerBotModule;
@@ -25,6 +27,8 @@ import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.ItemTags;
 import org.lwjgl.glfw.GLFW;
@@ -228,9 +232,29 @@ public final class ChaosClient implements ClientModInitializer {
             }
 
             while (openShulkerKey.consumeClick()) {
-                if (client.player != null && client.screen == null
+                if (client.player == null) {
+                    continue;
+                }
+
+                int shulkerSlot = -1;
+                if (client.screen == null
                         && client.player.getMainHandItem().is(ItemTags.SHULKER_BOXES)) {
-                    client.setScreen(new ShulkerScreen(client.player.getInventory().getSelectedSlot()));
+                    shulkerSlot = client.player.getInventory().getSelectedSlot();
+                } else if (client.screen instanceof AbstractContainerScreen<?>
+                        && client.screen instanceof AbstractContainerScreenAccessor accessor) {
+                    Slot hovered = accessor.chaos$getHoveredSlot();
+                    if (hovered != null && hovered.getItem().is(ItemTags.SHULKER_BOXES)) {
+                        for (int slot = 0; slot < 36; slot++) {
+                            if (client.player.getInventory().getItem(slot) == hovered.getItem()) {
+                                shulkerSlot = slot;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                if (shulkerSlot >= 0) {
+                    client.setScreen(new ShulkerScreen(shulkerSlot, client.screen));
                 }
             }
 
