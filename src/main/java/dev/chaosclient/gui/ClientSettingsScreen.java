@@ -55,7 +55,7 @@ public final class ClientSettingsScreen extends Screen {
             }).bounds(tx,ty,82,21).build());
         }
         addRenderableWidget(Button.builder(Component.literal(ClientPreferences.text("Back","Назад")),b->onClose())
-                .bounds(x+340,y+280,86,22).build());
+                .bounds(x+340,y+294,86,22).build());
     }
 
     private void refresh(){clearWidgets();init();}
