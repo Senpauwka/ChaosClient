@@ -13,7 +13,7 @@ public final class WallClingModule extends ClientModule {
   Vec3 v=p.getDeltaMovement();
   // Space climbs; Space+W performs the optional kick.
   if(c.options.keyJump.isDown()){
-   if(repulsionEnabled&&c.options.keyForward.isDown()&&cooldown==0){
+   if(repulsionEnabled&&p.input.hasForwardImpulse()&&cooldown==0){
     Vec3 away=new Vec3(-v.x,0,-v.z);if(away.lengthSqr()<0.0001){Vec3 look=p.getLookAngle();away=new Vec3(-look.x,0,-look.z);}
     if(away.lengthSqr()>0.0001){away=away.normalize();p.setDeltaMovement(away.x*KICK_H,KICK_V,away.z*KICK_H);cooldown=KICK_CD;return;}
    }
