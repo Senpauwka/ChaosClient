@@ -49,8 +49,8 @@ public final class ClientSettingsScreen extends Screen {
 
         var templates=ClientPreferences.getTemplates();
         for(int i=0;i<templates.size();i++){
-            final int index=i;int tx=x+252+(i%2)*89,ty=y+196+(i/2)*25;
-            addRenderableWidget(Button.builder(Component.literal("■ "+ClientPreferences.text("Theme "+(i+1),"Тема "+(i+1))).withStyle(style->style.withColor(templates.get(i) & 0xFFFFFF)),b->{
+            final int index=i;final int templateColor=templates.get(i);int tx=x+252+(i%2)*89,ty=y+196+(i/2)*25;
+            addRenderableWidget(Button.builder(Component.literal("■ "+ClientPreferences.text("Theme "+(i+1),"Тема "+(i+1))).withStyle(style->style.withColor(templateColor & 0xFFFFFF)),b->{
                 ClientPreferences.applyTemplate(index);refresh();
             }).bounds(tx,ty,82,21).build());
         }
