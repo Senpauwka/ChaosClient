@@ -55,13 +55,7 @@ public final class ChaosClient implements ClientModInitializer {
     private static void useShulkerFromHotbar(Minecraft client, int slot) {
         var player = client.player;
         if (player == null || client.gameMode == null || slot < 0 || slot > 8) return;
-        if (player.getInventory().getItem(slot).getCount() != 1) {
-            player.displayClientMessage(
-                    net.minecraft.network.chat.Component.literal("Для серверного открытия нужен шалкер в количестве 1."),
-                    true
-            );
-            return;
-        }
+        if (player.getInventory().getItem(slot).getCount() != 1) return;
         int previous = player.getInventory().getSelectedSlot();
         try {
             player.getInventory().setSelectedSlot(slot);
@@ -269,13 +263,7 @@ public final class ChaosClient implements ClientModInitializer {
                                 break;
                             }
                         }
-                        if (shulkerSlot < 0) {
-                            client.player.displayClientMessage(
-                                    net.minecraft.network.chat.Component.literal(
-                                            "Перемести шалкер в хотбар: серверное открытие использует предмет в руке."
-                                    ), true
-                            );
-                        }
+
                     }
                 }
 
