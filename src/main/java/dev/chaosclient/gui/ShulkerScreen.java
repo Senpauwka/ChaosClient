@@ -46,7 +46,7 @@ public final class ShulkerScreen extends Screen {
         int hotbarY = top + 186;
 
         graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xF0121218);
-        graphics.fill(left, top, left + PANEL_WIDTH, top + 3, 0xFFE53945);
+        graphics.fill(left, top, left + PANEL_WIDTH, top + 3, ClientPreferences.getAccent());
         graphics.text(this.font, "SHULKER ACCESS", left + 12, top + 12, 0xFFFFFFFF, true);
         graphics.text(this.font, "Left-click: extract  |  Right-click inventory: insert",
                 left + 12, top + 29, 0xFFB8B8C0, false);
