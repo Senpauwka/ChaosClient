@@ -1,5 +1,7 @@
 package dev.chaosclient.modules.world;
 
+import dev.chaosclient.gui.ClientPreferences;
+
 import dev.chaosclient.core.ClientModule;
 import dev.chaosclient.core.ModuleCategory;
 import net.minecraft.client.Minecraft;
@@ -91,7 +93,7 @@ public final class ShulkerPeekModule extends ClientModule {
         }
 
         graphics.fill(x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xE8101016);
-        graphics.fill(x, y, x + PANEL_WIDTH, y + 2, 0xFFE53945);
+        graphics.fill(x, y, x + PANEL_WIDTH, y + 2, ClientPreferences.getAccent());
         graphics.text(
                 client.font,
                 shulker.getHoverName().getString() + "  " + filled + "/27",
