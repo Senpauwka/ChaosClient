@@ -288,6 +288,6 @@ public final class ChaosClient implements ClientModInitializer {
             MODULES.tick(client);
         });
 
-        LOGGER.info("Chaos Client {} initialized", "2.1.0");
+        LOGGER.info("Chaos Client {} initialized", "2.1.1");
     }
 }
