@@ -78,4 +78,60 @@ class BedrockGeometryLoaderTest {
         assertThrows(IllegalArgumentException.class,
                 () -> BedrockGeometryLoader.parse(JsonParser.parseString("{}")));
     }
+
+    @Test
+    void rejectsDuplicateBoneNames() {
+        assertInvalidGeometry("""
+                {"name":"root"},
+                {"name":"root"}
+                """);
+    }
+
+    @Test
+    void rejectsMissingBoneParent() {
+        assertInvalidGeometry("""
+                {"name":"root","parent":"missing"}
+                """);
+    }
+
+    @Test
+    void rejectsBoneParentCycles() {
+        assertInvalidGeometry("""
+                {"name":"first","parent":"second"},
+                {"name":"second","parent":"first"}
+                """);
+    }
+
+    @Test
+    void rejectsNonPositiveCubeDimensions() {
+        assertInvalidGeometry("""
+                {"name":"root","cubes":[{"origin":[0,0,0],"size":[4,0,4]}]}
+                """);
+    }
+
+    @Test
+    void rejectsNonFiniteGeometryNumbers() {
+        assertInvalidGeometry("""
+                {"name":"root","pivot":[0,NaN,0]}
+                """);
+    }
+
+    @Test
+    void rejectsUnsupportedUvRotation() {
+        assertInvalidGeometry("""
+                {"name":"root","cubes":[{"origin":[0,0,0],"size":[2,2,2],
+                  "uv":{"north":{"uv":[0,0],"uv_size":[2,2],"rotation":45}}}]}
+                """);
+    }
+
+    private static void assertInvalidGeometry(String bones) {
+        String json = """
+                {"minecraft:geometry":[{
+                  "description":{"identifier":"geometry.invalid"},
+                  "bones":[%s]
+                }]}
+                """.formatted(bones);
+        assertThrows(IllegalArgumentException.class,
+                () -> BedrockGeometryLoader.parse(JsonParser.parseString(json)));
+    }
 }
