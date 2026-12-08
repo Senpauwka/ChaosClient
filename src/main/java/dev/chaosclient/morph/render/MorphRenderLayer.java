@@ -44,7 +44,13 @@ public final class MorphRenderLayer extends RenderLayer<AvatarRenderState, Playe
         } else {
             playingModelId = null;
         }
+        float scale = ChaosClient.MORPHS.getVisualScale();
+        poseStack.pushPose();
+        poseStack.translate(0.0, 1.5, 0.0);
+        poseStack.scale(scale, scale, scale);
+        poseStack.translate(0.0, -1.5, 0.0);
         BedrockGeometryRenderer.submit(model.geometries().getFirst(), texture,
                 poseStack, collector, light, animation, elapsedSeconds);
+        poseStack.popPose();
     }
 }
