@@ -27,6 +27,7 @@ public final class MorphManager {
     private final Path settings;
     private final Map<String, MorphModel> models = new LinkedHashMap<>();
     private String activeModelId;
+    private float visualScale = 1.0f;
     private boolean initialized;
 
     public MorphManager() {
@@ -137,6 +138,24 @@ public final class MorphManager {
         return activeModelId;
     }
 
+    public synchronized float getVisualScale() {
+        return visualScale;
+    }
+
+    public synchronized float cycleVisualScale() {
+        float[] levels = {0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f, 2.5f, 3.0f};
+        int next = 0;
+        for (int i = 0; i < levels.length; i++) {
+            if (Math.abs(levels[i] - visualScale) < 0.001f) {
+                next = (i + 1) % levels.length;
+                break;
+            }
+        }
+        visualScale = levels[next];
+        saveSettings();
+        return visualScale;
+    }
+
     public synchronized Map<String, MorphModel> getModels() {
         return Collections.unmodifiableMap(new LinkedHashMap<>(models));
     }
@@ -156,6 +175,14 @@ public final class MorphManager {
             properties.load(input);
             String stored = properties.getProperty("activeModel", "").trim();
             activeModelId = stored.isEmpty() ? null : stored;
+            try {
+                float storedScale = Float.parseFloat(properties.getProperty("visualScale", "1.0"));
+                if (Float.isFinite(storedScale) && storedScale >= 0.25f && storedScale <= 3.0f) {
+                    visualScale = storedScale;
+                }
+            } catch (NumberFormatException ignored) {
+                visualScale = 1.0f;
+            }
         } catch (IOException exception) {
             LOGGER.warn("Unable to load morph settings", exception);
             activeModelId = null;
@@ -165,6 +192,7 @@ public final class MorphManager {
     private void saveSettings() {
         Properties properties = new Properties();
         if (activeModelId != null) properties.setProperty("activeModel", activeModelId);
+        properties.setProperty("visualScale", Float.toString(visualScale));
         try {
             Files.createDirectories(settings.getParent());
             try (OutputStream output = Files.newOutputStream(settings)) {
