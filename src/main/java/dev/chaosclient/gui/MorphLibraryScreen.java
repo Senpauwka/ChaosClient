@@ -46,10 +46,18 @@ public final class MorphLibraryScreen extends Screen {
             refresh();
         }).bounds(left + 288, top + 48, 128, 23).build());
 
+        addRenderableWidget(Button.builder(
+                Component.literal(ClientPreferences.text("Visual scale: ", "Визуальный размер: ")
+                        + ChaosClient.MORPHS.getVisualScale() + "x"),
+                button -> {
+                    ChaosClient.MORPHS.cycleVisualScale();
+                    refresh();
+                }).bounds(left + 14, top + 78, 170, 22).build());
+
         List<MorphModel> models = new ArrayList<>(ChaosClient.MORPHS.getModels().values());
-        int rowY = top + 92;
-        int rowHeight = 29;
-        int visible = Math.min(models.size(), 6);
+        int rowY = top + 110;
+        int rowHeight = 27;
+        int visible = Math.min(models.size(), 5);
         for (int i = 0; i < visible; i++) {
             MorphModel model = models.get(i);
             boolean selected = model.id().equals(ChaosClient.MORPHS.getActiveModelId());
@@ -87,8 +95,8 @@ public final class MorphLibraryScreen extends Screen {
         if (models.isEmpty()) {
             graphics.text(font, ClientPreferences.text("No models found yet.", "Модели пока не найдены."), left + 16, top + 94, 0xFFE0E0E0, false);
         } else {
-            int y = top + 96;
-            for (int i = 0; i < Math.min(models.size(), 6); i++) {
+            int y = top + 112;
+            for (int i = 0; i < Math.min(models.size(), 5); i++) {
                 MorphModel model = models.get(i);
                 boolean selected = model.id().equals(ChaosClient.MORPHS.getActiveModelId());
                 graphics.text(font, model.geometries().size() + " geometry  /  "
@@ -109,7 +117,7 @@ public final class MorphLibraryScreen extends Screen {
                         + ClientPreferences.text("  (ZIPs: imports)", "  (ZIP: imports)"),
                 left + 14, top + PANEL_HEIGHT - 34, 0xFF85858F, false);
         if (models.size() > 6) {
-            graphics.text(font, ClientPreferences.text("Showing first 6 models", "Показаны первые 6 моделей"),
+            graphics.text(font, ClientPreferences.text("Showing first 5 models", "Показаны первые 5 моделей"),
                     left + 218, top + PANEL_HEIGHT - 78, 0xFF85858F, false);
         }
     }
