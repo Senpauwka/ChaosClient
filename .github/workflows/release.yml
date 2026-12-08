@@ -1,0 +1,61 @@
+name: Publish Chaos Client Release
+
+on:
+  push:
+    branches:
+      - "release/**"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: gradle
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.7.1"
+
+      - name: Build and test
+        run: gradle --no-daemon clean build
+
+      - name: Prepare distributable
+        shell: bash
+        run: |
+          mkdir -p release
+          cp build/libs/chaos-client-*.jar release/
+          rm -f release/*-sources.jar
+          test -n "$(find release -maxdepth 1 -name '*.jar' -print -quit)"
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.3.0-mc-26.1.2
+          name: Chaos Client 2.3.0 — Minecraft 26.1.2 (Fabric)
+          target_commitish: ${{ github.sha }}
+          draft: false
+          prerelease: false
+          make_latest: true
+          fail_on_unmatched_files: true
+          files: release/*.jar
+          body: |
+            ## Chaos Client 2.3.0
+
+            Fabric client for Minecraft Java 26.1.2.
+
+            - Built with Java 25
+            - Includes the tested production JAR
+            - Install by placing the JAR in the Minecraft instance's mods folder
+
+            See the repository README for supported features and limitations.
