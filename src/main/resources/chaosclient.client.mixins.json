@@ -4,7 +4,12 @@
   "package": "dev.chaosclient.mixin.client",
   "client": [
     "AbstractContainerScreenMixin",
-    "AbstractContainerScreenAccessor"
+    "AbstractContainerScreenAccessor",
+    "AvatarRendererMorphMixin",
+    "HumanoidArmorLayerMorphMixin",
+    "ItemInHandLayerMorphMixin",
+    "CustomHeadLayerMorphMixin",
+    "WingsLayerMorphMixin"
   ],
   "injectors": {
     "defaultRequire": 1
