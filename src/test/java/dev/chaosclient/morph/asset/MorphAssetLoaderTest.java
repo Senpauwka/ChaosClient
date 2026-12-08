@@ -57,6 +57,20 @@ class MorphAssetLoaderTest {
     }
 
     @Test
+    void importsMetadataOnlyVanillaMobMorphs() throws IOException {
+        Path source = Files.createDirectory(temporaryDirectory.resolve("pig_source"));
+        Files.writeString(source.resolve("morph.json"), """
+                {"entity":"minecraft:pig"}
+                """);
+
+        var model = MorphAssetLoader.importFolder(
+                source, temporaryDirectory.resolve("morphs"), "pig");
+
+        assertEquals("minecraft:pig", model.mobTypeId());
+        assertTrue(model.geometries().isEmpty());
+    }
+
+    @Test
     void loadsClipsFromMultipleAnimationFiles() throws IOException {
         Path source = Files.createDirectory(temporaryDirectory.resolve("animated_source"));
         Files.writeString(source.resolve("test.geo.json"), GEOMETRY);
