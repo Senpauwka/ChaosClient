@@ -59,7 +59,14 @@ public final class MobMorphRenderer {
 
             if (previewEntity instanceof LivingEntity living) {
                 living.yBodyRot = player.yBodyRot;
+                living.yBodyRotO = player.yBodyRotO;
                 living.yHeadRot = player.yHeadRot;
+                living.yHeadRotO = player.yHeadRotO;
+                living.swinging = player.swinging;
+                living.swingingArm = player.swingingArm;
+                living.swingTime = player.swingTime;
+                living.oAttackAnim = player.oAttackAnim;
+                living.attackAnim = player.attackAnim;
                 living.setSprinting(player.isSprinting());
                 living.setSwimming(player.isSwimming());
                 living.walkAnimation.update(
