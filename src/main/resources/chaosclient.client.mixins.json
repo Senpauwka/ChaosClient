@@ -4,7 +4,7 @@
   "package": "dev.chaosclient.mixin.client",
   "client": [
     "AbstractContainerScreenMixin",
-    "AbstractContainerScreenAccessor",
+    "AbstractContainerScreenAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
