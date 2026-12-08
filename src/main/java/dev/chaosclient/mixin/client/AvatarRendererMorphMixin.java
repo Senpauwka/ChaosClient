@@ -1,6 +1,5 @@
 package dev.chaosclient.mixin.client;
 
-import com.mojang.authlib.GameProfile;
 import dev.chaosclient.morph.render.MorphRenderStateUtil;
 import dev.chaosclient.morph.render.MorphTextureCache;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
