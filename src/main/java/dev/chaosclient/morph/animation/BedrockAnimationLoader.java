@@ -110,13 +110,13 @@ public final class BedrockAnimationLoader {
                     frameValue = post != null ? post : pre;
                     JsonElement mode = frame.get("lerp_mode");
                     if (mode != null && mode.isJsonPrimitive()) {
-                        String interpolation = mode.getAsString();
-                        interpolation = switch (mode.getAsString()) {
+                        String modeName = mode.getAsString();
+                        interpolation = switch (modeName) {
                             case "linear" -> Interpolation.LINEAR;
                             case "step" -> Interpolation.STEP;
                             case "catmullrom" -> Interpolation.CATMULLROM;
                             default -> throw new IllegalArgumentException(
-                                    "Unsupported Bedrock animation interpolation: " + mode.getAsString());
+                                    "Unsupported Bedrock animation interpolation: " + modeName);
                         };
                     }
                 }
