@@ -155,8 +155,15 @@ public final class MorphAssetLoader {
         }
 
         String mobTypeId = null;
-        Path metadata = root.resolve("morph.json");
-        if (Files.isRegularFile(metadata, LinkOption.NOFOLLOW_LINKS)) {
+        Path metadata;
+        try (var files = Files.walk(root)) {
+            metadata = files.filter(file -> Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS))
+                    .filter(file -> file.getFileName().toString().equalsIgnoreCase("morph.json"))
+                    .sorted()
+                    .findFirst().orElse(null);
+        }
+        if (metadata != null) {
+            if (Files.size(metadata) > 65_536) throw new IOException("morph.json exceeds the 64 KB metadata limit");
             try (var reader = Files.newBufferedReader(metadata)) {
                 JsonElement parsed = JsonParser.parseReader(reader);
                 if (!parsed.isJsonObject()) throw new IOException("morph.json must contain a JSON object");
