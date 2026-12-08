@@ -3,6 +3,7 @@ package dev.chaosclient.morph;
 import dev.chaosclient.morph.animation.BedrockAnimationLoader;
 import dev.chaosclient.morph.asset.MorphAssetLoader;
 import dev.chaosclient.morph.geometry.MorphModel;
+import dev.chaosclient.morph.network.MorphClientNetworking;
 import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,6 +31,7 @@ public final class MorphManager {
     private String activeModelId;
     private String activeAnimationId;
     private float visualScale = 1.0f;
+    private boolean sharedVisibility;
     private boolean initialized;
 
     public MorphManager() {
@@ -124,16 +126,44 @@ public final class MorphManager {
         if (modelId == null || modelId.isBlank()) {
             activeModelId = null;
             saveSettings();
+            MorphClientNetworking.sendLocalState();
             return true;
         }
         if (!models.containsKey(modelId)) return false;
         activeModelId = modelId;
         saveSettings();
+        MorphClientNetworking.sendLocalState();
         return true;
     }
 
     public synchronized MorphModel getActiveModel() {
         return activeModelId == null ? null : models.get(activeModelId);
+    }
+
+    public synchronized MorphModel getModel(String modelId) {
+        return modelId == null ? null : models.get(modelId);
+    }
+
+    public synchronized BedrockAnimationLoader.Clip getAnimation(MorphModel model, String animationId) {
+        if (model == null || model.animationClips().isEmpty()
+                || animationId == null || animationId.isBlank() || animationId.equals("none")) {
+            return null;
+        }
+        return model.animationClips().stream()
+                .filter(clip -> clip.id().equals(animationId))
+                .findFirst().orElse(model.animationClips().getFirst());
+    }
+
+    public synchronized boolean isSharedVisibility() {
+        return sharedVisibility;
+    }
+
+    public synchronized boolean cycleVisibility() {
+        if (!sharedVisibility && !MorphClientNetworking.canShare()) return false;
+        sharedVisibility = !sharedVisibility;
+        saveSettings();
+        MorphClientNetworking.sendLocalState();
+        return true;
     }
 
     public synchronized String getActiveModelId() {
@@ -164,6 +194,7 @@ public final class MorphManager {
         activeAnimationId = next >= model.animationClips().size()
                 ? "" : model.animationClips().get(next).id();
         saveSettings();
+        MorphClientNetworking.sendLocalState();
         return getActiveAnimationName();
     }
 
@@ -182,6 +213,7 @@ public final class MorphManager {
         }
         visualScale = levels[next];
         saveSettings();
+        MorphClientNetworking.sendLocalState();
         return visualScale;
     }
 
@@ -205,6 +237,7 @@ public final class MorphManager {
             String stored = properties.getProperty("activeModel", "").trim();
             activeModelId = stored.isEmpty() ? null : stored;
             activeAnimationId = properties.getProperty("activeAnimation");
+            sharedVisibility = Boolean.parseBoolean(properties.getProperty("sharedVisibility", "false"));
             try {
                 float storedScale = Float.parseFloat(properties.getProperty("visualScale", "1.0"));
                 if (Float.isFinite(storedScale) && storedScale >= 0.25f && storedScale <= 3.0f) {
@@ -224,6 +257,7 @@ public final class MorphManager {
         if (activeModelId != null) properties.setProperty("activeModel", activeModelId);
         if (activeAnimationId != null) properties.setProperty("activeAnimation", activeAnimationId);
         properties.setProperty("visualScale", Float.toString(visualScale));
+        properties.setProperty("sharedVisibility", Boolean.toString(sharedVisibility));
         try {
             Files.createDirectories(settings.getParent());
             try (OutputStream output = Files.newOutputStream(settings)) {
