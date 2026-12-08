@@ -57,6 +57,28 @@ class MorphAssetLoaderTest {
     }
 
     @Test
+    void loadsClipsFromMultipleAnimationFiles() throws IOException {
+        Path source = Files.createDirectory(temporaryDirectory.resolve("animated_source"));
+        Files.writeString(source.resolve("test.geo.json"), GEOMETRY);
+        Path animations = Files.createDirectory(source.resolve("animations"));
+        Files.writeString(animations.resolve("idle.animation.json"), """
+                {"animations":{"animation.test.idle":{"animation_length":1,
+                  "bones":{"root":{"rotation":[0,0,0]}}}}}
+                """);
+        Files.writeString(animations.resolve("walk.animation.json"), """
+                {"animations":{"animation.test.walk":{"animation_length":1,
+                  "bones":{"root":{"rotation":[0,10,0]}}}}}
+                """);
+
+        var model = MorphAssetLoader.importFolder(
+                source, temporaryDirectory.resolve("morphs"), "animated_test");
+
+        assertEquals(2, model.animationClips().size());
+        assertTrue(model.animationClips().stream().anyMatch(clip -> clip.id().equals("animation.test.idle")));
+        assertTrue(model.animationClips().stream().anyMatch(clip -> clip.id().equals("animation.test.walk")));
+    }
+
+    @Test
     void rejectsZipPathTraversalAndCleansPartialImport() throws IOException {
         Path archive = temporaryDirectory.resolve("unsafe.zip");
         try (ZipOutputStream output = new ZipOutputStream(Files.newOutputStream(archive))) {
