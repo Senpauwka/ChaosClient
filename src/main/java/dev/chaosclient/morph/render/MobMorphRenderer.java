@@ -12,7 +12,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.chicken.Chicken;
+import net.minecraft.world.entity.player.Player;
 import com.mojang.blaze3d.vertex.PoseStack;
 
 import java.util.HashMap;
@@ -44,37 +44,33 @@ public final class MobMorphRenderer {
                     entityTypeId, id -> createEntity(id, client));
             if (previewEntity == null) return false;
 
-            var player = client.player;
+            Player player = client.player;
             long now = System.nanoTime();
             Long previous = LAST_UPDATE_NANOS.put(entityTypeId, now);
             float deltaTicks = previous == null ? 1.0f
                     : Math.min(3.0f, Math.max(0.0f, (now - previous) / 50_000_000.0f));
 
             previewEntity.absSnapTo(player.getX(), player.getY(), player.getZ(),
-                    player.yBodyRot, 0.0f);
+                    player.getYRot(), player.getXRot());
             previewEntity.tickCount = player.tickCount;
             previewEntity.setOnGround(player.onGround());
             previewEntity.setDeltaMovement(player.getDeltaMovement());
+            previewEntity.setPose(player.getPose());
 
             if (previewEntity instanceof LivingEntity living) {
                 living.yBodyRot = player.yBodyRot;
                 living.yHeadRot = player.yHeadRot;
                 living.setSprinting(player.isSprinting());
-                living.walkAnimation.update(player.walkAnimation.speed(), 1.0f, deltaTicks);
-            }
-
-            // Vanilla chicken wing animation is driven by entity tick fields, not age alone.
-            if (previewEntity instanceof Chicken chicken) {
-                chicken.oFlap = chicken.flap;
-                chicken.oFlapSpeed = chicken.flapSpeed;
-                float target = player.onGround() ? 0.1f : 1.0f;
-                chicken.flapSpeed += (target - chicken.flapSpeed) * Math.min(1.0f, deltaTicks * 0.3f);
-                chicken.flapping = target;
-                chicken.flap += chicken.flapping * 2.0f * deltaTicks;
+                living.setSwimming(player.isSwimming());
+                living.walkAnimation.update(
+                        VanillaMorphAnimationController.getLocomotionSpeed(player),
+                        1.0f, deltaTicks);
             }
 
             EntityRenderDispatcher dispatcher = client.getEntityRenderDispatcher();
             EntityRenderState renderState = dispatcher.extractEntity(previewEntity, partialTick);
+            VanillaMorphAnimationController.apply(renderState, player, deltaTicks);
+
             if (renderState instanceof LivingEntityRenderState livingState) {
                 // A preview mob must never inherit a special upside-down player/name state.
                 livingState.isUpsideDown = false;
