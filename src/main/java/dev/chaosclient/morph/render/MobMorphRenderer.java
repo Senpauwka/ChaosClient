@@ -38,7 +38,8 @@ public final class MobMorphRenderer {
             if (previewEntity == null) return false;
 
             // The parent AvatarRenderer already supplies the player's body transform.
-            previewEntity.absSnapTo(0.0, 0.0, 0.0, 0.0f, 0.0f);
+            previewEntity.absSnapTo(client.player.getX(), client.player.getY(), client.player.getZ(),
+                    0.0f, 0.0f);
 
             EntityRenderDispatcher dispatcher = client.getEntityRenderDispatcher();
             EntityRenderState renderState = dispatcher.extractEntity(previewEntity, 1.0f);
