@@ -47,7 +47,7 @@ public final class BedrockAnimationLoader {
     }
 
     private static Clip parseClip(String id, JsonObject source) {
-        float length = number(source, "animation_length", 0);
+        float length = number(source, "animation_length", -1);
         if (length < 0 || length > 3600) throw new IllegalArgumentException("Invalid animation length in " + id);
         boolean loop = loop(source.get("loop"));
         Map<String, BoneTrack> bones = new LinkedHashMap<>();
@@ -64,6 +64,15 @@ public final class BedrockAnimationLoader {
                 }
             }
         }
+        if (length < 0) {
+            length = bones.values().stream()
+                    .flatMap(track -> java.util.stream.Stream.of(track.rotation(), track.position(), track.scale()))
+                    .filter(java.util.Objects::nonNull)
+                    .flatMap(channel -> channel.keyframes().stream())
+                    .map(Keyframe::time)
+                    .max(Float::compare)
+                    .orElse(0.0f);
+        }
         return new Clip(id, length, loop, Map.copyOf(bones));
     }
 
@@ -72,7 +81,7 @@ public final class BedrockAnimationLoader {
         if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isBoolean()) return value.getAsBoolean();
         if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isString()) {
             String mode = value.getAsString();
-            return mode.equals("loop") || mode.equals("hold_on_last_frame");
+            return mode.equals("loop");
         }
         return false;
     }
@@ -100,7 +109,13 @@ public final class BedrockAnimationLoader {
                     JsonElement pre = frame.get("pre");
                     frameValue = post != null ? post : pre;
                     JsonElement mode = frame.get("lerp_mode");
-                    step = mode != null && mode.isJsonPrimitive() && mode.getAsString().equals("step");
+                    if (mode != null && mode.isJsonPrimitive()) {
+                        String interpolation = mode.getAsString();
+                        if (!interpolation.equals("step") && !interpolation.equals("linear")) {
+                            throw new IllegalArgumentException("Unsupported Bedrock animation interpolation: " + interpolation);
+                        }
+                        step = interpolation.equals("step");
+                    }
                 }
                 if (frameValue == null || !frameValue.isJsonArray()) {
                     throw new IllegalArgumentException("Only numeric vector animation keyframes are supported");
