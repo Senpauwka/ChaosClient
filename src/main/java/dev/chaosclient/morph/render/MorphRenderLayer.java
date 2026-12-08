@@ -70,7 +70,7 @@ public final class MorphRenderLayer extends RenderLayer<AvatarRenderState, Playe
         }
 
         if (model.mobTypeId() != null) {
-            MobMorphRenderer.submit(model.mobTypeId(), scale, collector, state.partialTick);
+            MobMorphRenderer.submit(model.mobTypeId(), scale, collector, 1.0f);
             return;
         }
 
