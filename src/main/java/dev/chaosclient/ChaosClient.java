@@ -291,6 +291,7 @@ public final class ChaosClient implements ClientModInitializer {
             MODULES.tick(client);
         });
 
+        MORPHS.initialize();
         LOGGER.info("Morph library loaded: {} model(s) from {}", MORPHS.getModels().size(), MORPHS.getLibraryDirectory());
         LOGGER.info("Chaos Client {} initialized", "2.2.0");
     }
