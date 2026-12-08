@@ -154,6 +154,27 @@ public final class MorphAssetLoader {
             throw new IOException("Morph directory does not exist or is a symbolic link");
         }
 
+        String mobTypeId = null;
+        Path metadata = root.resolve("morph.json");
+        if (Files.isRegularFile(metadata, LinkOption.NOFOLLOW_LINKS)) {
+            try (var reader = Files.newBufferedReader(metadata)) {
+                JsonElement parsed = JsonParser.parseReader(reader);
+                if (!parsed.isJsonObject()) throw new IOException("morph.json must contain a JSON object");
+                JsonElement entity = parsed.getAsJsonObject().get("entity");
+                if (entity != null) {
+                    if (!entity.isJsonPrimitive() || !entity.getAsJsonPrimitive().isString()) {
+                        throw new IOException("morph.json entity must be a namespaced entity ID string");
+                    }
+                    mobTypeId = entity.getAsString().trim();
+                    if (!mobTypeId.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")) {
+                        throw new IOException("Invalid entity identifier in morph.json: " + mobTypeId);
+                    }
+                }
+            } catch (RuntimeException exception) {
+                throw new IOException("Invalid morph.json metadata", exception);
+            }
+        }
+
         List<Path> geometryFiles;
         long totalBytes = 0;
         int fileCount = 0;
@@ -231,27 +252,6 @@ public final class MorphAssetLoader {
                 }
             } catch (RuntimeException exception) {
                 throw new IOException("Invalid Bedrock animation file: " + animationFile.getFileName(), exception);
-            }
-        }
-
-        String mobTypeId = null;
-        Path metadata = root.resolve("morph.json");
-        if (Files.isRegularFile(metadata, LinkOption.NOFOLLOW_LINKS)) {
-            try (var reader = Files.newBufferedReader(metadata)) {
-                JsonElement parsed = JsonParser.parseReader(reader);
-                if (!parsed.isJsonObject()) throw new IOException("morph.json must contain a JSON object");
-                JsonElement entity = parsed.getAsJsonObject().get("entity");
-                if (entity != null) {
-                    if (!entity.isJsonPrimitive() || !entity.getAsJsonPrimitive().isString()) {
-                        throw new IOException("morph.json entity must be a namespaced entity ID string");
-                    }
-                    mobTypeId = entity.getAsString().trim();
-                    if (!mobTypeId.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")) {
-                        throw new IOException("Invalid entity identifier in morph.json: " + mobTypeId);
-                    }
-                }
-            } catch (RuntimeException exception) {
-                throw new IOException("Invalid morph.json metadata", exception);
             }
         }
 
