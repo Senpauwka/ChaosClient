@@ -41,6 +41,7 @@ public final class MorphManager {
             Files.createDirectories(ROOT);
             try (var entries = Files.list(ROOT)) {
                 entries.filter(Files::isDirectory)
+                        .filter(directory -> !directory.getFileName().toString().equals("imports"))
                         .sorted()
                         .forEach(directory -> {
                             String id = directory.getFileName().toString();
@@ -74,6 +75,37 @@ public final class MorphManager {
         MorphModel model = MorphAssetLoader.importZip(archive, ROOT, modelId);
         models.put(model.id(), model);
         return model;
+    }
+
+    public synchronized int importPendingArchives() throws IOException {
+        Path importDirectory = getZipImportDirectory();
+        int imported = 0;
+        try (var archives = Files.list(importDirectory)) {
+            for (Path archive : archives.filter(Files::isRegularFile)
+                    .filter(path -> path.getFileName().toString().toLowerCase().endsWith(".zip"))
+                    .sorted().toList()) {
+                String filename = archive.getFileName().toString();
+                String modelId = filename.substring(0, filename.length() - 4);
+                if (models.containsKey(modelId)) continue;
+                try {
+                    importZip(archive, modelId);
+                    imported++;
+                } catch (IOException | RuntimeException exception) {
+                    LOGGER.warn("Unable to import morph archive '{}': {}", filename, exception.getMessage());
+                }
+            }
+        }
+        return imported;
+    }
+
+    public Path getZipImportDirectory() {
+        Path directory = ROOT.resolve("imports");
+        try {
+            Files.createDirectories(directory);
+        } catch (IOException exception) {
+            LOGGER.warn("Unable to create morph ZIP import directory", exception);
+        }
+        return directory;
     }
 
     public synchronized boolean select(String modelId) {
