@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
-import java.util.UUID;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
@@ -89,7 +88,7 @@ public final class MorphAssetLoader {
                     throw new IOException("Morph archive contains too many files");
                 }
 
-                String entryName = entry.getName().replace('\\\\', '/');
+                String entryName = entry.getName().replace('\\', '/');
                 if (entryName.startsWith("/") || entryName.matches("^[A-Za-z]:.*")) {
                     throw new IOException("Absolute paths are not allowed in morph archives");
                 }
