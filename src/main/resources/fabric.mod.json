@@ -6,7 +6,8 @@
   "description": "A client-side utility and playful interaction mod for Minecraft.",
   "environment": "client",
   "mixins": [
-    "chaosclient.client.mixins.json"
+    "chaosclient.client.mixins.json",
+    "chaosclient.morph.mixins.json"
   ],
   "entrypoints": {
     "client": [
