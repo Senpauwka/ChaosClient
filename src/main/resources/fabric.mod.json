@@ -4,13 +4,18 @@
   "version": "${version}",
   "name": "Chaos Client",
   "description": "A client-side utility and playful interaction mod for Minecraft.",
-  "environment": "client",
+  "environment": "*",
   "mixins": [
-    "chaosclient.client.mixins.json"
+    "chaosclient.client.mixins.json",
+    "chaosclient.morph.mixins.json"
   ],
   "entrypoints": {
+    "main": [
+      "dev.chaosclient.morph.network.MorphNetworking"
+    ],
     "client": [
-      "dev.chaosclient.ChaosClient"
+      "dev.chaosclient.ChaosClient",
+      "dev.chaosclient.morph.network.MorphClientNetworking"
     ]
   },
   "depends": {
