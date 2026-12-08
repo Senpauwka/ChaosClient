@@ -185,8 +185,8 @@ public final class MorphAssetLoader {
                     .sorted()
                     .toList();
         }
-        if (geometryFiles.isEmpty()) {
-            throw new IOException("No Bedrock geometry JSON found. Expected a *.geo.json file.");
+        if (geometryFiles.isEmpty() && mobTypeId == null) {
+            throw new IOException("No Bedrock geometry JSON found. Expected a *.geo.json file or morph.json entity.");
         }
 
         List<BedrockGeometry> geometries = new ArrayList<>();
