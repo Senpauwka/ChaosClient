@@ -1,0 +1,15 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "dev.chaosclient.mixin.client",
+  "client": [
+    "AvatarRendererMorphMixin",
+    "HumanoidArmorLayerMorphMixin",
+    "ItemInHandLayerMorphMixin",
+    "CustomHeadLayerMorphMixin",
+    "WingsLayerMorphMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}
