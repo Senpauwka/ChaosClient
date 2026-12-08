@@ -1,5 +1,6 @@
 package dev.chaosclient.morph;
 
+import dev.chaosclient.morph.animation.BedrockAnimationLoader;
 import dev.chaosclient.morph.asset.MorphAssetLoader;
 import dev.chaosclient.morph.geometry.MorphModel;
 import net.fabricmc.loader.api.FabricLoader;
@@ -27,6 +28,7 @@ public final class MorphManager {
     private final Path settings;
     private final Map<String, MorphModel> models = new LinkedHashMap<>();
     private String activeModelId;
+    private String activeAnimationId;
     private float visualScale = 1.0f;
     private boolean initialized;
 
@@ -138,6 +140,33 @@ public final class MorphManager {
         return activeModelId;
     }
 
+    public synchronized BedrockAnimationLoader.Clip getActiveAnimation() {
+        MorphModel model = getActiveModel();
+        if (model == null || model.animationClips().isEmpty()) return null;
+        if (activeAnimationId == null) return model.animationClips().getFirst();
+        if (activeAnimationId.isEmpty()) return null;
+        return model.animationClips().stream()
+                .filter(clip -> clip.id().equals(activeAnimationId))
+                .findFirst().orElse(model.animationClips().getFirst());
+    }
+
+    public synchronized String getActiveAnimationName() {
+        BedrockAnimationLoader.Clip clip = getActiveAnimation();
+        return clip == null ? "none" : clip.id();
+    }
+
+    public synchronized String cycleAnimation() {
+        MorphModel model = getActiveModel();
+        if (model == null || model.animationClips().isEmpty()) return "none";
+        BedrockAnimationLoader.Clip current = getActiveAnimation();
+        int index = current == null ? -1 : model.animationClips().indexOf(current);
+        int next = index + 1;
+        activeAnimationId = next >= model.animationClips().size()
+                ? "" : model.animationClips().get(next).id();
+        saveSettings();
+        return getActiveAnimationName();
+    }
+
     public synchronized float getVisualScale() {
         return visualScale;
     }
@@ -175,6 +204,7 @@ public final class MorphManager {
             properties.load(input);
             String stored = properties.getProperty("activeModel", "").trim();
             activeModelId = stored.isEmpty() ? null : stored;
+            activeAnimationId = properties.getProperty("activeAnimation");
             try {
                 float storedScale = Float.parseFloat(properties.getProperty("visualScale", "1.0"));
                 if (Float.isFinite(storedScale) && storedScale >= 0.25f && storedScale <= 3.0f) {
@@ -192,6 +222,7 @@ public final class MorphManager {
     private void saveSettings() {
         Properties properties = new Properties();
         if (activeModelId != null) properties.setProperty("activeModel", activeModelId);
+        if (activeAnimationId != null) properties.setProperty("activeAnimation", activeAnimationId);
         properties.setProperty("visualScale", Float.toString(visualScale));
         try {
             Files.createDirectories(settings.getParent());
