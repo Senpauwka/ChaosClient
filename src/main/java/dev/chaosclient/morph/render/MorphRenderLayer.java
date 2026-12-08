@@ -30,7 +30,23 @@ public final class MorphRenderLayer extends RenderLayer<AvatarRenderState, Playe
         }
 
         MorphModel model = ChaosClient.MORPHS.getActiveModel();
-        if (model == null || model.geometries().isEmpty()) return;
+        if (model == null) return;
+
+        float scale = ChaosClient.MORPHS.getVisualScale();
+        poseStack.pushPose();
+        poseStack.translate(0.0, 1.5, 0.0);
+        poseStack.scale(scale, scale, scale);
+        poseStack.translate(0.0, -1.5, 0.0);
+
+        if (model.mobTypeId() != null) {
+            MobMorphRenderer.submit(model.mobTypeId(), poseStack, collector);
+            poseStack.popPose();
+            return;
+        }
+        if (model.geometries().isEmpty()) {
+            poseStack.popPose();
+            return;
+        }
 
         Identifier fallback = state.skin.body().texturePath();
         Identifier texture = MorphTextureCache.getTexture(model, fallback);
@@ -47,11 +63,6 @@ public final class MorphRenderLayer extends RenderLayer<AvatarRenderState, Playe
             playingModelId = null;
             playingAnimationId = null;
         }
-        float scale = ChaosClient.MORPHS.getVisualScale();
-        poseStack.pushPose();
-        poseStack.translate(0.0, 1.5, 0.0);
-        poseStack.scale(scale, scale, scale);
-        poseStack.translate(0.0, -1.5, 0.0);
         BedrockGeometryRenderer.submit(model.geometries().getFirst(), texture,
                 poseStack, collector, light, animation, elapsedSeconds);
         poseStack.popPose();
