@@ -51,6 +51,7 @@ public final class VanillaMorphAnimationController {
         final boolean moving = horizontalSpeed > 0.015f || player.walkAnimation.speed() > 0.02f;
         final boolean crouching = player.isShiftKeyDown();
         final boolean sprinting = player.isSprinting();
+        final boolean swinging = player.swinging;
         final int tick = player.tickCount;
         final float age = state.ageInTicks;
 
@@ -152,7 +153,7 @@ public final class VanillaMorphAnimationController {
         }
 
         if (state instanceof IronGolemRenderState golem) {
-            golem.attackTicksRemaining = sprinting ? 8.0f : 0.0f;
+            golem.attackTicksRemaining = swinging ? Math.max(0.0f, 10.0f - player.swingTime) : 0.0f;
             golem.offerFlowerTick = 0;
         }
 
@@ -163,13 +164,13 @@ public final class VanillaMorphAnimationController {
             warden.roarAnimationState.animateWhen(sprinting, tick);
             warden.emergeAnimationState.stop();
             warden.diggingAnimationState.stop();
-            warden.attackAnimationState.stop();
+            warden.attackAnimationState.animateWhen(swinging, tick);
             warden.sonicBoomAnimationState.stop();
         }
 
         if (state instanceof RavagerRenderState ravager) {
             ravager.stunnedTicksRemaining = 0.0f;
-            ravager.attackTicksRemaining = sprinting ? 8.0f : 0.0f;
+            ravager.attackTicksRemaining = swinging ? Math.max(0.0f, 10.0f - player.swingTime) : 0.0f;
             ravager.roarAnimation = sprinting ? 1.0f : 0.0f;
         }
     }
