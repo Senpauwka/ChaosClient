@@ -79,7 +79,7 @@ class BedrockAnimationLoaderTest {
                         """)));
         assertThrows(IllegalArgumentException.class, () -> BedrockAnimationLoader.parse(
                 JsonParser.parseString("""
-                        {"animations":{"animation.bad":{"bones":{"root":{"rotation":{"0":[0,0,0],"0.0":[1,1,1]}}}}}}
+                        {"animations":{"animation.bad":{"bones":{"root":{"rotation":{"0":[0,0,0],"0.0":[1,1,1]}}}}}
                         """)));
     }
 }
