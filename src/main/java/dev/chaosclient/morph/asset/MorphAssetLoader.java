@@ -1,5 +1,6 @@
 package dev.chaosclient.morph.asset;
 
+import dev.chaosclient.morph.animation.BedrockAnimationLoader;
 import dev.chaosclient.morph.geometry.BedrockGeometry;
 import dev.chaosclient.morph.geometry.BedrockGeometryLoader;
 import dev.chaosclient.morph.geometry.MorphModel;
@@ -215,7 +216,16 @@ public final class MorphAssetLoader {
                     .findFirst().orElse(null);
         }
 
-        return new MorphModel(modelId, root, texture, animation, geometries);
+        List<BedrockAnimationLoader.Clip> animationClips = List.of();
+        if (animation != null) {
+            try {
+                animationClips = BedrockAnimationLoader.load(animation);
+            } catch (RuntimeException exception) {
+                throw new IOException("Invalid Bedrock animation file: " + animation.getFileName(), exception);
+            }
+        }
+
+        return new MorphModel(modelId, root, texture, animation, geometries, animationClips);
     }
 
     private static Path createDestination(Path morphRoot, String modelId) throws IOException {
