@@ -1,20 +1,21 @@
 package dev.chaosclient.morph.geometry;
 
+import dev.chaosclient.morph.animation.BedrockAnimationLoader;
+
 import java.nio.file.Path;
 import java.util.List;
 
-/**
- * A loaded custom morph asset. Texture and animation paths are retained for
- * later renderer/animation stages; loading geometry does not require either.
- */
+/** A loaded Bedrock morph pack with geometry, texture and parsed animation clips. */
 public record MorphModel(
         String id,
         Path source,
         Path texture,
         Path animation,
-        List<BedrockGeometry> geometries
+        List<BedrockGeometry> geometries,
+        List<BedrockAnimationLoader.Clip> animationClips
 ) {
     public MorphModel {
         geometries = List.copyOf(geometries);
+        animationClips = List.copyOf(animationClips);
     }
 }
