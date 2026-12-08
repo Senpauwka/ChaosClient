@@ -5,7 +5,7 @@ A Fabric client mod for **Minecraft Java 26.1.2**. Built with Java 25.
 ## Install
 
 1. Install Fabric Loader for Minecraft 26.1.2 and launch the instance once.
-2. Download `chaos-client-2.3.0.jar` from the GitHub Release.
+2. Download `chaos-client-2.4.0.jar` from the GitHub Release.
 3. Put the JAR in that instance's `mods` folder.
 4. Launch the game.
 
@@ -55,7 +55,7 @@ Shared mode requires Chaos Client to be installed on the server and on the clien
 - Morphs are visual. Changing visual scale does **not** change the server-authoritative player hitbox, reach, collision, or movement.
 - Custom Bedrock geometry currently renders the first geometry entry in a file.
 - First-person hands are still rendered by Minecraft; the morph is applied to the third-person avatar.
-- Vanilla mob morphs use the mob's standard renderer and default entity state. They do not spawn a real mob, run its AI, or copy all mob-specific variants.
+- Vanilla mob morphs use Minecraft's native entity renderers with player-driven movement and species-specific visual animation profiles. They do not spawn a real mob, run its AI, or gain mob gameplay abilities.
 - Shared visibility sends only visual selection data. It does not grant gameplay abilities or alter server state.
 
 ## Build from source
@@ -70,4 +70,4 @@ The distributable JAR is written to `build/libs/`.
 
 ## Version
 
-**2.3.0** · Minecraft **26.1.2** · Fabric
+**2.4.0** · Minecraft **26.1.2** · Fabric
