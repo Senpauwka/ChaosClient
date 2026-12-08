@@ -5,10 +5,18 @@ import net.minecraft.client.renderer.entity.state.AxolotlRenderState;
 import net.minecraft.client.renderer.entity.state.BatRenderState;
 import net.minecraft.client.renderer.entity.state.BeeRenderState;
 import net.minecraft.client.renderer.entity.state.ChickenRenderState;
+import net.minecraft.client.renderer.entity.state.CreeperRenderState;
 import net.minecraft.client.renderer.entity.state.DolphinRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.GuardianRenderState;
+import net.minecraft.client.renderer.entity.state.IronGolemRenderState;
 import net.minecraft.client.renderer.entity.state.RabbitRenderState;
+import net.minecraft.client.renderer.entity.state.RavagerRenderState;
+import net.minecraft.client.renderer.entity.state.SheepRenderState;
+import net.minecraft.client.renderer.entity.state.ShulkerRenderState;
+import net.minecraft.client.renderer.entity.state.SlimeRenderState;
 import net.minecraft.client.renderer.entity.state.SquidRenderState;
+import net.minecraft.client.renderer.entity.state.WardenRenderState;
 import net.minecraft.client.renderer.entity.state.WolfRenderState;
 import net.minecraft.world.entity.player.Player;
 
@@ -41,11 +49,13 @@ public final class VanillaMorphAnimationController {
         final boolean swimming = player.isSwimming();
         final float horizontalSpeed = (float) Math.sqrt(player.getDeltaMovement().horizontalDistanceSqr());
         final boolean moving = horizontalSpeed > 0.015f || player.walkAnimation.speed() > 0.02f;
+        final boolean crouching = player.isShiftKeyDown();
+        final boolean sprinting = player.isSprinting();
         final int tick = player.tickCount;
         final float age = state.ageInTicks;
 
         if (state instanceof AllayRenderState allay) {
-            // AllayModel derives its wing flap and hover bob from walkAnimationSpeed
+            // AllayModel derives wing flaps and hover bob from walkAnimationSpeed
             // and ageInTicks. Keep the optional dance state neutral.
             allay.isDancing = false;
             allay.isSpinning = false;
@@ -69,7 +79,6 @@ public final class VanillaMorphAnimationController {
         }
 
         if (state instanceof ChickenRenderState chicken) {
-            // ChickenModel consumes these exact vanilla render-state inputs.
             chicken.flap = age * 0.7f;
             chicken.flapSpeed = airborne ? 1.0f : (moving ? 0.12f : 0.0f);
         }
@@ -91,25 +100,77 @@ public final class VanillaMorphAnimationController {
         }
 
         if (state instanceof WolfRenderState wolf) {
-            // The vanilla walk cycle already drives the legs and tail. Keep the
-            // special shake-off-water transition inactive unless a real wet state exists.
+            // The vanilla walk cycle already drives the legs and tail.
             wolf.shakeAnim = 0.0f;
         }
 
         if (state instanceof AxolotlRenderState axolotl) {
-            boolean inWater = swimming;
-            axolotl.inWaterFactor = inWater ? 1.0f : 0.0f;
+            axolotl.inWaterFactor = swimming ? 1.0f : 0.0f;
             axolotl.movingFactor = moving ? 1.0f : 0.0f;
             axolotl.onGroundFactor = player.onGround() ? 1.0f : 0.0f;
             axolotl.playingDeadFactor = 0.0f;
-
-            axolotl.swimAnimation.animateWhen(inWater && moving, tick);
-            axolotl.walkAnimationState.animateWhen(!inWater && player.onGround() && moving, tick);
-            axolotl.walkUnderWaterAnimationState.animateWhen(inWater && moving, tick);
-            axolotl.idleUnderWaterAnimationState.animateWhen(inWater && !moving, tick);
-            axolotl.idleUnderWaterOnGroundAnimationState.animateWhen(inWater && player.onGround(), tick);
-            axolotl.idleOnGroundAnimationState.animateWhen(!inWater && player.onGround() && !moving, tick);
+            axolotl.swimAnimation.animateWhen(swimming && moving, tick);
+            axolotl.walkAnimationState.animateWhen(!swimming && player.onGround() && moving, tick);
+            axolotl.walkUnderWaterAnimationState.animateWhen(swimming && moving, tick);
+            axolotl.idleUnderWaterAnimationState.animateWhen(swimming && !moving, tick);
+            axolotl.idleUnderWaterOnGroundAnimationState.animateWhen(swimming && player.onGround(), tick);
+            axolotl.idleOnGroundAnimationState.animateWhen(!swimming && player.onGround() && !moving, tick);
             axolotl.playDeadAnimationState.stop();
+        }
+
+        if (state instanceof ShulkerRenderState shulker) {
+            // Crouching opens the shell; standing closes it.
+            shulker.peekAmount = crouching ? 1.0f : 0.0f;
+            shulker.yHeadRot = player.yHeadRot;
+            shulker.yBodyRot = player.yBodyRot;
+        }
+
+        if (state instanceof SheepRenderState sheep) {
+            // Crouching gives the sheep its recognizable grazing pose.
+            sheep.headEatPositionScale = crouching ? 1.0f : 0.0f;
+            sheep.headEatAngleScale = crouching ? 0.8f : 0.0f;
+        }
+
+        if (state instanceof GuardianRenderState guardian) {
+            guardian.spikesAnimation = moving || swimming ? 0.0f : 1.0f;
+            guardian.tailAnimation = age * 0.2f;
+            guardian.attackTime = 0.0f;
+            guardian.attackScale = 0.0f;
+        }
+
+        if (state instanceof CreeperRenderState creeper) {
+            // Sprinting produces a restrained fuse-like pulse without triggering
+            // an explosion or changing any gameplay state.
+            creeper.swelling = sprinting
+                    ? 0.25f + 0.08f * (float) Math.sin(age * 0.45f)
+                    : 0.0f;
+        }
+
+        if (state instanceof SlimeRenderState slime) {
+            // A soft periodic compression keeps the slime from looking static.
+            slime.squish = (float) Math.max(0.0, Math.sin(age * 0.22f)) * 0.45f;
+        }
+
+        if (state instanceof IronGolemRenderState golem) {
+            golem.attackTicksRemaining = sprinting ? 8.0f : 0.0f;
+            golem.offerFlowerTick = 0;
+        }
+
+        if (state instanceof WardenRenderState warden) {
+            warden.tendrilAnimation = 1.0f;
+            warden.heartAnimation = 0.5f + 0.5f * (float) Math.sin(age * 0.12f);
+            warden.sniffAnimationState.animateWhen(crouching, tick);
+            warden.roarAnimationState.animateWhen(sprinting, tick);
+            warden.emergeAnimationState.stop();
+            warden.diggingAnimationState.stop();
+            warden.attackAnimationState.stop();
+            warden.sonicBoomAnimationState.stop();
+        }
+
+        if (state instanceof RavagerRenderState ravager) {
+            ravager.stunnedTicksRemaining = 0.0f;
+            ravager.attackTicksRemaining = sprinting ? 8.0f : 0.0f;
+            ravager.roarAnimation = sprinting ? 1.0f : 0.0f;
         }
     }
 
