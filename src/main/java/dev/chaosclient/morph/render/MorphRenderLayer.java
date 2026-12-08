@@ -34,37 +34,38 @@ public final class MorphRenderLayer extends RenderLayer<AvatarRenderState, Playe
 
         float scale = ChaosClient.MORPHS.getVisualScale();
         poseStack.pushPose();
-        poseStack.translate(0.0, 1.5, 0.0);
-        poseStack.scale(scale, scale, scale);
-        poseStack.translate(0.0, -1.5, 0.0);
+        try {
+            poseStack.translate(0.0, 1.5, 0.0);
+            poseStack.scale(scale, scale, scale);
+            poseStack.translate(0.0, -1.5, 0.0);
 
-        if (model.mobTypeId() != null) {
-            MobMorphRenderer.submit(model.mobTypeId(), poseStack, collector);
-            poseStack.popPose();
-            return;
-        }
-        if (model.geometries().isEmpty()) {
-            poseStack.popPose();
-            return;
-        }
-
-        Identifier fallback = state.skin.body().texturePath();
-        Identifier texture = MorphTextureCache.getTexture(model, fallback);
-        var animation = ChaosClient.MORPHS.getActiveAnimation();
-        float elapsedSeconds = 0;
-        if (animation != null) {
-            if (!model.id().equals(playingModelId) || !animation.id().equals(playingAnimationId)) {
-                playingModelId = model.id();
-                playingAnimationId = animation.id();
-                animationStartedAt = System.nanoTime();
+            if (model.mobTypeId() != null) {
+                MobMorphRenderer.submit(model.mobTypeId(), poseStack, collector);
+                return;
             }
-            elapsedSeconds = (System.nanoTime() - animationStartedAt) / 1_000_000_000.0f;
-        } else {
-            playingModelId = null;
-            playingAnimationId = null;
+            if (model.geometries().isEmpty()) return;
+
+            Identifier fallback = state.skin.body().texturePath();
+            Identifier texture = MorphTextureCache.getTexture(model, fallback);
+            var animation = ChaosClient.MORPHS.getActiveAnimation();
+            float elapsedSeconds = 0;
+            if (animation != null) {
+                if (!model.id().equals(playingModelId) || !animation.id().equals(playingAnimationId)) {
+                    playingModelId = model.id();
+                    playingAnimationId = animation.id();
+                    animationStartedAt = System.nanoTime();
+                }
+                elapsedSeconds = (System.nanoTime() - animationStartedAt) / 1_000_000_000.0f;
+            } else {
+                playingModelId = null;
+                playingAnimationId = null;
+            }
+            BedrockGeometryRenderer.submit(model.geometries().getFirst(), texture,
+                    poseStack, collector, light, animation, elapsedSeconds);
+        } catch (RuntimeException exception) {
+            ChaosClient.LOGGER.error("Morph rendering failed safely for model '{}'", model.id(), exception);
+        } finally {
+            poseStack.popPose();
         }
-        BedrockGeometryRenderer.submit(model.geometries().getFirst(), texture,
-                poseStack, collector, light, animation, elapsedSeconds);
-        poseStack.popPose();
     }
 }
