@@ -47,12 +47,11 @@ public final class MorphLibraryScreen extends Screen {
         }).bounds(left + 288, top + 48, 128, 23).build());
 
         addRenderableWidget(Button.builder(
-                Component.literal(ClientPreferences.text("Visual scale: ", "Визуальный размер: ")
-                        + ChaosClient.MORPHS.getVisualScale() + "x"),
+                Component.literal("Scale: " + ChaosClient.MORPHS.getVisualScale() + "x"),
                 button -> {
                     ChaosClient.MORPHS.cycleVisualScale();
                     refresh();
-                }).bounds(left + 14, top + 78, 170, 22).build());
+                }).bounds(left + 14, top + 78, 98, 22).build());
 
         addRenderableWidget(Button.builder(
                 Component.literal(ClientPreferences.text("Animation: ", "Анимация: ")
@@ -60,7 +59,15 @@ public final class MorphLibraryScreen extends Screen {
                 button -> {
                     ChaosClient.MORPHS.cycleAnimation();
                     refresh();
-                }).bounds(left + 190, top + 78, 226, 22).build());
+                }).bounds(left + 120, top + 78, 170, 22).build());
+
+        addRenderableWidget(Button.builder(
+                Component.literal("View: " + (ChaosClient.MORPHS.isSharedVisibility()
+                        ? "Shared" : MorphClientNetworking.canShare() ? "Local" : "Local*")),
+                button -> {
+                    ChaosClient.MORPHS.cycleVisibility();
+                    refresh();
+                }).bounds(left + 298, top + 78, 118, 22).build());
 
         List<MorphModel> models = new ArrayList<>(ChaosClient.MORPHS.getModels().values());
         int rowY = top + 110;
