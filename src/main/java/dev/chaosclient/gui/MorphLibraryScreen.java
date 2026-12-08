@@ -54,6 +54,14 @@ public final class MorphLibraryScreen extends Screen {
                     refresh();
                 }).bounds(left + 14, top + 78, 170, 22).build());
 
+        addRenderableWidget(Button.builder(
+                Component.literal(ClientPreferences.text("Animation: ", "Анимация: ")
+                        + ChaosClient.MORPHS.getActiveAnimationName()),
+                button -> {
+                    ChaosClient.MORPHS.cycleAnimation();
+                    refresh();
+                }).bounds(left + 190, top + 78, 226, 22).build());
+
         List<MorphModel> models = new ArrayList<>(ChaosClient.MORPHS.getModels().values());
         int rowY = top + 110;
         int rowHeight = 27;
