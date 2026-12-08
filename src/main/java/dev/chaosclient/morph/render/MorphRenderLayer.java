@@ -12,6 +12,9 @@ import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.resources.Identifier;
 
 public final class MorphRenderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
+    private static String playingModelId;
+    private static long animationStartedAt;
+
     public MorphRenderLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
         super(parent);
     }
@@ -30,7 +33,18 @@ public final class MorphRenderLayer extends RenderLayer<AvatarRenderState, Playe
 
         Identifier fallback = state.skin.body().texturePath();
         Identifier texture = MorphTextureCache.getTexture(model, fallback);
+        var animation = model.animationClips().isEmpty() ? null : model.animationClips().getFirst();
+        float elapsedSeconds = 0;
+        if (animation != null) {
+            if (!model.id().equals(playingModelId)) {
+                playingModelId = model.id();
+                animationStartedAt = System.nanoTime();
+            }
+            elapsedSeconds = (System.nanoTime() - animationStartedAt) / 1_000_000_000.0f;
+        } else {
+            playingModelId = null;
+        }
         BedrockGeometryRenderer.submit(model.geometries().getFirst(), texture,
-                poseStack, collector, light);
+                poseStack, collector, light, animation, elapsedSeconds);
     }
 }
