@@ -69,16 +69,17 @@ public final class MorphRenderLayer extends RenderLayer<AvatarRenderState, Playe
             PLAYBACK.remove(state.id);
         }
 
+        if (model.mobTypeId() != null) {
+            MobMorphRenderer.submit(model.mobTypeId(), scale, collector, state.partialTick);
+            return;
+        }
+
         poseStack.pushPose();
         try {
             poseStack.translate(0.0, 1.5, 0.0);
             poseStack.scale(scale, scale, scale);
             poseStack.translate(0.0, -1.5, 0.0);
 
-            if (model.mobTypeId() != null) {
-                MobMorphRenderer.submit(model.mobTypeId(), poseStack, collector);
-                return;
-            }
             if (model.geometries().isEmpty()) return;
 
             Identifier fallback = state.skin.body().texturePath();
