@@ -71,6 +71,21 @@ class MorphAssetLoaderTest {
     }
 
     @Test
+    void findsMobMetadataInsideWrappedFolder() throws IOException {
+        Path wrapper = Files.createDirectory(temporaryDirectory.resolve("wrapped"));
+        Path pack = Files.createDirectory(wrapper.resolve("pack"));
+        Files.writeString(pack.resolve("morph.json"), """
+                {"entity":"minecraft:zombie"}
+                """);
+
+        var model = MorphAssetLoader.importFolder(
+                wrapper, temporaryDirectory.resolve("morphs"), "wrapped");
+
+        assertEquals("minecraft:zombie", model.mobTypeId());
+        assertTrue(model.geometries().isEmpty());
+    }
+
+    @Test
     void loadsClipsFromMultipleAnimationFiles() throws IOException {
         Path source = Files.createDirectory(temporaryDirectory.resolve("animated_source"));
         Files.writeString(source.resolve("test.geo.json"), GEOMETRY);
