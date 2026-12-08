@@ -64,7 +64,8 @@ public final class MorphLibraryScreen extends Screen {
 
         addRenderableWidget(Button.builder(
                 Component.literal("View: " + (ChaosClient.MORPHS.isSharedVisibility()
-                        ? "Shared" : MorphClientNetworking.canShare() ? "Local" : "Local*")),
+                        ? (MorphClientNetworking.canShare() ? "Shared" : "Shared*")
+                        : MorphClientNetworking.canShare() ? "Local" : "Local*")),
                 button -> {
                     ChaosClient.MORPHS.cycleVisibility();
                     refresh();
