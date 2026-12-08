@@ -1,0 +1,132 @@
+package dev.chaosclient.morph;
+
+import dev.chaosclient.morph.asset.MorphAssetLoader;
+import dev.chaosclient.morph.geometry.MorphModel;
+import net.fabricmc.loader.api.FabricLoader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Properties;
+
+/**
+ * Owns the local morph library and the currently selected player morph.
+ * Network sharing is intentionally kept separate from local selection.
+ */
+public final class MorphManager {
+    private static final Logger LOGGER = LoggerFactory.getLogger("chaosclient-morph");
+    private static final Path ROOT = FabricLoader.getInstance().getConfigDir()
+            .resolve("chaosclient").resolve("morphs");
+    private static final Path SETTINGS = FabricLoader.getInstance().getConfigDir()
+            .resolve("chaosclient").resolve("morph.properties");
+
+    private final Map<String, MorphModel> models = new LinkedHashMap<>();
+    private String activeModelId;
+
+    public MorphManager() {
+        loadSettings();
+        reload();
+    }
+
+    public synchronized void reload() {
+        models.clear();
+        try {
+            Files.createDirectories(ROOT);
+            try (var entries = Files.list(ROOT)) {
+                entries.filter(Files::isDirectory)
+                        .sorted()
+                        .forEach(directory -> {
+                            String id = directory.getFileName().toString();
+                            if (!id.matches("[A-Za-z0-9._-]{1,48}") || id.equals(".") || id.equals("..")) {
+                                return;
+                            }
+                            try {
+                                models.put(id, MorphAssetLoader.load(directory, id));
+                            } catch (IOException | RuntimeException exception) {
+                                LOGGER.warn("Skipping invalid morph pack '{}': {}", id, exception.getMessage());
+                            }
+                        });
+            }
+        } catch (IOException exception) {
+            LOGGER.error("Unable to read morph library at {}", ROOT, exception);
+        }
+
+        if (activeModelId != null && !models.containsKey(activeModelId)) {
+            activeModelId = null;
+            saveSettings();
+        }
+    }
+
+    public synchronized MorphModel importFolder(Path source, String modelId) throws IOException {
+        MorphModel model = MorphAssetLoader.importFolder(source, ROOT, modelId);
+        models.put(model.id(), model);
+        return model;
+    }
+
+    public synchronized MorphModel importZip(Path archive, String modelId) throws IOException {
+        MorphModel model = MorphAssetLoader.importZip(archive, ROOT, modelId);
+        models.put(model.id(), model);
+        return model;
+    }
+
+    public synchronized boolean select(String modelId) {
+        if (modelId == null || modelId.isBlank()) {
+            activeModelId = null;
+            saveSettings();
+            return true;
+        }
+        if (!models.containsKey(modelId)) return false;
+        activeModelId = modelId;
+        saveSettings();
+        return true;
+    }
+
+    public synchronized MorphModel getActiveModel() {
+        return activeModelId == null ? null : models.get(activeModelId);
+    }
+
+    public synchronized String getActiveModelId() {
+        return activeModelId;
+    }
+
+    public synchronized Map<String, MorphModel> getModels() {
+        return Collections.unmodifiableMap(new LinkedHashMap<>(models));
+    }
+
+    public Path getLibraryDirectory() {
+        return ROOT;
+    }
+
+    private void loadSettings() {
+        Properties properties = new Properties();
+        if (!Files.isRegularFile(SETTINGS)) return;
+        try (InputStream input = Files.newInputStream(SETTINGS)) {
+            properties.load(input);
+            String stored = properties.getProperty("activeModel", "").trim();
+            activeModelId = stored.isEmpty() ? null : stored;
+        } catch (IOException exception) {
+            LOGGER.warn("Unable to load morph settings", exception);
+            activeModelId = null;
+        }
+    }
+
+    private void saveSettings() {
+        Properties properties = new Properties();
+        if (activeModelId != null) properties.setProperty("activeModel", activeModelId);
+        try {
+            Files.createDirectories(SETTINGS.getParent());
+            try (OutputStream output = Files.newOutputStream(SETTINGS)) {
+                properties.store(output, "Chaos Client morph settings");
+            }
+        } catch (IOException exception) {
+            LOGGER.error("Unable to save morph settings", exception);
+        }
+    }
+}
