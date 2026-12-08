@@ -1,6 +1,7 @@
 package dev.chaosclient;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.chaosclient.morph.MorphManager;
 import dev.chaosclient.core.ClientModule;
 import dev.chaosclient.core.ModuleManager;
 import dev.chaosclient.gui.ChaosScreen;
@@ -41,6 +42,7 @@ public final class ChaosClient implements ClientModInitializer {
     public static final String MOD_ID = "chaosclient";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final ModuleManager MODULES = new ModuleManager();
+    public static final MorphManager MORPHS = new MorphManager();
 
     private static KeyMapping openGuiKey;
     private static KeyMapping toggleAutoSprintKey;
@@ -289,6 +291,7 @@ public final class ChaosClient implements ClientModInitializer {
             MODULES.tick(client);
         });
 
+        LOGGER.info("Morph library loaded: {} model(s) from {}", MORPHS.getModels().size(), MORPHS.getLibraryDirectory());
         LOGGER.info("Chaos Client {} initialized", "2.2.0");
     }
 }
