@@ -50,6 +50,19 @@ Replace `minecraft:pig` with a vanilla entity ID such as `minecraft:zombie` or `
 
 Shared mode requires Chaos Client to be installed on the server and on the clients that should see the morph. Every viewing client must also have the same morph pack installed under the same model ID. A vanilla server cannot relay these custom morph states.
 
+## Vanilla morph animation profiles
+
+Vanilla mob morphs reuse Minecraft's native renderers and animation models. The client supplies player-driven motion and species-specific visual states without adding a real mob to the world or running its AI.
+
+Initial specialized profiles include:
+
+- **Flight and wings:** allay, bat, bee, chicken
+- **Swimming and body motion:** axolotl, dolphin, squid, guardian
+- **Jumping and gait:** rabbit, wolf, and the standard vanilla walking cycles
+- **Action poses:** shulker shell opening, sheep grazing, creeper fuse pulse, warden sniff/tendrils, iron golem and ravager attack poses, slime compression
+
+Some visual actions are mapped to player input: crouching opens the shulker and makes the sheep graze; sprinting triggers selected threat/attack poses. These are cosmetic only and do not cause explosions, attacks, damage, or other gameplay effects.
+
 ## Important limitations
 
 - Morphs are visual. Changing visual scale does **not** change the server-authoritative player hitbox, reach, collision, or movement.
