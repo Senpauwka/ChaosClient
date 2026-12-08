@@ -84,7 +84,7 @@ public final class MorphManager {
                 Path metadata = pack.resolve("morph.json");
                 if (!Files.exists(metadata)) {
                     Files.writeString(metadata,
-                            "{\\n  \\"entity\\": \\"" + mob[1] + "\\"\\n}\\n",
+                            "{\n  \"entity\": \"" + mob[1] + "\"\n}\n",
                             StandardCharsets.UTF_8,
                             java.nio.file.StandardOpenOption.CREATE_NEW);
                 }
