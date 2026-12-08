@@ -107,9 +107,11 @@ public final class MorphLibraryScreen extends Screen {
             for (int i = 0; i < Math.min(models.size(), 5); i++) {
                 MorphModel model = models.get(i);
                 boolean selected = model.id().equals(ChaosClient.MORPHS.getActiveModelId());
-                graphics.text(font, model.geometries().size() + " geometry  /  "
-                                + (model.texture() == null ? "no texture" : "texture")
-                                + "  /  " + (model.animation() == null ? "no animation" : "animation"),
+                graphics.text(font, model.mobTypeId() != null
+                                ? "vanilla mob  /  " + model.mobTypeId()
+                                : model.geometries().size() + " geometry  /  "
+                                    + (model.texture() == null ? "no texture" : "texture")
+                                    + "  /  " + (model.animation() == null ? "no animation" : "animation"),
                         left + 218, y + 6, selected ? accent : 0xFFB8B8C0, false);
                 y += 29;
             }
@@ -124,7 +126,7 @@ public final class MorphLibraryScreen extends Screen {
         graphics.text(font, ChaosClient.MORPHS.getLibraryDirectory().toString()
                         + ClientPreferences.text("  (ZIPs: imports)", "  (ZIP: imports)"),
                 left + 14, top + PANEL_HEIGHT - 34, 0xFF85858F, false);
-        if (models.size() > 6) {
+        if (models.size() > 5) {
             graphics.text(font, ClientPreferences.text("Showing first 5 models", "Показаны первые 5 моделей"),
                     left + 218, top + PANEL_HEIGHT - 78, 0xFF85858F, false);
         }
