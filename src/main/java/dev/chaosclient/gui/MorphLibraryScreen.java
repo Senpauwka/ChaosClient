@@ -2,6 +2,7 @@ package dev.chaosclient.gui;
 
 import dev.chaosclient.ChaosClient;
 import dev.chaosclient.morph.geometry.MorphModel;
+import dev.chaosclient.morph.network.MorphClientNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
