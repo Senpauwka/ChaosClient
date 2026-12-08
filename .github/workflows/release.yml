@@ -5,6 +5,10 @@ on:
     branches:
       - "release/**"
 
+concurrency:
+  group: chaos-client-release-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
 
@@ -62,10 +66,12 @@ jobs:
 
             Fabric mod for Minecraft Java 26.1.2, built with Java 25.
 
-            ### Morph
-            - Vanilla mob morphs rendered with Minecraft's native entity models
-            - Morph animation and movement synchronization improvements
-            - Visual scale controls
+            ### Morph animation profiles
+            - Player-driven locomotion, jumping, falling, and swimming
+            - Wing and hover motion: allay, bat, bee, chicken
+            - Species movement: axolotl, dolphin, rabbit, squid, wolf
+            - Action poses: creeper fuse pulse, shulker shell, sheep grazing, guardian tail/spikes, warden tendrils/sniff, golem and ravager attacks
+            - All visuals use vanilla entity renderers; no mob AI or gameplay abilities are activated
 
             ### Important limitations
             - Shared visibility requires the same mod on the server and compatible clients; viewers need the same morph pack installed
