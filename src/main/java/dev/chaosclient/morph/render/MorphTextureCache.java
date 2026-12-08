@@ -14,10 +14,10 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class MorphTextureCache {
-    private record Entry(long modified, long size, Identifier texture) {
+    private record Entry(Path path, long modified, long size, Identifier texture) {
     }
 
-    private static final Map<Path, Entry> TEXTURES = new HashMap<>();
+    private static final Map<String, Entry> TEXTURES = new HashMap<>();
     private static Identifier invisibleTexture;
 
     private MorphTextureCache() {
@@ -31,9 +31,13 @@ public final class MorphTextureCache {
             Path normalized = path.toAbsolutePath().normalize();
             long modified = Files.getLastModifiedTime(normalized).toMillis();
             long size = Files.size(normalized);
-            Entry cached = TEXTURES.get(normalized);
-            if (cached != null && cached.modified() == modified && cached.size() == size) {
+            Entry cached = TEXTURES.get(model.id());
+            if (cached != null && cached.path().equals(normalized)
+                    && cached.modified() == modified && cached.size() == size) {
                 return cached.texture();
+            }
+            if (cached != null) {
+                Minecraft.getInstance().getTextureManager().release(cached.texture());
             }
 
             NativeImage image;
@@ -43,7 +47,7 @@ public final class MorphTextureCache {
             DynamicTexture dynamic = new DynamicTexture(() -> "Chaos Client morph " + model.id(), image);
             Identifier textureId = textureId(model.id());
             Minecraft.getInstance().getTextureManager().register(textureId, dynamic);
-            TEXTURES.put(normalized, new Entry(modified, size, textureId));
+            TEXTURES.put(model.id(), new Entry(normalized, modified, size, textureId));
             return textureId;
         } catch (IOException | RuntimeException exception) {
             return fallback;
