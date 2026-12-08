@@ -83,7 +83,7 @@ public final class BedrockGeometryLoader {
                 textureHeight,
                 number(description, "visible_bounds_width", 1.0f),
                 number(description, "visible_bounds_height", 1.0f),
-                number(description, "visible_bounds_offset", 0.0f, 1),
+                vector(description, "visible_bounds_offset", BedrockGeometry.Vec3.ZERO).y(),
                 bones
         );
     }
@@ -109,32 +109,30 @@ public final class BedrockGeometryLoader {
     }
 
     private static BedrockGeometry.Cube parseCube(JsonObject cube) {
-        JsonObject uv = object(cube, "uv");
+        JsonElement uvElement = cube.get("uv");
         Map<String, BedrockGeometry.FaceUv> faces = new LinkedHashMap<>();
-        if (uv != null) {
-            if (uv.has("north") || uv.has("south") || uv.has("east")
-                    || uv.has("west") || uv.has("up") || uv.has("down")) {
-                for (String face : List.of("north", "south", "east", "west", "up", "down")) {
-                    JsonElement value = uv.get(face);
-                    if (value != null && value.isJsonObject()) {
-                        JsonObject faceUv = value.getAsJsonObject();
-                        BedrockGeometry.Vec3 size = vector(cube, "size", BedrockGeometry.Vec3.ZERO);
-                        faces.put(face, new BedrockGeometry.FaceUv(
-                                number(faceUv, "uv", 0, 0),
-                                number(faceUv, "uv", 0, 1),
-                                number(faceUv, "uv_size", 0, 0),
-                                number(faceUv, "uv_size", 0, 1),
-                                integer(faceUv, "rotation", 0)
-                        ));
-                    }
-                }
-            } else if (uv.has("uv") && uv.has("uv_size")) {
+        if (uvElement != null && uvElement.isJsonArray()) {
+            JsonArray boxUv = uvElement.getAsJsonArray();
+            JsonArray uvSize = array(cube, "uv_size");
+            if (boxUv.size() >= 2 && uvSize != null && uvSize.size() >= 2) {
                 faces.put("box", new BedrockGeometry.FaceUv(
-                        number(uv, "uv", 0, 0),
-                        number(uv, "uv", 0, 1),
-                        number(uv, "uv_size", 0, 0),
-                        number(uv, "uv_size", 0, 1),
-                        0
+                        boxUv.get(0).getAsFloat(), boxUv.get(1).getAsFloat(),
+                        uvSize.get(0).getAsFloat(), uvSize.get(1).getAsFloat(), 0
+                ));
+            }
+        } else if (uvElement != null && uvElement.isJsonObject()) {
+            JsonObject uv = uvElement.getAsJsonObject();
+            for (String face : List.of("north", "south", "east", "west", "up", "down")) {
+                JsonElement faceElement = uv.get(face);
+                if (faceElement == null || !faceElement.isJsonObject()) continue;
+                JsonObject faceUv = faceElement.getAsJsonObject();
+                JsonArray facePos = array(faceUv, "uv");
+                JsonArray faceSize = array(faceUv, "uv_size");
+                if (facePos == null || faceSize == null || facePos.size() < 2 || faceSize.size() < 2) continue;
+                faces.put(face, new BedrockGeometry.FaceUv(
+                        facePos.get(0).getAsFloat(), facePos.get(1).getAsFloat(),
+                        faceSize.get(0).getAsFloat(), faceSize.get(1).getAsFloat(),
+                        integer(faceUv, "rotation", 0)
                 ));
             }
         }
@@ -178,12 +176,6 @@ public final class BedrockGeometryLoader {
     private static float number(JsonObject object, String key, float fallback) {
         JsonElement value = object.get(key);
         return value != null && value.isJsonPrimitive() ? value.getAsFloat() : fallback;
-    }
-
-    private static float number(JsonObject object, String key, int ignored, int index) {
-        JsonElement value = object.get(key);
-        if (value == null || !value.isJsonArray() || value.getAsJsonArray().size() <= index) return 0;
-        return value.getAsJsonArray().get(index).getAsFloat();
     }
 
     private static BedrockGeometry.Vec3 vector(JsonObject object, String key, BedrockGeometry.Vec3 fallback) {
