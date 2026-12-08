@@ -12,7 +12,8 @@ public record MorphModel(
         Path texture,
         Path animation,
         List<BedrockGeometry> geometries,
-        List<BedrockAnimationLoader.Clip> animationClips
+        List<BedrockAnimationLoader.Clip> animationClips,
+        String mobTypeId
 ) {
     public MorphModel {
         geometries = List.copyOf(geometries);
