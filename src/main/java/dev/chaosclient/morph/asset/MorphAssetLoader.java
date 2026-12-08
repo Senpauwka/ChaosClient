@@ -42,9 +42,13 @@ public final class MorphAssetLoader {
         }
 
         Path destination = createDestination(morphRoot, modelId);
+        long totalBytes = 0;
+        int entries = 0;
         try {
             try (var files = Files.walk(input)) {
-                for (Path file : files.sorted().toList()) {
+                var iterator = files.iterator();
+                while (iterator.hasNext()) {
+                    Path file = iterator.next();
                     if (Files.isSymbolicLink(file)) {
                         throw new IOException("Symbolic links are not allowed in morph packs");
                     }
@@ -54,7 +58,14 @@ public final class MorphAssetLoader {
                     if (Files.isDirectory(file, LinkOption.NOFOLLOW_LINKS)) {
                         Files.createDirectories(target);
                     } else if (Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) {
+                        if (++entries > MAX_ARCHIVE_ENTRIES) {
+                            throw new IOException("Morph folder contains too many files");
+                        }
                         long size = Files.size(file);
+                        totalBytes += size;
+                        if (totalBytes > MAX_UNPACKED_BYTES) {
+                            throw new IOException("Morph folder exceeds the 64 MB import limit");
+                        }
                         if (size > MAX_TEXTURE_FILE_BYTES && isPng(file)) {
                             throw new IOException("Texture exceeds the 16 MB import limit");
                         }
