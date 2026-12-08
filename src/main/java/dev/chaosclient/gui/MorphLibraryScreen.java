@@ -36,6 +36,16 @@ public final class MorphLibraryScreen extends Screen {
             refresh();
         }).bounds(left + 154, top + 48, 126, 23).build());
 
+        addRenderableWidget(Button.builder(Component.literal(ClientPreferences.text("Import ZIPs", "Импорт ZIP")), button -> {
+            try {
+                ChaosClient.MORPHS.importPendingArchives();
+                ChaosClient.MORPHS.reload();
+            } catch (java.io.IOException exception) {
+                ChaosClient.LOGGER.warn("Morph ZIP import scan failed", exception);
+            }
+            refresh();
+        }).bounds(left + 288, top + 48, 128, 23).build());
+
         List<MorphModel> models = new ArrayList<>(ChaosClient.MORPHS.getModels().values());
         int rowY = top + 92;
         int rowHeight = 29;
@@ -95,7 +105,8 @@ public final class MorphLibraryScreen extends Screen {
                 left + 14, top + PANEL_HEIGHT - 61, accent, true);
         graphics.text(font, ClientPreferences.text("Drop model folders into:", "Помести папки моделей сюда:"),
                 left + 14, top + PANEL_HEIGHT - 47, 0xFFB8B8C0, false);
-        graphics.text(font, ChaosClient.MORPHS.getLibraryDirectory().toString(),
+        graphics.text(font, ChaosClient.MORPHS.getLibraryDirectory().toString()
+                        + ClientPreferences.text("  (ZIPs: imports)", "  (ZIP: imports)"),
                 left + 14, top + PANEL_HEIGHT - 34, 0xFF85858F, false);
         if (models.size() > 6) {
             graphics.text(font, ClientPreferences.text("Showing first 6 models", "Показаны первые 6 моделей"),
