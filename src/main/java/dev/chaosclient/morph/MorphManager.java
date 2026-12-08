@@ -18,19 +18,26 @@ import java.util.Properties;
 
 /**
  * Owns the local morph library and the currently selected player morph.
- * Network sharing is intentionally kept separate from local selection.
+ * Filesystem work is deferred until the client initializer explicitly calls initialize().
  */
 public final class MorphManager {
     private static final Logger LOGGER = LoggerFactory.getLogger("chaosclient-morph");
-    private static final Path ROOT = FabricLoader.getInstance().getConfigDir()
-            .resolve("chaosclient").resolve("morphs");
-    private static final Path SETTINGS = FabricLoader.getInstance().getConfigDir()
-            .resolve("chaosclient").resolve("morph.properties");
 
+    private final Path root;
+    private final Path settings;
     private final Map<String, MorphModel> models = new LinkedHashMap<>();
     private String activeModelId;
+    private boolean initialized;
 
     public MorphManager() {
+        Path config = FabricLoader.getInstance().getConfigDir().resolve("chaosclient");
+        this.root = config.resolve("morphs");
+        this.settings = config.resolve("morph.properties");
+    }
+
+    public synchronized void initialize() {
+        if (initialized) return;
+        initialized = true;
         loadSettings();
         reload();
     }
@@ -38,16 +45,14 @@ public final class MorphManager {
     public synchronized void reload() {
         models.clear();
         try {
-            Files.createDirectories(ROOT);
-            try (var entries = Files.list(ROOT)) {
+            Files.createDirectories(root);
+            try (var entries = Files.list(root)) {
                 entries.filter(Files::isDirectory)
                         .filter(directory -> !directory.getFileName().toString().equals("imports"))
                         .sorted()
                         .forEach(directory -> {
                             String id = directory.getFileName().toString();
-                            if (!id.matches("[A-Za-z0-9._-]{1,48}") || id.equals(".") || id.equals("..")) {
-                                return;
-                            }
+                            if (!id.matches("[A-Za-z0-9._-]{1,48}") || id.equals(".") || id.equals("..")) return;
                             try {
                                 models.put(id, MorphAssetLoader.load(directory, id));
                             } catch (IOException | RuntimeException exception) {
@@ -56,7 +61,7 @@ public final class MorphManager {
                         });
             }
         } catch (IOException exception) {
-            LOGGER.error("Unable to read morph library at {}", ROOT, exception);
+            LOGGER.error("Unable to read morph library at {}", root, exception);
         }
 
         if (activeModelId != null && !models.containsKey(activeModelId)) {
@@ -66,18 +71,21 @@ public final class MorphManager {
     }
 
     public synchronized MorphModel importFolder(Path source, String modelId) throws IOException {
-        MorphModel model = MorphAssetLoader.importFolder(source, ROOT, modelId);
+        ensureInitialized();
+        MorphModel model = MorphAssetLoader.importFolder(source, root, modelId);
         models.put(model.id(), model);
         return model;
     }
 
     public synchronized MorphModel importZip(Path archive, String modelId) throws IOException {
-        MorphModel model = MorphAssetLoader.importZip(archive, ROOT, modelId);
+        ensureInitialized();
+        MorphModel model = MorphAssetLoader.importZip(archive, root, modelId);
         models.put(model.id(), model);
         return model;
     }
 
     public synchronized int importPendingArchives() throws IOException {
+        ensureInitialized();
         Path importDirectory = getZipImportDirectory();
         int imported = 0;
         try (var archives = Files.list(importDirectory)) {
@@ -99,7 +107,7 @@ public final class MorphManager {
     }
 
     public Path getZipImportDirectory() {
-        Path directory = ROOT.resolve("imports");
+        Path directory = root.resolve("imports");
         try {
             Files.createDirectories(directory);
         } catch (IOException exception) {
@@ -109,6 +117,7 @@ public final class MorphManager {
     }
 
     public synchronized boolean select(String modelId) {
+        ensureInitialized();
         if (modelId == null || modelId.isBlank()) {
             activeModelId = null;
             saveSettings();
@@ -133,13 +142,17 @@ public final class MorphManager {
     }
 
     public Path getLibraryDirectory() {
-        return ROOT;
+        return root;
+    }
+
+    private void ensureInitialized() {
+        if (!initialized) initialize();
     }
 
     private void loadSettings() {
         Properties properties = new Properties();
-        if (!Files.isRegularFile(SETTINGS)) return;
-        try (InputStream input = Files.newInputStream(SETTINGS)) {
+        if (!Files.isRegularFile(settings)) return;
+        try (InputStream input = Files.newInputStream(settings)) {
             properties.load(input);
             String stored = properties.getProperty("activeModel", "").trim();
             activeModelId = stored.isEmpty() ? null : stored;
@@ -153,8 +166,8 @@ public final class MorphManager {
         Properties properties = new Properties();
         if (activeModelId != null) properties.setProperty("activeModel", activeModelId);
         try {
-            Files.createDirectories(SETTINGS.getParent());
-            try (OutputStream output = Files.newOutputStream(SETTINGS)) {
+            Files.createDirectories(settings.getParent());
+            try (OutputStream output = Files.newOutputStream(settings)) {
                 properties.store(output, "Chaos Client morph settings");
             }
         } catch (IOException exception) {
