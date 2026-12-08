@@ -3,6 +3,7 @@ package dev.chaosclient.morph.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import dev.chaosclient.morph.animation.BedrockAnimationLoader;
 import dev.chaosclient.morph.geometry.BedrockGeometry;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -21,6 +22,12 @@ public final class BedrockGeometryRenderer {
 
     public static void submit(BedrockGeometry geometry, Identifier texture, PoseStack poseStack,
                               SubmitNodeCollector collector, int light) {
+        submit(geometry, texture, poseStack, collector, light, null, 0);
+    }
+
+    public static void submit(BedrockGeometry geometry, Identifier texture, PoseStack poseStack,
+                              SubmitNodeCollector collector, int light,
+                              BedrockAnimationLoader.Clip animation, float elapsedSeconds) {
         Map<String, List<BedrockGeometry.Bone>> children = new HashMap<>();
         List<BedrockGeometry.Bone> roots = new ArrayList<>();
         for (BedrockGeometry.Bone bone : geometry.bones()) {
@@ -33,7 +40,7 @@ public final class BedrockGeometryRenderer {
         poseStack.translate(0.0, 1.5, 0.0);
         RenderType renderType = RenderTypes.entityCutout(texture);
         for (BedrockGeometry.Bone root : roots) {
-            submitBone(root, BedrockGeometry.Vec3.ZERO, children, geometry, poseStack, collector, renderType, light);
+            submitBone(root, BedrockGeometry.Vec3.ZERO, children, geometry, poseStack, collector, renderType, light, animation, elapsedSeconds);
         }
         poseStack.popPose();
     }
@@ -41,7 +48,8 @@ public final class BedrockGeometryRenderer {
     private static void submitBone(BedrockGeometry.Bone bone, BedrockGeometry.Vec3 parentPivot,
                                    Map<String, List<BedrockGeometry.Bone>> children,
                                    BedrockGeometry geometry, PoseStack poseStack,
-                                   SubmitNodeCollector collector, RenderType renderType, int light) {
+                                   SubmitNodeCollector collector, RenderType renderType, int light,
+                                   BedrockAnimationLoader.Clip animation, float elapsedSeconds) {
         BedrockGeometry.Vec3 pivot = bone.pivot();
         poseStack.pushPose();
         poseStack.translate(
@@ -50,13 +58,22 @@ public final class BedrockGeometryRenderer {
                 (pivot.z() - parentPivot.z()) / 16.0
         );
         rotate(poseStack, bone.rotation());
+        if (animation != null) {
+            BedrockAnimationLoader.Pose animated = animation.sample(bone.name(), elapsedSeconds);
+            BedrockAnimationLoader.Vec3 position = animated.position();
+            BedrockAnimationLoader.Vec3 scale = animated.scale();
+            poseStack.translate(position.x() / 16.0, -position.y() / 16.0, position.z() / 16.0);
+            rotate(poseStack, new BedrockGeometry.Vec3(
+                    animated.rotation().x(), animated.rotation().y(), animated.rotation().z()));
+            poseStack.scale(scale.x(), scale.y(), scale.z());
+        }
 
         for (BedrockGeometry.Cube cube : bone.cubes()) {
             submitCube(cube, pivot, bone.inflate(), bone.mirror(), geometry, poseStack, collector, renderType, light);
         }
 
         for (BedrockGeometry.Bone child : children.getOrDefault(bone.name(), List.of())) {
-            submitBone(child, pivot, children, geometry, poseStack, collector, renderType, light);
+            submitBone(child, pivot, children, geometry, poseStack, collector, renderType, light, animation, elapsedSeconds);
         }
         poseStack.popPose();
     }
