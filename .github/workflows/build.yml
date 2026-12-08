@@ -3,7 +3,7 @@ name: Build Chaos Client
 
 on:
   push:
-    branches: [main]
+    branches: [main, feature/chaos-morph-foundation]
   workflow_dispatch:
 
 permissions:
