@@ -13,6 +13,7 @@ import net.minecraft.resources.Identifier;
 
 public final class MorphRenderLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private static String playingModelId;
+    private static String playingAnimationId;
     private static long animationStartedAt;
 
     public MorphRenderLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent) {
@@ -33,16 +34,18 @@ public final class MorphRenderLayer extends RenderLayer<AvatarRenderState, Playe
 
         Identifier fallback = state.skin.body().texturePath();
         Identifier texture = MorphTextureCache.getTexture(model, fallback);
-        var animation = model.animationClips().isEmpty() ? null : model.animationClips().getFirst();
+        var animation = ChaosClient.MORPHS.getActiveAnimation();
         float elapsedSeconds = 0;
         if (animation != null) {
-            if (!model.id().equals(playingModelId)) {
+            if (!model.id().equals(playingModelId) || !animation.id().equals(playingAnimationId)) {
                 playingModelId = model.id();
+                playingAnimationId = animation.id();
                 animationStartedAt = System.nanoTime();
             }
             elapsedSeconds = (System.nanoTime() - animationStartedAt) / 1_000_000_000.0f;
         } else {
             playingModelId = null;
+            playingAnimationId = null;
         }
         float scale = ChaosClient.MORPHS.getVisualScale();
         poseStack.pushPose();
