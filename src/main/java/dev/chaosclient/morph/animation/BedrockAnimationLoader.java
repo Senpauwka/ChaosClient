@@ -179,6 +179,7 @@ public final class BedrockAnimationLoader {
                 Keyframe next = keyframes.get(i);
                 Keyframe previous = keyframes.get(i - 1);
                 if (time <= next.time()) {
+                    if (time == next.time()) return next.value();
                     if (previous.step()) return previous.value();
                     float amount = (time - previous.time()) / (next.time() - previous.time());
                     return Vec3.lerp(previous.value(), next.value(), amount);
