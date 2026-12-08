@@ -52,7 +52,7 @@ public final class BedrockGeometryRenderer {
         rotate(poseStack, bone.rotation());
 
         for (BedrockGeometry.Cube cube : bone.cubes()) {
-            submitCube(cube, pivot, bone.inflate(), geometry, poseStack, collector, renderType, light);
+            submitCube(cube, pivot, bone.inflate(), bone.mirror(), geometry, poseStack, collector, renderType, light);
         }
 
         for (BedrockGeometry.Bone child : children.getOrDefault(bone.name(), List.of())) {
@@ -62,7 +62,7 @@ public final class BedrockGeometryRenderer {
     }
 
     private static void submitCube(BedrockGeometry.Cube cube, BedrockGeometry.Vec3 bonePivot,
-                                   float boneInflate, BedrockGeometry geometry,
+                                   float boneInflate, boolean boneMirror, BedrockGeometry geometry,
                                    PoseStack poseStack, SubmitNodeCollector collector,
                                    RenderType renderType, int light) {
         BedrockGeometry.Vec3 cubePivot = cube.pivot();
@@ -90,26 +90,26 @@ public final class BedrockGeometryRenderer {
         FaceUvSet faces = box == null
                 ? explicitFaces(uv, geometry, cube)
                 : boxFaces(box, cube.size());
-        boolean mirror = cube.mirror();
+        boolean mirror = cube.mirror() || boneMirror;
 
-        submitFace("north", new float[][]{
-                {x0,y0,z0},{x1,y0,z0},{x1,y1,z0},{x0,y1,z0}
-        }, new float[]{0,0,-1}, faces.north(), geometry, mirror, poseStack, collector, renderType, light);
-        submitFace("south", new float[][]{
-                {x1,y0,z1},{x0,y0,z1},{x0,y1,z1},{x1,y1,z1}
-        }, new float[]{0,0,1}, faces.south(), geometry, mirror, poseStack, collector, renderType, light);
-        submitFace("west", new float[][]{
-                {x0,y0,z1},{x0,y0,z0},{x0,y1,z0},{x0,y1,z1}
-        }, new float[]{-1,0,0}, faces.west(), geometry, mirror, poseStack, collector, renderType, light);
-        submitFace("east", new float[][]{
-                {x1,y0,z0},{x1,y0,z1},{x1,y1,z1},{x1,y1,z0}
-        }, new float[]{1,0,0}, faces.east(), geometry, mirror, poseStack, collector, renderType, light);
-        submitFace("up", new float[][]{
+        submitFace(new float[][]{
+                {x0,y0,z0},{x0,y1,z0},{x1,y1,z0},{x1,y0,z0}
+        }, new float[]{0,0,-1}, faces.north(), new int[]{0,3,2,1}, geometry, mirror, poseStack, collector, renderType, light);
+        submitFace(new float[][]{
+                {x1,y0,z1},{x1,y1,z1},{x0,y1,z1},{x0,y0,z1}
+        }, new float[]{0,0,1}, faces.south(), new int[]{1,2,3,0}, geometry, mirror, poseStack, collector, renderType, light);
+        submitFace(new float[][]{
+                {x0,y0,z1},{x0,y1,z1},{x0,y1,z0},{x0,y0,z0}
+        }, new float[]{-1,0,0}, faces.west(), new int[]{0,3,2,1}, geometry, mirror, poseStack, collector, renderType, light);
+        submitFace(new float[][]{
+                {x1,y0,z0},{x1,y1,z0},{x1,y1,z1},{x1,y0,z1}
+        }, new float[]{1,0,0}, faces.east(), new int[]{0,3,2,1}, geometry, mirror, poseStack, collector, renderType, light);
+        submitFace(new float[][]{
                 {x0,y0,z0},{x1,y0,z0},{x1,y0,z1},{x0,y0,z1}
-        }, new float[]{0,-1,0}, faces.up(), geometry, mirror, poseStack, collector, renderType, light);
-        submitFace("down", new float[][]{
+        }, new float[]{0,-1,0}, faces.up(), new int[]{0,1,2,3}, geometry, mirror, poseStack, collector, renderType, light);
+        submitFace(new float[][]{
                 {x0,y1,z1},{x1,y1,z1},{x1,y1,z0},{x0,y1,z0}
-        }, new float[]{0,1,0}, faces.down(), geometry, mirror, poseStack, collector, renderType, light);
+        }, new float[]{0,1,0}, faces.down(), new int[]{0,1,2,3}, geometry, mirror, poseStack, collector, renderType, light);
         poseStack.popPose();
     }
 
@@ -138,8 +138,8 @@ public final class BedrockGeometryRenderer {
         );
     }
 
-    private static void submitFace(String name, float[][] vertices, float[] normal,
-                                   BedrockGeometry.FaceUv face, BedrockGeometry geometry,
+    private static void submitFace(float[][] vertices, float[] normal,
+                                   BedrockGeometry.FaceUv face, int[] uvOrder, BedrockGeometry geometry,
                                    boolean mirror, PoseStack poseStack, SubmitNodeCollector collector,
                                    RenderType renderType, int light) {
         float u0 = face.u() / geometry.textureWidth();
@@ -162,7 +162,7 @@ public final class BedrockGeometryRenderer {
             for (int i = 0; i < 4; i++) {
                 buffer.addVertex(submittedPose, vertices[i][0], vertices[i][1], vertices[i][2])
                         .setColor(255, 255, 255, 255)
-                        .setUv(finalUv[i][0], finalUv[i][1])
+                        .setUv(finalUv[uvOrder[i]][0], finalUv[uvOrder[i]][1])
                         .setOverlay(OverlayTexture.NO_OVERLAY)
                         .setLight(light)
                         .setNormal(submittedPose, normal[0], normal[1], normal[2]);
