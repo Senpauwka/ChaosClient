@@ -1,6 +1,8 @@
 package dev.chaosclient;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import dev.chaosclient.morph.MorphManager;
+import dev.chaosclient.morph.render.MorphRenderLayer;
 import dev.chaosclient.core.ClientModule;
 import dev.chaosclient.core.ModuleManager;
 import dev.chaosclient.gui.ChaosScreen;
@@ -25,10 +27,12 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityRenderLayerRegistrationCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.resources.Identifier;
@@ -41,6 +45,7 @@ public final class ChaosClient implements ClientModInitializer {
     public static final String MOD_ID = "chaosclient";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final ModuleManager MODULES = new ModuleManager();
+    public static final MorphManager MORPHS = new MorphManager();
 
     private static KeyMapping openGuiKey;
     private static KeyMapping toggleAutoSprintKey;
@@ -84,6 +89,12 @@ public final class ChaosClient implements ClientModInitializer {
         MODULES.register(new AutoToolModule());
         MODULES.register(new ShulkerPeekModule());
         MODULES.register(new ChatMacroModule());
+
+        LivingEntityRenderLayerRegistrationCallback.EVENT.register((entityType, entityRenderer, registrationHelper, context) -> {
+            if (entityRenderer instanceof AvatarRenderer<?> avatarRenderer) {
+                registrationHelper.register(new MorphRenderLayer(avatarRenderer));
+            }
+        });
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
@@ -289,6 +300,8 @@ public final class ChaosClient implements ClientModInitializer {
             MODULES.tick(client);
         });
 
-        LOGGER.info("Chaos Client {} initialized", "2.2.0");
+        MORPHS.initialize();
+        LOGGER.info("Morph library loaded: {} model(s) from {}", MORPHS.getModels().size(), MORPHS.getLibraryDirectory());
+        LOGGER.info("Chaos Client {} initialized", "2.3.0");
     }
 }
