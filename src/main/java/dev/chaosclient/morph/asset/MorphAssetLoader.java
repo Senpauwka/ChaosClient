@@ -208,20 +208,27 @@ public final class MorphAssetLoader {
         }
         if (texture != null) validatePng(texture);
 
-        Path animation;
+        List<Path> animationFiles;
         try (var files = Files.walk(root)) {
-            animation = files.filter(Files::isRegularFile)
+            animationFiles = files.filter(Files::isRegularFile)
                     .filter(path -> path.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".animation.json"))
                     .sorted()
-                    .findFirst().orElse(null);
+                    .toList();
         }
+        Path animation = animationFiles.isEmpty() ? null : animationFiles.getFirst();
 
-        List<BedrockAnimationLoader.Clip> animationClips = List.of();
-        if (animation != null) {
+        List<BedrockAnimationLoader.Clip> animationClips = new ArrayList<>();
+        java.util.Set<String> animationIds = new java.util.HashSet<>();
+        for (Path animationFile : animationFiles) {
             try {
-                animationClips = BedrockAnimationLoader.load(animation);
+                for (BedrockAnimationLoader.Clip clip : BedrockAnimationLoader.load(animationFile)) {
+                    if (!animationIds.add(clip.id())) {
+                        throw new IOException("Duplicate animation identifier: " + clip.id());
+                    }
+                    animationClips.add(clip);
+                }
             } catch (RuntimeException exception) {
-                throw new IOException("Invalid Bedrock animation file: " + animation.getFileName(), exception);
+                throw new IOException("Invalid Bedrock animation file: " + animationFile.getFileName(), exception);
             }
         }
 
