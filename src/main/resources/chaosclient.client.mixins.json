@@ -5,7 +5,6 @@
   "client": [
     "AbstractContainerScreenMixin",
     "AbstractContainerScreenAccessor",
-    "WingsLayerMorphMixin"
   ],
   "injectors": {
     "defaultRequire": 1
