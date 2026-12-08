@@ -102,7 +102,7 @@ public final class BedrockAnimationLoader {
                 }
                 if (!Float.isFinite(time) || time < 0) throw new IllegalArgumentException("Animation keyframe time must be finite and non-negative");
                 JsonElement frameValue = entry.getValue();
-                boolean step = false;
+                Interpolation interpolation = Interpolation.LINEAR;
                 if (frameValue.isJsonObject()) {
                     JsonObject frame = frameValue.getAsJsonObject();
                     JsonElement post = frame.get("post");
@@ -111,16 +111,19 @@ public final class BedrockAnimationLoader {
                     JsonElement mode = frame.get("lerp_mode");
                     if (mode != null && mode.isJsonPrimitive()) {
                         String interpolation = mode.getAsString();
-                        if (!interpolation.equals("step") && !interpolation.equals("linear")) {
-                            throw new IllegalArgumentException("Unsupported Bedrock animation interpolation: " + interpolation);
-                        }
-                        step = interpolation.equals("step");
+                        interpolation = switch (mode.getAsString()) {
+                            case "linear" -> Interpolation.LINEAR;
+                            case "step" -> Interpolation.STEP;
+                            case "catmullrom" -> Interpolation.CATMULLROM;
+                            default -> throw new IllegalArgumentException(
+                                    "Unsupported Bedrock animation interpolation: " + mode.getAsString());
+                        };
                     }
                 }
                 if (frameValue == null || !frameValue.isJsonArray()) {
                     throw new IllegalArgumentException("Only numeric vector animation keyframes are supported");
                 }
-                frames.add(new Keyframe(time, vector(frameValue), step));
+                frames.add(new Keyframe(time, vector(frameValue), interpolation));
             }
         } else {
             throw new IllegalArgumentException("Animation channel must be a vector or keyframe object");
@@ -164,9 +167,27 @@ public final class BedrockAnimationLoader {
         static Vec3 lerp(Vec3 a, Vec3 b, float t) {
             return new Vec3(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, a.z + (b.z - a.z) * t);
         }
+
+        static Vec3 catmullRom(Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, float t) {
+            float t2 = t * t;
+            float t3 = t2 * t;
+            return new Vec3(
+                    catmull(p0.x, p1.x, p2.x, p3.x, t, t2, t3),
+                    catmull(p0.y, p1.y, p2.y, p3.y, t, t2, t3),
+                    catmull(p0.z, p1.z, p2.z, p3.z, t, t2, t3));
+        }
+
+        private static float catmull(float p0, float p1, float p2, float p3,
+                                     float t, float t2, float t3) {
+            return 0.5f * (2 * p1 + (-p0 + p2) * t
+                    + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2
+                    + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+        }
     }
 
-    public record Keyframe(float time, Vec3 value, boolean step) {}
+    public enum Interpolation { LINEAR, STEP, CATMULLROM }
+
+    public record Keyframe(float time, Vec3 value, Interpolation interpolation) {}
 
     public record Channel(List<Keyframe> keyframes) {
         public Channel { keyframes = List.copyOf(keyframes); }
@@ -180,8 +201,13 @@ public final class BedrockAnimationLoader {
                 Keyframe previous = keyframes.get(i - 1);
                 if (time <= next.time()) {
                     if (time == next.time()) return next.value();
-                    if (previous.step()) return previous.value();
                     float amount = (time - previous.time()) / (next.time() - previous.time());
+                    if (previous.interpolation() == Interpolation.STEP) return previous.value();
+                    if (previous.interpolation() == Interpolation.CATMULLROM) {
+                        Vec3 before = i >= 2 ? keyframes.get(i - 2).value() : previous.value();
+                        Vec3 after = i + 1 < keyframes.size() ? keyframes.get(i + 1).value() : next.value();
+                        return Vec3.catmullRom(before, previous.value(), next.value(), after, amount);
+                    }
                     return Vec3.lerp(previous.value(), next.value(), amount);
                 }
             }
