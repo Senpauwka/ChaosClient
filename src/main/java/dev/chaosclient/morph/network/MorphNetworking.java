@@ -1,11 +1,6 @@
 package dev.chaosclient.morph.network;
 
-import dev.chaosclient.ChaosClient;
-import dev.chaosclient.morph.MorphManager;
-import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
-import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -20,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * Shared morphs are relayed by a compatible server running Chaos Client.
  * The server validates and relays visual state only; it does not change hitboxes.
  */
-public final class MorphNetworking implements ModInitializer, ClientModInitializer {
+public final class MorphNetworking implements ModInitializer {
     private static final Map<UUID, MorphSyncPayload> SERVER_STATES = new ConcurrentHashMap<>();
 
     @Override
@@ -67,37 +62,6 @@ public final class MorphNetworking implements ModInitializer, ClientModInitializ
                         leavingPlayer.getUUID(), "", "", 1.0f, false));
             }
         });
-    }
-
-    @Override
-    public void onInitializeClient() {
-        ClientPlayNetworking.registerGlobalReceiver(MorphSyncPayload.TYPE,
-                (payload, context) -> RemoteMorphManager.accept(payload));
-
-        ClientPlayConnectionEvents.JOIN.register((handler, sender, client) ->
-                client.execute(MorphNetworking::sendLocalState));
-
-        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) ->
-                RemoteMorphManager.clear());
-    }
-
-    public static boolean canShare() {
-        return ClientPlayNetworking.canSend(MorphSyncPayload.TYPE);
-    }
-
-    public static void sendLocalState() {
-        if (!canShare()) return;
-        var client = net.minecraft.client.Minecraft.getInstance();
-        if (client.player == null) return;
-
-        MorphManager manager = ChaosClient.MORPHS;
-        var model = manager.getActiveModel();
-        boolean shared = manager.isSharedVisibility() && model != null;
-        MorphSyncPayload payload = shared
-                ? new MorphSyncPayload(client.player.getUUID(), model.id(),
-                    manager.getActiveAnimationName(), manager.getVisualScale(), true)
-                : new MorphSyncPayload(client.player.getUUID(), "", "", 1.0f, false);
-        ClientPlayNetworking.send(payload);
     }
 
     private static boolean validModelId(String modelId) {
