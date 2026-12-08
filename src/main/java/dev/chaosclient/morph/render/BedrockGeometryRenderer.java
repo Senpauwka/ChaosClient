@@ -157,12 +157,12 @@ public final class BedrockGeometryRenderer {
             uv = rotated;
         }
 
-        PoseStack.Pose pose = poseStack.last();
+        final float[][] finalUv = uv;
         collector.submitCustomGeometry(poseStack, renderType, (submittedPose, buffer) -> {
             for (int i = 0; i < 4; i++) {
                 buffer.addVertex(submittedPose, vertices[i][0], vertices[i][1], vertices[i][2])
                         .setColor(255, 255, 255, 255)
-                        .setUv(uv[i][0], uv[i][1])
+                        .setUv(finalUv[i][0], finalUv[i][1])
                         .setOverlay(OverlayTexture.NO_OVERLAY)
                         .setLight(light)
                         .setNormal(submittedPose, normal[0], normal[1], normal[2]);
