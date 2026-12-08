@@ -147,11 +147,37 @@ public final class MorphAssetLoader {
 
     public static MorphModel load(Path directory, String modelId) throws IOException {
         Path root = directory.toAbsolutePath().normalize();
-        if (!Files.isDirectory(root)) throw new IOException("Morph directory does not exist");
+        if (Files.isSymbolicLink(root) || !Files.isDirectory(root, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IOException("Morph directory does not exist or is a symbolic link");
+        }
 
         List<Path> geometryFiles;
+        long totalBytes = 0;
+        int fileCount = 0;
         try (var files = Files.walk(root)) {
-            geometryFiles = files.filter(Files::isRegularFile)
+            List<Path> allFiles = files.toList();
+            for (Path file : allFiles) {
+                if (Files.isSymbolicLink(file)) {
+                    throw new IOException("Symbolic links are not allowed in morph libraries");
+                }
+                if (!Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS)) continue;
+                if (++fileCount > MAX_ARCHIVE_ENTRIES) {
+                    throw new IOException("Morph pack contains too many files");
+                }
+                long size = Files.size(file);
+                totalBytes += size;
+                if (totalBytes > MAX_UNPACKED_BYTES) {
+                    throw new IOException("Morph pack exceeds the 64 MB library limit");
+                }
+                if (isGeometry(file) && size > MAX_GEOMETRY_FILE_BYTES) {
+                    throw new IOException("Geometry JSON exceeds the 8 MB import limit: " + file.getFileName());
+                }
+                if (isPng(file) && size > MAX_TEXTURE_FILE_BYTES) {
+                    throw new IOException("Texture exceeds the 16 MB import limit: " + file.getFileName());
+                }
+            }
+            geometryFiles = allFiles.stream()
+                    .filter(file -> Files.isRegularFile(file, LinkOption.NOFOLLOW_LINKS))
                     .filter(MorphAssetLoader::isGeometry)
                     .sorted()
                     .toList();
