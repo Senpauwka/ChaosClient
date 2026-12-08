@@ -4,6 +4,8 @@ import dev.chaosclient.morph.animation.BedrockAnimationLoader;
 import dev.chaosclient.morph.geometry.BedrockGeometry;
 import dev.chaosclient.morph.geometry.BedrockGeometryLoader;
 import dev.chaosclient.morph.geometry.MorphModel;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonParser;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -232,7 +234,28 @@ public final class MorphAssetLoader {
             }
         }
 
-        return new MorphModel(modelId, root, texture, animation, geometries, animationClips);
+        String mobTypeId = null;
+        Path metadata = root.resolve("morph.json");
+        if (Files.isRegularFile(metadata, LinkOption.NOFOLLOW_LINKS)) {
+            try (var reader = Files.newBufferedReader(metadata)) {
+                JsonElement parsed = JsonParser.parseReader(reader);
+                if (!parsed.isJsonObject()) throw new IOException("morph.json must contain a JSON object");
+                JsonElement entity = parsed.getAsJsonObject().get("entity");
+                if (entity != null) {
+                    if (!entity.isJsonPrimitive() || !entity.getAsJsonPrimitive().isString()) {
+                        throw new IOException("morph.json entity must be a namespaced entity ID string");
+                    }
+                    mobTypeId = entity.getAsString().trim();
+                    if (!mobTypeId.matches("[a-z0-9_.-]+:[a-z0-9_./-]+")) {
+                        throw new IOException("Invalid entity identifier in morph.json: " + mobTypeId);
+                    }
+                }
+            } catch (RuntimeException exception) {
+                throw new IOException("Invalid morph.json metadata", exception);
+            }
+        }
+
+        return new MorphModel(modelId, root, texture, animation, geometries, animationClips, mobTypeId);
     }
 
     private static Path createDestination(Path morphRoot, String modelId) throws IOException {
