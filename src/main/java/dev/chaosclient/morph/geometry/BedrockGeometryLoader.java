@@ -59,6 +59,7 @@ public final class BedrockGeometryLoader {
 
     private static BedrockGeometry parseGeometry(JsonObject geometry) {
         JsonObject description = object(geometry, "description");
+        if (description == null) throw new IllegalArgumentException("Geometry is missing its description");
         String identifier = string(description, "identifier", "unknown");
         int textureWidth = integer(description, "texture_width", 64);
         int textureHeight = integer(description, "texture_height", 64);
