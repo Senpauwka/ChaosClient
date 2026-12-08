@@ -93,13 +93,13 @@ public final class MorphLibraryScreen extends Screen {
         Button previous = Button.builder(Component.literal("<"), button -> {
             page = Math.max(0, page - 1);
             refresh();
-        }).bounds(left + 218, top + 245, 34, 20).build();
+        }).bounds(left + 320, top + 245, 34, 20).build();
         previous.active = page > 0;
         addRenderableWidget(previous);
         Button next = Button.builder(Component.literal(">"), button -> {
             page = Math.min(pageCount - 1, page + 1);
             refresh();
-        }).bounds(left + 258, top + 245, 34, 20).build();
+        }).bounds(left + 360, top + 245, 34, 20).build();
         next.active = page < pageCount - 1;
         addRenderableWidget(next);
 
