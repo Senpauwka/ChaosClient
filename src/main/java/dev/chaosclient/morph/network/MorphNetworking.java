@@ -70,7 +70,7 @@ public final class MorphNetworking implements ModInitializer {
     }
 
     private static void broadcast(ServerPlayer source, MorphSyncPayload payload) {
-        for (ServerPlayer recipient : PlayerLookup.world(source.level())) {
+        for (ServerPlayer recipient : PlayerLookup.level(source.level())) {
             if (ServerPlayNetworking.canSend(recipient, MorphSyncPayload.TYPE)) {
                 ServerPlayNetworking.send(recipient, payload);
             }
