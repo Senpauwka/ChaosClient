@@ -78,7 +78,9 @@ public final class MobMorphRenderer {
             if (renderState instanceof LivingEntityRenderState livingState) {
                 // A preview mob must never inherit a special upside-down player/name state.
                 livingState.isUpsideDown = false;
+                livingState.scale *= scale;
             }
+            renderState.shadowRadius *= scale;
 
             Camera camera = dispatcher.camera;
             if (camera == null) return false;
@@ -88,7 +90,6 @@ public final class MobMorphRenderer {
             // Render in a clean world-space stack. Reusing the avatar layer's stack
             // inherits its body flip/translation and turns both the mob and its shadow upside down.
             PoseStack renderPose = new PoseStack();
-            renderPose.scale(scale, scale, scale);
             dispatcher.submit(renderState, cameraState,
                     player.getX() - cameraState.pos.x,
                     player.getY() - cameraState.pos.y,
