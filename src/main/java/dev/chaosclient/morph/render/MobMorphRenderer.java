@@ -11,14 +11,16 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * Renders a vanilla entity model at the local player's render origin.
  * The preview entity is never added to the world and therefore cannot
  * participate in collisions, AI, targeting or server-side gameplay.
  */
 public final class MobMorphRenderer {
-    private static Entity previewEntity;
-    private static String previewTypeId;
+    private static final Map<String, Entity> PREVIEW_ENTITIES = new HashMap<>();
     private static Object previewLevel;
 
     private MobMorphRenderer() {}
@@ -29,12 +31,12 @@ public final class MobMorphRenderer {
         if (client.level == null || client.player == null) return false;
 
         try {
-            if (previewEntity == null || !entityTypeId.equals(previewTypeId)
-                    || previewLevel != client.level) {
-                previewEntity = createEntity(entityTypeId, client);
-                previewTypeId = entityTypeId;
+            if (previewLevel != client.level) {
+                PREVIEW_ENTITIES.clear();
                 previewLevel = client.level;
             }
+            Entity previewEntity = PREVIEW_ENTITIES.computeIfAbsent(
+                    entityTypeId, id -> createEntity(id, client));
             if (previewEntity == null) return false;
 
             // The parent AvatarRenderer already supplies the player's body transform.
@@ -52,9 +54,7 @@ public final class MobMorphRenderer {
             return true;
         } catch (RuntimeException exception) {
             ChaosClient.LOGGER.error("Unable to render vanilla mob morph '{}'", entityTypeId, exception);
-            previewEntity = null;
-            previewTypeId = null;
-            previewLevel = null;
+            PREVIEW_ENTITIES.remove(entityTypeId);
             return false;
         }
     }
@@ -74,8 +74,7 @@ public final class MobMorphRenderer {
     }
 
     public static void clear() {
-        previewEntity = null;
-        previewTypeId = null;
+        PREVIEW_ENTITIES.clear();
         previewLevel = null;
     }
 }
