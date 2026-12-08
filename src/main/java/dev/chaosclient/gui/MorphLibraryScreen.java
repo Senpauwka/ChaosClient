@@ -1,0 +1,115 @@
+package dev.chaosclient.gui;
+
+import dev.chaosclient.ChaosClient;
+import dev.chaosclient.morph.geometry.MorphModel;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.network.chat.Component;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public final class MorphLibraryScreen extends Screen {
+    private final Screen parent;
+    private static final int PANEL_WIDTH = 430;
+    private static final int PANEL_HEIGHT = 330;
+
+    public MorphLibraryScreen(Screen parent) {
+        super(Component.literal("Chaos Client — Morph Library"));
+        this.parent = parent;
+    }
+
+    @Override
+    protected void init() {
+        int left = (width - PANEL_WIDTH) / 2;
+        int top = (height - PANEL_HEIGHT) / 2;
+
+        addRenderableWidget(Button.builder(Component.literal(ClientPreferences.text("Reload library", "Обновить библиотеку")), button -> {
+            ChaosClient.MORPHS.reload();
+            refresh();
+        }).bounds(left + 14, top + 48, 132, 23).build());
+
+        addRenderableWidget(Button.builder(Component.literal(ClientPreferences.text("Disable morph", "Отключить морф")), button -> {
+            ChaosClient.MORPHS.select(null);
+            refresh();
+        }).bounds(left + 154, top + 48, 126, 23).build());
+
+        List<MorphModel> models = new ArrayList<>(ChaosClient.MORPHS.getModels().values());
+        int rowY = top + 92;
+        int rowHeight = 29;
+        int visible = Math.min(models.size(), 6);
+        for (int i = 0; i < visible; i++) {
+            MorphModel model = models.get(i);
+            boolean selected = model.id().equals(ChaosClient.MORPHS.getActiveModelId());
+            String label = (selected ? "✓  " : "   ") + model.id();
+            addRenderableWidget(Button.builder(Component.literal(label), button -> {
+                ChaosClient.MORPHS.select(model.id());
+                refresh();
+            }).bounds(left + 14, rowY, 190, 23).build());
+            rowY += rowHeight;
+        }
+
+        addRenderableWidget(Button.builder(Component.literal(ClientPreferences.text("Back", "Назад")), button -> onClose())
+                .bounds(left + PANEL_WIDTH - 104, top + PANEL_HEIGHT - 36, 90, 22).build());
+    }
+
+    private void refresh() {
+        clearWidgets();
+        init();
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        int left = (width - PANEL_WIDTH) / 2;
+        int top = (height - PANEL_HEIGHT) / 2;
+        int accent = ClientPreferences.getAccent();
+        List<MorphModel> models = new ArrayList<>(ChaosClient.MORPHS.getModels().values());
+
+        graphics.fill(left, top, left + PANEL_WIDTH, top + PANEL_HEIGHT, 0xF0111117);
+        graphics.fill(left, top, left + PANEL_WIDTH, top + 3, accent);
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
+
+        graphics.text(font, "MORPH LIBRARY", left + 14, top + 14, 0xFFFFFFFF, true);
+        graphics.text(font, ClientPreferences.text("LOCAL MODELS", "ЛОКАЛЬНЫЕ МОДЕЛИ"), left + 14, top + 31, 0xFFB8B8C0, false);
+
+        if (models.isEmpty()) {
+            graphics.text(font, ClientPreferences.text("No models found yet.", "Модели пока не найдены."), left + 16, top + 94, 0xFFE0E0E0, false);
+        } else {
+            int y = top + 96;
+            for (int i = 0; i < Math.min(models.size(), 6); i++) {
+                MorphModel model = models.get(i);
+                boolean selected = model.id().equals(ChaosClient.MORPHS.getActiveModelId());
+                graphics.text(font, model.geometries().size() + " geometry  /  "
+                                + (model.texture() == null ? "no texture" : "texture")
+                                + "  /  " + (model.animation() == null ? "no animation" : "animation"),
+                        left + 218, y + 6, selected ? accent : 0xFFB8B8C0, false);
+                y += 29;
+            }
+        }
+
+        String active = ChaosClient.MORPHS.getActiveModelId();
+        graphics.text(font, ClientPreferences.text("ACTIVE: ", "АКТИВНАЯ: ")
+                        + (active == null ? ClientPreferences.text("none", "нет") : active),
+                left + 14, top + PANEL_HEIGHT - 61, accent, true);
+        graphics.text(font, ClientPreferences.text("Drop model folders into:", "Помести папки моделей сюда:"),
+                left + 14, top + PANEL_HEIGHT - 47, 0xFFB8B8C0, false);
+        graphics.text(font, ChaosClient.MORPHS.getLibraryDirectory().toString(),
+                left + 14, top + PANEL_HEIGHT - 34, 0xFF85858F, false);
+        if (models.size() > 6) {
+            graphics.text(font, ClientPreferences.text("Showing first 6 models", "Показаны первые 6 моделей"),
+                    left + 218, top + PANEL_HEIGHT - 78, 0xFF85858F, false);
+        }
+    }
+
+    @Override
+    public void onClose() {
+        Minecraft.getInstance().setScreen(parent);
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}
