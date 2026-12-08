@@ -72,6 +72,24 @@ class BedrockAnimationLoaderTest {
     }
 
     @Test
+    void supportsCatmullRomInterpolation() {
+        var clip = BedrockAnimationLoader.parse(JsonParser.parseString("""
+                {"animations":{"animation.test.curve":{
+                  "animation_length":3,
+                  "bones":{"head":{"rotation":{
+                    "0":[0,0,0],
+                    "1":{"post":[0,10,0],"lerp_mode":"catmullrom"},
+                    "2":[0,20,0],
+                    "3":[0,30,0]
+                  }}}
+                }}}
+                """)).getFirst();
+
+        float middle = clip.sample("head", 1.5f).rotation().y();
+        assertTrue(middle > 10.0f && middle < 20.0f);
+    }
+
+    @Test
     void rejectsMolangAndDuplicateKeyframeTimes() {
         assertThrows(IllegalArgumentException.class, () -> BedrockAnimationLoader.parse(
                 JsonParser.parseString("""
