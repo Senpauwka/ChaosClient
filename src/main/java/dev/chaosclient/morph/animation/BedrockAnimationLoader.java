@@ -90,7 +90,7 @@ public final class BedrockAnimationLoader {
         if (source == null) return null;
         List<Keyframe> frames = new ArrayList<>();
         if (source.isJsonArray()) {
-            frames.add(new Keyframe(0, vector(source), false));
+            frames.add(new Keyframe(0, vector(source), Interpolation.LINEAR));
         } else if (source.isJsonObject()) {
             JsonObject keyed = source.getAsJsonObject();
             for (Map.Entry<String, JsonElement> entry : keyed.entrySet()) {
