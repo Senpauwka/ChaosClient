@@ -44,6 +44,11 @@ public final class ChaosScreen extends Screen {
                     Minecraft.getInstance().setScreen(new ModuleSettingsScreen(this)))
                     .bounds(left+14,top+ph-38,150,24).build());
         }
+        if (selectedCategory == ModuleCategory.TROLLING) {
+            addRenderableWidget(Button.builder(Component.literal(ClientPreferences.text("Morph library","Библиотека морфов")),b->
+                    Minecraft.getInstance().setScreen(new MorphLibraryScreen(this)))
+                    .bounds(left+14,top+ph-38,150,24).build());
+        }
         addRenderableWidget(Button.builder(Component.literal(ClientPreferences.text("Close","Закрыть")),b->onClose())
                 .bounds(left+pw-104,top+ph-38,90,24).build());
     }
