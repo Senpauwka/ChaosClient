@@ -13,6 +13,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -43,8 +44,54 @@ public final class MorphManager {
     public synchronized void initialize() {
         if (initialized) return;
         initialized = true;
+        createStarterMobPacks();
         loadSettings();
         reload();
+    }
+
+    /**
+     * Ships a useful starter library so Morph is usable immediately after install.
+     * These metadata-only packs use Minecraft's own entity models and textures.
+     */
+    private void createStarterMobPacks() {
+        String[][] starterMobs = {
+                {"pig", "minecraft:pig"},
+                {"cow", "minecraft:cow"},
+                {"sheep", "minecraft:sheep"},
+                {"chicken", "minecraft:chicken"},
+                {"wolf", "minecraft:wolf"},
+                {"cat", "minecraft:cat"},
+                {"fox", "minecraft:fox"},
+                {"rabbit", "minecraft:rabbit"},
+                {"horse", "minecraft:horse"},
+                {"villager", "minecraft:villager"},
+                {"zombie", "minecraft:zombie"},
+                {"skeleton", "minecraft:skeleton"},
+                {"creeper", "minecraft:creeper"},
+                {"enderman", "minecraft:enderman"},
+                {"spider", "minecraft:spider"},
+                {"iron_golem", "minecraft:iron_golem"},
+                {"snow_golem", "minecraft:snow_golem"},
+                {"allay", "minecraft:allay"},
+                {"bee", "minecraft:bee"},
+                {"slime", "minecraft:slime"}
+        };
+        try {
+            Files.createDirectories(root);
+            for (String[] mob : starterMobs) {
+                Path pack = root.resolve("mob_" + mob[0]);
+                Files.createDirectories(pack);
+                Path metadata = pack.resolve("morph.json");
+                if (!Files.exists(metadata)) {
+                    Files.writeString(metadata,
+                            "{\\n  \\"entity\\": \\"" + mob[1] + "\\"\\n}\\n",
+                            StandardCharsets.UTF_8,
+                            java.nio.file.StandardOpenOption.CREATE_NEW);
+                }
+            }
+        } catch (IOException exception) {
+            LOGGER.warn("Unable to create the built-in starter morph library", exception);
+        }
     }
 
     public synchronized void reload() {
