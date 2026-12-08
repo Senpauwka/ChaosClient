@@ -14,6 +14,8 @@ import java.util.List;
 
 public final class MorphLibraryScreen extends Screen {
     private final Screen parent;
+    private int page;
+    private static final int PAGE_SIZE = 5;
     private static final int PANEL_WIDTH = 430;
     private static final int PANEL_HEIGHT = 330;
 
@@ -72,10 +74,13 @@ public final class MorphLibraryScreen extends Screen {
                 }).bounds(left + 298, top + 78, 118, 22).build());
 
         List<MorphModel> models = new ArrayList<>(ChaosClient.MORPHS.getModels().values());
+        int pageCount = Math.max(1, (models.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+        page = Math.max(0, Math.min(page, pageCount - 1));
+        int first = page * PAGE_SIZE;
+        int last = Math.min(first + PAGE_SIZE, models.size());
         int rowY = top + 110;
         int rowHeight = 27;
-        int visible = Math.min(models.size(), 5);
-        for (int i = 0; i < visible; i++) {
+        for (int i = first; i < last; i++) {
             MorphModel model = models.get(i);
             boolean selected = model.id().equals(ChaosClient.MORPHS.getActiveModelId());
             String label = (selected ? "✓  " : "   ") + model.id();
@@ -85,6 +90,18 @@ public final class MorphLibraryScreen extends Screen {
             }).bounds(left + 14, rowY, 190, 23).build());
             rowY += rowHeight;
         }
+        Button previous = Button.builder(Component.literal("<"), button -> {
+            page = Math.max(0, page - 1);
+            refresh();
+        }).bounds(left + 218, top + 245, 34, 20).build();
+        previous.active = page > 0;
+        addRenderableWidget(previous);
+        Button next = Button.builder(Component.literal(">"), button -> {
+            page = Math.min(pageCount - 1, page + 1);
+            refresh();
+        }).bounds(left + 258, top + 245, 34, 20).build();
+        next.active = page < pageCount - 1;
+        addRenderableWidget(next);
 
         addRenderableWidget(Button.builder(Component.literal(ClientPreferences.text("Back", "Назад")), button -> onClose())
                 .bounds(left + PANEL_WIDTH - 104, top + PANEL_HEIGHT - 36, 90, 22).build());
@@ -112,8 +129,12 @@ public final class MorphLibraryScreen extends Screen {
         if (models.isEmpty()) {
             graphics.text(font, ClientPreferences.text("No models found yet.", "Модели пока не найдены."), left + 16, top + 94, 0xFFE0E0E0, false);
         } else {
+            int pageCount = Math.max(1, (models.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+            page = Math.max(0, Math.min(page, pageCount - 1));
+            int first = page * PAGE_SIZE;
+            int last = Math.min(first + PAGE_SIZE, models.size());
             int y = top + 112;
-            for (int i = 0; i < Math.min(models.size(), 5); i++) {
+            for (int i = first; i < last; i++) {
                 MorphModel model = models.get(i);
                 boolean selected = model.id().equals(ChaosClient.MORPHS.getActiveModelId());
                 graphics.text(font, model.mobTypeId() != null
@@ -124,6 +145,9 @@ public final class MorphLibraryScreen extends Screen {
                         left + 218, y + 6, selected ? accent : 0xFFB8B8C0, false);
                 y += 29;
             }
+            graphics.text(font, (page + 1) + " / " + pageCount + "    "
+                            + (first + 1) + "-" + last + " / " + models.size(),
+                    left + 218, top + 252, 0xFF85858F, false);
         }
 
         String active = ChaosClient.MORPHS.getActiveModelId();
@@ -135,10 +159,6 @@ public final class MorphLibraryScreen extends Screen {
         graphics.text(font, ChaosClient.MORPHS.getLibraryDirectory().toString()
                         + ClientPreferences.text("  (ZIPs: imports)", "  (ZIP: imports)"),
                 left + 14, top + PANEL_HEIGHT - 34, 0xFF85858F, false);
-        if (models.size() > 5) {
-            graphics.text(font, ClientPreferences.text("Showing first 5 models", "Показаны первые 5 моделей"),
-                    left + 218, top + PANEL_HEIGHT - 78, 0xFF85858F, false);
-        }
     }
 
     @Override
