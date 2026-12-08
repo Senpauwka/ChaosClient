@@ -1,6 +1,10 @@
 name: Build Chaos Client
 # CI build pipeline
 
+concurrency:
+  group: chaos-client-build-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches: [main, feature/chaos-morph-foundation]
@@ -37,4 +41,4 @@ jobs:
           name: chaos-client-${{ github.sha }}
           path: build/libs/*.jar
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90
