@@ -46,7 +46,7 @@ public final class MobMorphRenderer {
             if (camera == null) return false;
 
             CameraRenderState cameraState = new CameraRenderState();
-            camera.extractRenderState(cameraState, client.getDeltaTracker());
+            camera.extractRenderState(cameraState, 1.0f);
             dispatcher.submit(renderState, cameraState, 0.0, 0.0, 0.0, poseStack, collector);
             return true;
         } catch (RuntimeException exception) {
