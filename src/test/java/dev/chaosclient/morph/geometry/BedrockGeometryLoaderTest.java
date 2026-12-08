@@ -36,12 +36,12 @@ class BedrockGeometryLoaderTest {
         assertEquals("geometry.chaos_test", geometry.identifier());
         assertEquals(128, geometry.textureWidth());
         assertEquals(64, geometry.textureHeight());
-        assertEquals(1.5f, geometry.visibleBoundsOffsetY());
+        assertEquals(1.5f, geometry.visibleBoundsOffsetY(), 0.0001f);
         assertEquals("root", geometry.bones().getFirst().name());
-        assertEquals(8, geometry.bones().getFirst().pivot().y());
+        assertEquals(8, geometry.bones().getFirst().pivot().y(), 0.0001f);
         var cube = geometry.bones().getFirst().cubes().getFirst();
-        assertEquals(4, cube.size().x());
-        assertEquals(16, cube.faceUv().get("box").width());
+        assertEquals(4, cube.size().x(), 0.0001f);
+        assertEquals(16, cube.faceUv().get("box").width(), 0.0001f);
     }
 
     @Test
@@ -67,10 +67,10 @@ class BedrockGeometryLoaderTest {
 
         var cube = BedrockGeometryLoader.parse(root).getFirst().bones().getFirst().cubes().getFirst();
 
-        assertEquals(1, cube.faceUv().get("north").u());
-        assertEquals(4, cube.faceUv().get("north").height());
+        assertEquals(1, cube.faceUv().get("north").u(), 0.0001f);
+        assertEquals(4, cube.faceUv().get("north").height(), 0.0001f);
         assertEquals(90, cube.faceUv().get("north").rotation());
-        assertEquals(5, cube.faceUv().get("south").u());
+        assertEquals(5, cube.faceUv().get("south").u(), 0.0001f);
     }
 
     @Test
