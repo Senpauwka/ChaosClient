@@ -52,10 +52,22 @@ jobs:
           body: |
             ## Chaos Client 2.3.0
 
-            Fabric client for Minecraft Java 26.1.2.
+            Fabric mod for Minecraft Java 26.1.2, built with Java 25.
 
-            - Built with Java 25
-            - Includes the tested production JAR
-            - Install by placing the JAR in the Minecraft instance's mods folder
+            ### Morph
+            - Import Bedrock-style geometry packs from folders or ZIP archives
+            - Load Bedrock animation clips and play supported bone channels
+            - Morph into vanilla mob models using Minecraft's own entity renderers
+            - Choose local-only or shared visibility
+            - Shared visibility is relayed by a compatible Chaos Client server
+            - Visual scale controls
 
-            See the repository README for supported features and limitations.
+            ### Important limitations
+            - Shared visibility requires the same mod on the server and compatible clients; viewers need the same morph pack installed
+            - Scale is visual only and does not change server-authoritative hitboxes or reach
+            - First-person hands remain vanilla
+            - Custom geometry currently uses the first geometry entry in a file
+            - Vanilla mob morphs do not spawn real entities or run their AI
+
+            ### Install
+            Put the JAR in the `mods` folder of a Fabric 26.1.2 instance. See the repository README for morph-pack structure and shared-server setup.
