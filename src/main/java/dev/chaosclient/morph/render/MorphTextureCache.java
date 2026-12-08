@@ -7,6 +7,7 @@ import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
@@ -35,7 +36,10 @@ public final class MorphTextureCache {
                 return cached.texture();
             }
 
-            NativeImage image = NativeImage.read(Files.newInputStream(normalized));
+            NativeImage image;
+            try (InputStream input = Files.newInputStream(normalized)) {
+                image = NativeImage.read(input);
+            }
             DynamicTexture dynamic = new DynamicTexture(() -> "Chaos Client morph " + model.id(), image);
             Identifier textureId = textureId(model.id());
             Minecraft.getInstance().getTextureManager().register(textureId, dynamic);
