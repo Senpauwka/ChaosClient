@@ -8,7 +8,9 @@
     "ScreenBackgroundMixin119",
     "EntityLookMixin119",
     "FreecamPlayerMixin119",
-    "FreecamInteractionMixin119"
+    "FreecamInteractionMixin119",
+    "ContainerTrackerNetworkMixin119",
+    "ContainerTrackerInteractionMixin119"
   ],
   "injectors": {
     "defaultRequire": 1
