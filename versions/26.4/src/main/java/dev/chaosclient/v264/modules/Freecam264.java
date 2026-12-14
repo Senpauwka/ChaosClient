@@ -9,7 +9,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.Entity;
 
 public final class Freecam264 extends ClientModule264 {
     private static Freecam264 instance;
@@ -32,8 +31,10 @@ public final class Freecam264 extends ClientModule264 {
         }
 
         LocalPlayer player = client.player;
-        LivingEntity detachedCamera = EntityType.BAT.create(
-                client.level, EntitySpawnReason.LOAD);
+        EntityType<?> cameraType = BuiltInRegistries.ENTITY_TYPE.getValue(
+                Identifier.withDefaultNamespace("armor_stand"));
+        Entity detachedCamera = cameraType == null ? null
+                : cameraType.create(client.level, EntitySpawnReason.LOAD);
         if (detachedCamera == null) {
             setEnabled(false);
             return;
