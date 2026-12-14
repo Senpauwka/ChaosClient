@@ -14,15 +14,18 @@ public final class ClientConfig264 {
     private static final Path FILE = FabricLoader.getInstance().getConfigDir()
             .resolve("chaosclient").resolve("26.4.properties");
     private static final Properties DATA = new Properties();
+    private static boolean configReadOnly;
 
     private ClientConfig264() {}
 
     public static void load(ModuleManager264 modules) {
+        configReadOnly = false;
         if (!Files.isRegularFile(FILE)) return;
         try (InputStream input = Files.newInputStream(FILE)) {
             DATA.load(input);
             int schema = Integer.parseInt(DATA.getProperty("schema", "1"));
             if (schema > 1) {
+                configReadOnly = true;
                 ChaosClient264Log.warn("Config schema {} is newer than supported; leaving it untouched", schema);
                 return;
             }
@@ -31,11 +34,13 @@ public final class ClientConfig264 {
                 if (value != null) module.setEnabled(Boolean.parseBoolean(value));
             }
         } catch (Exception exception) {
-            ChaosClient264Log.warn("Could not load client config; defaults remain active", exception);
+            configReadOnly = true;
+            ChaosClient264Log.warn("Could not load client config; defaults remain active and the file is preserved", exception);
         }
     }
 
     public static void save(ModuleManager264 modules) {
+        if (configReadOnly) return;
         Properties next = new Properties();
         next.setProperty("schema", "1");
         for (ClientModule264 module : modules.all()) {

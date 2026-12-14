@@ -266,7 +266,8 @@ public final class MinimapModule extends ClientModule {
     public List<Waypoint> getWaypoints() { return List.copyOf(waypoints); }
 
     public void addWaypoint(Minecraft client) {
-        if (client.player == null || client.level == null || activeWorldKey.isEmpty() || waypoints.size() >= 128) return;
+        if (client.player == null || client.level == null || activeWorldKey.isEmpty()
+                || waypointsReadOnly || waypoints.size() >= 128) return;
         int x = client.player.getBlockX(), y = client.player.getBlockY(), z = client.player.getBlockZ();
         for (Waypoint waypoint : waypoints) {
             if (waypoint.x() == x && waypoint.y() == y && waypoint.z() == z) return;

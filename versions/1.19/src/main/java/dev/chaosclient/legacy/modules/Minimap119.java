@@ -301,7 +301,8 @@ public final class Minimap119 extends LegacyModule {
     public static void addWaypoint(MinecraftClient client) {
         if (instance == null || client.player == null || client.world == null) return;
         instance.ensureWaypointsLoaded(client);
-        if (instance.activeWorldKey == null || instance.waypoints.size() >= 128) return;
+        if (instance.activeWorldKey == null || instance.waypointDataReadOnly
+                || instance.waypoints.size() >= 128) return;
         int x = client.player.getBlockPos().getX();
         int y = client.player.getBlockPos().getY();
         int z = client.player.getBlockPos().getZ();
