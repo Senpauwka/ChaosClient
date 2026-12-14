@@ -9,7 +9,7 @@
 ## Exact targets
 | Target | Status | Runtime |
 |---|---|---|
-| Minecraft **1.19.0** (not 1.19.1 or 1.19.2) | Isolated project under versions/1.19; Freecam, InvMove-style movement, persistence, and container tracker implemented; latest tracker CI build passed, runtime tests pending | Java 17, Fabric Loader, Fabric API |
+| Minecraft **1.19.0** (not 1.19.1 or 1.19.2) | Isolated project under versions/1.19; Freecam, InvMove-style movement, persistence, container tracker, and first minimap/fullscreen map prototype implemented; latest CI build passed, runtime tests pending | Java 17, Fabric Loader, Fabric API |
 | Minecraft 26.1.2 | Existing baseline on main; preserve | Java 25, Fabric |
 | Minecraft 26.4 | Separate future target | Java 25, Fabric |
 
@@ -28,11 +28,10 @@ Important launcher distinction: a standalone OptiFine profile is not automatical
 
 ## Build verification
 - Workflow: .github/workflows/build-119.yml.
-- Latest completed feature build: GitHub Actions run 49320379407, commit a5f7faf3b5000950072fb06912f16d8bcf06f9bf.
+- Latest completed feature build: GitHub Actions run 49322409489, commit 05a74fa3c568bff2d94b8700959a97b0ce03cb5d.
 - Result: success. Java 17 setup, Gradle build, and artifact upload all completed successfully.
-- Artifact: `chaos-client-minecraft-1.19.0` (artifact ID 16773605201; SHA-256 `4b47949bcae881868bc2603fd17e51e0ad9d77f4fcd15b76b5386fc5068d8d2a`). Includes the container tracker, screen-type confirmation, replacement-history lineage, dimension-isolated chunk handling, and Freecam disconnect recovery.
-- Not yet verified: launching Minecraft 1.19.0 with the JAR, OptiFine/OptiFabric interoperability, or module behavior in-game. See `docs/FREECAM_119_TEST_PLAN.md` and `docs/CONTAINER_TRACKER_119_TEST_PLAN.md`.
-- Not yet verified: launching Minecraft 1.19.0 with the JAR, OptiFine/OptiFabric interoperability, or module behavior in-game.
+- Artifact: `chaos-client-minecraft-1.19.0` (artifact ID 16774081731; SHA-256 `9ef61094b4a85ef1e2cd312ce76d3b5f294d45ebd3830a7cc83a140178307e28`). Includes the container tracker, screen-type confirmation, replacement-history lineage, dimension-isolated chunk handling, Freecam disconnect recovery, and minimap/fullscreen map with zoom, panning, and heading marker.
+- Not yet verified: launching Minecraft 1.19.0 with the JAR, OptiFine/OptiFabric interoperability, or module behavior in-game. See `docs/FREECAM_119_TEST_PLAN.md`, `docs/CONTAINER_TRACKER_119_TEST_PLAN.md`, and `docs/MINIMAP_119_TEST_PLAN.md`.
 
 ## Initial repository audit
 The current root project is pinned to 26.1.2:
