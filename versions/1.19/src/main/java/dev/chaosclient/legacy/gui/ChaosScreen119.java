@@ -26,6 +26,7 @@ public final class ChaosScreen119 extends Screen {
     private ButtonWidget inventoryMovementButton;
     private ButtonWidget sneakModeButton;
     private ButtonWidget moddedScreensButton;
+    private ButtonWidget hideBackgroundButton;
 
     public ChaosScreen119() {
         super(Text.literal("Chaos Client"));
@@ -86,8 +87,14 @@ public final class ChaosScreen119 extends Screen {
                             !LegacyConfig119.isInventoryMovementAllowModdedScreens(), ChaosClient119.MODULES);
                     refreshLabels();
                 }));
+        hideBackgroundButton = addDrawableChild(new ButtonWidget(right, top + row * 9, buttonWidth, buttonHeight,
+                hideBackgroundLabel(), button -> {
+                    LegacyConfig119.setInventoryMovementHideBackgroundTint(
+                            !LegacyConfig119.isInventoryMovementHideBackgroundTint(), ChaosClient119.MODULES);
+                    refreshLabels();
+                }));
 
-        addDrawableChild(new ButtonWidget(width / 2 - 100, top + row * 9 + 4, 200, 20,
+        addDrawableChild(new ButtonWidget(width / 2 - 100, top + row * 10 + 4, 200, 20,
                 Text.literal("Done"), button -> close()));
     }
 
@@ -128,6 +135,11 @@ public final class ChaosScreen119 extends Screen {
                 + (LegacyConfig119.isInventoryMovementAllowModdedScreens() ? "ON" : "OFF"));
     }
 
+    private Text hideBackgroundLabel() {
+        return Text.literal("Hide BG: "
+                + (LegacyConfig119.isInventoryMovementHideBackgroundTint() ? "ON" : "OFF"));
+    }
+
     private void refreshLabels() {
         sprintButton.setMessage(label("AutoSprint"));
         jumpButton.setMessage(label("AutoJump"));
@@ -146,6 +158,7 @@ public final class ChaosScreen119 extends Screen {
         inventoryMovementButton.setMessage(inventoryMovementLabel());
         sneakModeButton.setMessage(sneakModeLabel());
         moddedScreensButton.setMessage(moddedScreensLabel());
+        hideBackgroundButton.setMessage(hideBackgroundLabel());
     }
 
     @Override
