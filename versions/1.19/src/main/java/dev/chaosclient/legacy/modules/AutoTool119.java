@@ -1,7 +1,6 @@
 package dev.chaosclient.legacy.modules;
 
 import dev.chaosclient.legacy.core.LegacyModule;
-import dev.chaosclient.legacy.core.LegacyModuleManager;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.c2s.play.UpdateSelectedSlotC2SPacket;
@@ -12,11 +11,11 @@ public final class AutoTool119 extends LegacyModule {
     private int automaticSlot = -1;
 
     public AutoTool119() {
-        super("AutoTool", "Select the fastest suitable hotbar tool while mining");
+        super("AutoTool", false);
     }
 
     @Override
-    public void onTick(MinecraftClient client, LegacyModuleManager manager) {
+    protected void onTick(MinecraftClient client) {
         if (client.player == null || client.world == null || client.interactionManager == null
                 || client.currentScreen != null || client.player.isSpectator()
                 || !client.options.attackKey.isPressed()
@@ -50,7 +49,6 @@ public final class AutoTool119 extends LegacyModule {
 
         int selectedSlot = player.getInventory().selectedSlot;
         if (automaticSlot >= 0 && selectedSlot != automaticSlot) {
-            // The player changed the hotbar manually: do not later undo that choice.
             previousSlot = -1;
             automaticSlot = -1;
         }
@@ -93,7 +91,7 @@ public final class AutoTool119 extends LegacyModule {
     }
 
     @Override
-    public void onDisable(MinecraftClient client) {
-        restorePreviousSlot(client);
+    protected void onDisable() {
+        restorePreviousSlot(MinecraftClient.getInstance());
     }
 }
