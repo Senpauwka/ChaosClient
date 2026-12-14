@@ -12,5 +12,7 @@
   "key.chaosclient.toggle_autoshield": "Переключить AutoShield (автоблок щитом)",
   "key.chaosclient.toggle_autotool": "Переключить AutoTool (автовыбор инструмента)",
   "key.chaosclient.toggle_shulkerpeek": "Переключить ShulkerPeek (просмотр шалкера)",
-  "key.chaosclient.open_shulker": "Открыть шалкер через серверную механику (O)"
+  "key.chaosclient.open_shulker": "Открыть шалкер через серверную механику (O)",
+  "key.chaosclient.open_map": "Открыть полноэкранную карту",
+  "key.chaosclient.toggle_freecam": "Переключить Freecam"
 }
