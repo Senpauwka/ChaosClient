@@ -248,6 +248,7 @@ public final class ContainerTrackerModule extends ClientModule {
         if (activeLevel != world) {
             save();
             entries.clear();
+            renderMarkers = List.of();
             activeLevel = world;
             activeWorldKey = worldKey(client);
             load();
