@@ -80,10 +80,10 @@ public final class Freecam119 extends LegacyModule {
 
         double speed = client.options.sprintKey.isPressed() ? FAST_SPEED : NORMAL_SPEED;
         Vec3d nextPosition = camera.getPos().add(movement.multiply(speed));
-        camera.updateTrackedPositionAndAngles(
-                nextPosition.x, nextPosition.y, nextPosition.z,
-                camera.getYaw(), camera.getPitch(), 0, false
-        );
+        // This camera entity is intentionally not added to the world, so it
+        // does not receive the normal entity tick/interpolation updates.
+        // Set its position directly to keep the view in sync every client tick.
+        camera.setPosition(nextPosition);
     }
 
     private void tryStart(MinecraftClient client) {
