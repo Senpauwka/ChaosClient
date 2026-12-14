@@ -32,9 +32,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.texture.NativeImageBackedTexture;
+import net.minecraft.client.texture.Texture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.MapColor;
@@ -51,8 +50,7 @@ public final class Minimap264 extends ClientModule264 {
     private static final int[] ZOOM_LEVELS = {1, 2, 4, 8};
     private static final int UNKNOWN_COLOR = 0xFF30343A;
 
-    private NativeImageBackedTexture texture;
-    private Identifier textureId;
+    private Texture texture;
     private ClientLevel lastLevel;
     private BlockPos lastCenter;
     private int updateTicks;
@@ -141,11 +139,7 @@ public final class Minimap264 extends ClientModule264 {
             return;
         }
 
-        ensureTexture(client);
-        NativeImage image = texture == null ? null : texture.getPixels();
-        if (image == null) {
-            return;
-        }
+        NativeImage image = new NativeImage(SIZE, SIZE, true);
 
         BlockPos playerPosition = client.player.blockPosition();
         int centerX = playerPosition.getX() + panX;
@@ -221,23 +215,14 @@ public final class Minimap264 extends ClientModule264 {
             }
         }
 
-        texture.upload();
+        if (texture != null) texture.close();
+        texture = Texture.from2dImage(() -> "chaosclient:minimap", image);
         lastLevel = level;
         lastCenter = playerPosition;
     }
 
-    private void ensureTexture(Minecraft client) {
-        if (texture != null && textureId != null) {
-            return;
-        }
-
-        texture = new NativeImageBackedTexture("chaosclient_minimap", SIZE, SIZE, true);
-        textureId = Identifier.fromNamespaceAndPath("chaosclient", "minimap");
-        client.getTextureManager().register(textureId, texture);
-    }
-
     public void renderHud(GuiGraphicsExtractor graphics, Minecraft client) {
-        if (!isEnabled() || client.level == null || client.player == null || textureId == null) {
+        if (!isEnabled() || client.level == null || client.player == null || texture == null) {
             return;
         }
 
@@ -251,7 +236,7 @@ public final class Minimap264 extends ClientModule264 {
 
     public void renderFullMap(GuiGraphicsExtractor graphics, Minecraft client,
                               int x, int y, int size) {
-        if (textureId != null) {
+        if (texture != null) {
             renderMap(graphics, client, x, y, size);
         }
     }
@@ -259,8 +244,8 @@ public final class Minimap264 extends ClientModule264 {
     private void renderMap(GuiGraphicsExtractor graphics, Minecraft client,
                            int x, int y, int size) {
         graphics.fill(x - 3, y - 3, x + size + 3, y + size + 3, 0xD0101217);
-        graphics.blit(GuiPipeline.TEXTURED, textureId,
-                x, y, 0, 0, size, size, SIZE, SIZE);
+        graphics.blit(GuiPipeline.TEXTURED, texture.textureView(), texture.sampler(),
+                x, y, x + size, y + size, 0.0F, 0.0F, 1.0F, 1.0F, 0xFFFFFFFF);
 
         if (client.player == null) {
             return;
