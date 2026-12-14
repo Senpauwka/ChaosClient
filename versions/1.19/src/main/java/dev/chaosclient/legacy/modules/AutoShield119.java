@@ -2,6 +2,8 @@ package dev.chaosclient.legacy.modules;
 
 import dev.chaosclient.legacy.core.LegacyModule;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -40,8 +42,13 @@ public final class AutoShield119 extends LegacyModule {
         ).stream().findAny().isPresent();
 
         if (threatNearby) {
-            if (!client.options.useKey.isPressed()) {
-                client.options.useKey.setPressed(true);
+            if (isPhysicalUsePressed(client)) {
+                // A real user press takes ownership of the key; do not release it later.
+                forcedUse = false;
+            } else {
+                if (!client.options.useKey.isPressed()) {
+                    client.options.useKey.setPressed(true);
+                }
                 forcedUse = true;
             }
         } else {
@@ -67,9 +74,29 @@ public final class AutoShield119 extends LegacyModule {
         return facing >= FACING_DOT_THRESHOLD;
     }
 
+    private boolean isPhysicalUsePressed(MinecraftClient client) {
+        if (client == null || client.getWindow() == null || client.options.useKey.isUnbound()) {
+            return false;
+        }
+
+        InputUtil.Key key = InputUtil.fromTranslationKey(
+                client.options.useKey.getBoundKeyTranslationKey());
+        if (key.getCode() < 0) {
+            return false;
+        }
+
+        long windowHandle = client.getWindow().getHandle();
+        if (key.getCategory() == InputUtil.Type.MOUSE) {
+            return GLFW.glfwGetMouseButton(windowHandle, key.getCode()) == GLFW.GLFW_PRESS;
+        }
+        return InputUtil.isKeyPressed(windowHandle, key.getCode());
+    }
+
     private void releaseForcedUse(MinecraftClient client) {
         if (forcedUse) {
-            client.options.useKey.setPressed(false);
+            if (!isPhysicalUsePressed(client)) {
+                client.options.useKey.setPressed(false);
+            }
             forcedUse = false;
         }
     }
