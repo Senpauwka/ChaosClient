@@ -47,6 +47,11 @@ public final class Minimap119 extends LegacyModule {
     }
 
     @Override
+    protected void onEnable() {
+        forceUpdate = true;
+    }
+
+    @Override
     protected void onTick(MinecraftClient client) {
         if (client.world == null || client.player == null) {
             lastWorld = null;
