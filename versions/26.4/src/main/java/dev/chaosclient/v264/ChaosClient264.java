@@ -8,6 +8,12 @@ import dev.chaosclient.v264.modules.Direction264;
 import dev.chaosclient.v264.modules.Minimap264;
 import dev.chaosclient.v264.modules.Freecam264;
 import dev.chaosclient.v264.modules.InvMove264;
+import dev.chaosclient.v264.modules.ShulkerPeek264;
+import dev.chaosclient.v264.gui.ShulkerScreen264;
+import dev.chaosclient.v264.mixin.AbstractContainerScreenAccessor264;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.inventory.Slot;
 import dev.chaosclient.v264.gui.MapScreen264;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -35,6 +41,8 @@ public final class ChaosClient264 implements ClientModInitializer {
     private static KeyMapping invMoveModdedKey;
     private static KeyMapping invMoveTextGuardKey;
     private static KeyMapping invMoveBackgroundKey;
+    private static KeyMapping shulkerAccessKey;
+    private static KeyMapping shulkerPeekKey;
 
     @Override
     public void onInitializeClient() {
@@ -42,6 +50,7 @@ public final class ChaosClient264 implements ClientModInitializer {
         MODULES.register(new Direction264());
         MODULES.register(new Freecam264());
         MODULES.register(new InvMove264());
+        MODULES.register(new ShulkerPeek264());
         Minimap264 minimap = new Minimap264();
         minimap.setEnabled(true);
         MODULES.register(minimap);
@@ -79,12 +88,20 @@ public final class ChaosClient264 implements ClientModInitializer {
         invMoveBackgroundKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.invmove_background_tint", InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_L, category));
+        shulkerAccessKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.shulker_access", InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_K, category));
+        shulkerPeekKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.shulker_peek", InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_J, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (coordinatesKey.consumeClick()) toggle("Coordinates");
             while (directionKey.consumeClick()) toggle("Direction");
             while (freecamKey.consumeClick()) toggle("Freecam");
             while (invMoveKey.consumeClick()) toggle("InvMove");
+            while (shulkerPeekKey.consumeClick()) toggle("ShulkerPeek");
+            while (shulkerAccessKey.consumeClick()) openShulkerAccess(client);
             while (invMoveSneakKey.consumeClick()) ClientConfig264.cycleInvMoveSneakMode(MODULES);
             while (invMoveModdedKey.consumeClick()) ClientConfig264.setInvMoveAllowModdedScreens(
                     !ClientConfig264.invMoveAllowModdedScreens(), MODULES);
@@ -131,9 +148,42 @@ public final class ChaosClient264 implements ClientModInitializer {
                     if (minimapModule instanceof Minimap264 minimapHud && minimapHud.isEnabled()) {
                         minimapHud.renderHud(graphics, client);
                     }
+                    ClientModule264 peekModule = MODULES.get("ShulkerPeek");
+                    if (peekModule instanceof ShulkerPeek264 peek && peek.isEnabled()) {
+                        peek.render(graphics, client);
+                    }
                 });
 
         LOGGER.info("Chaos Client 26.4 foundation initialized with Coordinates, Direction, Minimap, Freecam and InvMove modules");
+    }
+
+
+    private static void openShulkerAccess(Minecraft client) {
+        if (client.player == null) return;
+        int shulkerSlot = -1;
+        if (client.gui.screen() instanceof AbstractContainerScreen<?>
+                && client.gui.screen() instanceof AbstractContainerScreenAccessor264 accessor) {
+            Slot hovered = accessor.chaos$getHoveredSlot();
+            if (hovered != null && hovered.getItem().is(ItemTags.SHULKER_BOXES)) {
+                for (int slot = 0; slot <= 40; slot++) {
+                    if (client.player.getInventory().getItem(slot) == hovered.getItem()) {
+                        shulkerSlot = slot;
+                        break;
+                    }
+                }
+            }
+        }
+        if (shulkerSlot < 0 && client.gui.screen() == null
+                && client.player.getMainHandItem().is(ItemTags.SHULKER_BOXES)) {
+            shulkerSlot = client.player.getInventory().getSelectedSlot();
+        }
+        if (shulkerSlot < 0 && client.gui.screen() == null
+                && client.player.getOffhandItem().is(ItemTags.SHULKER_BOXES)) {
+            shulkerSlot = 40;
+        }
+        if (shulkerSlot >= 0) {
+            client.gui.setScreen(new ShulkerScreen264(shulkerSlot, client.gui.screen()));
+        }
     }
 
     private static void toggle(String name) {
