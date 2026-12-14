@@ -28,6 +28,7 @@ public final class ChaosScreen119 extends Screen {
     private ButtonWidget sneakModeButton;
     private ButtonWidget moddedScreensButton;
     private ButtonWidget hideBackgroundButton;
+    private ButtonWidget textFieldMovementButton;
 
     public ChaosScreen119() {
         super(Text.literal("Chaos Client"));
@@ -61,39 +62,46 @@ public final class ChaosScreen119 extends Screen {
         freecamButton = addDrawableChild(new ButtonWidget(left, top + row * 8, buttonWidth, buttonHeight,
                 label("Freecam"), button -> toggle("Freecam")));
 
-        wallClingButton = addDrawableChild(new ButtonWidget(right, top, buttonWidth, buttonHeight,
+        wallClingButton = addDrawableChild(new ButtonWidget(right, top + row * 9, buttonWidth, buttonHeight,
                 label("WallCling"), button -> toggle("WallCling")));
-        momentumRollButton = addDrawableChild(new ButtonWidget(right, top + row, buttonWidth, buttonHeight,
+        momentumRollButton = addDrawableChild(new ButtonWidget(right, top, buttonWidth, buttonHeight,
                 label("MomentumRoll"), button -> toggle("MomentumRoll")));
-        scaffoldButton = addDrawableChild(new ButtonWidget(right, top + row * 2, buttonWidth, buttonHeight,
+        scaffoldButton = addDrawableChild(new ButtonWidget(right, top + row, buttonWidth, buttonHeight,
                 label("Scaffold"), button -> toggle("Scaffold")));
-        autoShieldButton = addDrawableChild(new ButtonWidget(right, top + row * 3, buttonWidth, buttonHeight,
+        autoShieldButton = addDrawableChild(new ButtonWidget(right, top + row * 2, buttonWidth, buttonHeight,
                 label("AutoShield"), button -> toggle("AutoShield")));
-        triggerBotButton = addDrawableChild(new ButtonWidget(right, top + row * 4, buttonWidth, buttonHeight,
+        triggerBotButton = addDrawableChild(new ButtonWidget(right, top + row * 3, buttonWidth, buttonHeight,
                 label("TriggerBot"), button -> toggle("TriggerBot")));
-        projectileAimButton = addDrawableChild(new ButtonWidget(right, top + row * 5, buttonWidth, buttonHeight,
+        projectileAimButton = addDrawableChild(new ButtonWidget(right, top + row * 4, buttonWidth, buttonHeight,
                 label("ProjectileAim"), button -> toggle("ProjectileAim")));
-        inventoryMovementButton = addDrawableChild(new ButtonWidget(right, top + row * 6, buttonWidth, buttonHeight,
+        inventoryMovementButton = addDrawableChild(new ButtonWidget(right, top + row * 5, buttonWidth, buttonHeight,
                 inventoryMovementLabel(), button -> {
                     LegacyConfig119.setInventoryMovementEnabled(
                             !LegacyConfig119.isInventoryMovementEnabled(), ChaosClient119.MODULES);
                     refreshLabels();
                 }));
-        sneakModeButton = addDrawableChild(new ButtonWidget(right, top + row * 7, buttonWidth, buttonHeight,
+        sneakModeButton = addDrawableChild(new ButtonWidget(right, top + row * 6, buttonWidth, buttonHeight,
                 sneakModeLabel(), button -> {
                     LegacyConfig119.cycleInventoryMovementSneakMode(ChaosClient119.MODULES);
                     refreshLabels();
                 }));
-        moddedScreensButton = addDrawableChild(new ButtonWidget(right, top + row * 8, buttonWidth, buttonHeight,
+        moddedScreensButton = addDrawableChild(new ButtonWidget(right, top + row * 7, buttonWidth, buttonHeight,
                 moddedScreensLabel(), button -> {
                     LegacyConfig119.setInventoryMovementAllowModdedScreens(
                             !LegacyConfig119.isInventoryMovementAllowModdedScreens(), ChaosClient119.MODULES);
                     refreshLabels();
                 }));
-        hideBackgroundButton = addDrawableChild(new ButtonWidget(right, top + row * 9, buttonWidth, buttonHeight,
+        hideBackgroundButton = addDrawableChild(new ButtonWidget(right, top + row * 8, buttonWidth, buttonHeight,
                 hideBackgroundLabel(), button -> {
                     LegacyConfig119.setInventoryMovementHideBackgroundTint(
                             !LegacyConfig119.isInventoryMovementHideBackgroundTint(), ChaosClient119.MODULES);
+                    refreshLabels();
+                }));
+
+        textFieldMovementButton = addDrawableChild(new ButtonWidget(right, top + row * 9, buttonWidth, buttonHeight,
+                textFieldMovementLabel(), button -> {
+                    LegacyConfig119.setInventoryMovementTextFieldDisablesMovement(
+                            !LegacyConfig119.isInventoryMovementTextFieldDisablesMovement(), ChaosClient119.MODULES);
                     refreshLabels();
                 }));
 
@@ -143,6 +151,11 @@ public final class ChaosScreen119 extends Screen {
                 + (LegacyConfig119.isInventoryMovementHideBackgroundTint() ? "ON" : "OFF"));
     }
 
+    private Text textFieldMovementLabel() {
+        return Text.literal("Pause typing: "
+                + (LegacyConfig119.isInventoryMovementTextFieldDisablesMovement() ? "ON" : "OFF"));
+    }
+
     private void refreshLabels() {
         sprintButton.setMessage(label("AutoSprint"));
         jumpButton.setMessage(label("AutoJump"));
@@ -163,6 +176,7 @@ public final class ChaosScreen119 extends Screen {
         sneakModeButton.setMessage(sneakModeLabel());
         moddedScreensButton.setMessage(moddedScreensLabel());
         hideBackgroundButton.setMessage(hideBackgroundLabel());
+        textFieldMovementButton.setMessage(textFieldMovementLabel());
     }
 
     @Override
