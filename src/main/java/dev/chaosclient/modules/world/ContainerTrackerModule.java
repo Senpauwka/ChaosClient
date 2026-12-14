@@ -88,6 +88,7 @@ public final class ContainerTrackerModule extends ClientModule {
     private ClientLevel pendingOpenLevel;
     private long pendingOpenExpires;
     private boolean dirty;
+    private boolean dataReadOnly;
     private int saveTicks;
 
     public ContainerTrackerModule() {
@@ -265,7 +266,7 @@ public final class ContainerTrackerModule extends ClientModule {
 
             String id = blockId(state);
             Entry old = entries.get(pos);
-            boolean uncertain = old != null && old.status == Status.UNKNOWN;
+            boolean uncertain = old == null || old.status == Status.UNKNOWN;
             boolean opened = old != null && !uncertain && old.everOpened;
             Status status = uncertain ? Status.UNKNOWN : opened ? Status.OPENED : Status.UNOPENED;
             Entry refreshed = new Entry(pos, kind, status, opened, id);
@@ -423,6 +424,7 @@ public final class ContainerTrackerModule extends ClientModule {
     }
 
     private void load() {
+        dataReadOnly = false;
         if (activeWorldKey.isEmpty()) return;
         Path file = dataFile();
         if (!Files.isRegularFile(file)) {
@@ -433,8 +435,28 @@ public final class ContainerTrackerModule extends ClientModule {
 
         try {
             JsonElement root = JsonParser.parseString(Files.readString(file));
-            if (!root.isJsonArray()) return;
-            for (JsonElement element : root.getAsJsonArray()) {
+            JsonArray array;
+            if (root.isJsonArray()) {
+                array = root.getAsJsonArray();
+            } else if (root.isJsonObject()) {
+                JsonObject data = root.getAsJsonObject();
+                int schema = data.has("schema") ? data.get("schema").getAsInt() : -1;
+                if (schema != 1) {
+                    dataReadOnly = true;
+                    dev.chaosclient.ChaosClient.LOGGER.warn(
+                            "Unsupported container tracker schema {} for {}; preserving the file", schema, activeWorldKey);
+                    return;
+                }
+                JsonElement storedEntries = data.get("entries");
+                if (storedEntries == null || !storedEntries.isJsonArray()) {
+                    throw new IllegalStateException("Container tracker entries array is missing");
+                }
+                array = storedEntries.getAsJsonArray();
+            } else {
+                throw new IllegalStateException("Container tracker root must be an object");
+            }
+
+            for (JsonElement element : array) {
                 if (!element.isJsonObject()) continue;
                 JsonObject json = element.getAsJsonObject();
                 BlockPos pos = new BlockPos(json.get("x").getAsInt(),
@@ -447,15 +469,16 @@ public final class ContainerTrackerModule extends ClientModule {
             }
         } catch (Exception exception) {
             entries.clear();
-            Minecraft.getInstance().execute(() -> dev.chaosclient.ChaosClient.LOGGER.warn(
-                    "Could not load container tracker data for {}", activeWorldKey, exception));
+            dataReadOnly = true;
+            dev.chaosclient.ChaosClient.LOGGER.warn(
+                    "Could not load container tracker data for {}; preserving the file", activeWorldKey, exception);
         }
         dirty = false;
         saveTicks = 0;
     }
 
     private void save() {
-        if (activeWorldKey.isEmpty() || !dirty) return;
+        if (activeWorldKey.isEmpty() || !dirty || dataReadOnly) return;
         Path file = dataFile();
         Path temp = file.resolveSibling(file.getFileName() + ".tmp");
         JsonArray array = new JsonArray();
@@ -472,9 +495,13 @@ public final class ContainerTrackerModule extends ClientModule {
             array.add(json);
         }
 
+        JsonObject root = new JsonObject();
+        root.addProperty("schema", 1);
+        root.add("entries", array);
+
         try {
             Files.createDirectories(file.getParent());
-            Files.writeString(temp, GSON.toJson(array), StandardCharsets.UTF_8);
+            Files.writeString(temp, GSON.toJson(root), StandardCharsets.UTF_8);
             try {
                 Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
             } catch (IOException ignored) {
