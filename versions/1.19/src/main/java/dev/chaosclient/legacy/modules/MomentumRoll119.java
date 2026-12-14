@@ -25,7 +25,7 @@ public final class MomentumRoll119 extends LegacyModule {
         var player = client.player;
         if (!player.isOnGround() || player.isSpectator() || player.hasVehicle()
                 || player.isTouchingWater() || player.isInLava()
-                || player.isUsingItem() || player.isDead()) return;
+                || player.isUsingItem() || player.isRemoved()) return;
 
         float forward = player.input.movementForward;
         float sideways = player.input.movementSideways;
