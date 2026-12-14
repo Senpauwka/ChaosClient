@@ -47,11 +47,9 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 public final class ContainerTrackerModule extends ClientModule {
@@ -158,7 +156,9 @@ public final class ContainerTrackerModule extends ClientModule {
                 previous = new Entry(pos, oldKind, Status.UNKNOWN, false, blockId(oldState));
                 entries.put(new BlockPos(pos.getX(), pos.getY(), pos.getZ()), previous);
             }
-            previous.status = previous.everOpened ? Status.REPLACED_OPENED : Status.REPLACED_UNOPENED;
+            if (previous.status != Status.UNKNOWN) {
+                previous.status = previous.everOpened ? Status.REPLACED_OPENED : Status.REPLACED_UNOPENED;
+            }
             dirty = true;
             return;
         }
@@ -170,7 +170,11 @@ public final class ContainerTrackerModule extends ClientModule {
             return;
         }
 
-        boolean opened = previous != null && previous.everOpened;
+        boolean sameObservedBlock = oldKind == newKind && previous != null
+                && newId.equals(previous.blockId);
+        if (sameObservedBlock) return;
+
+        boolean opened = previous != null && previous.status != Status.UNKNOWN && previous.everOpened;
         Entry next = new Entry(pos, newKind, opened ? Status.OPENED : Status.UNOPENED, opened, newId);
         entries.put(new BlockPos(pos.getX(), pos.getY(), pos.getZ()), next);
         dirty = true;
@@ -209,7 +213,14 @@ public final class ContainerTrackerModule extends ClientModule {
 
     private void onChunkLoad(ClientLevel world, LevelChunk chunk) {
         Minecraft client = Minecraft.getInstance();
-        if (world != client.level || world != activeLevel) return;
+        if (world != client.level) return;
+        if (activeLevel != world) {
+            save();
+            entries.clear();
+            activeLevel = world;
+            activeWorldKey = worldKey(client);
+            load();
+        }
 
         int chunkX = chunk.getPos().x;
         int chunkZ = chunk.getPos().z;
@@ -228,8 +239,10 @@ public final class ContainerTrackerModule extends ClientModule {
 
             String id = blockId(state);
             Entry old = entries.get(pos);
-            boolean opened = old != null && old.everOpened;
-            Entry refreshed = new Entry(pos, kind, opened ? Status.OPENED : Status.UNOPENED, opened, id);
+            boolean uncertain = old != null && old.status == Status.UNKNOWN;
+            boolean opened = old != null && !uncertain && old.everOpened;
+            Status status = uncertain ? Status.UNKNOWN : opened ? Status.OPENED : Status.UNOPENED;
+            Entry refreshed = new Entry(pos, kind, status, opened, id);
             entries.put(new BlockPos(pos.getX(), pos.getY(), pos.getZ()), refreshed);
         }
 
