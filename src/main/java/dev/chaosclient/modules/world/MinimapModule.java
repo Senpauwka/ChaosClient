@@ -1,6 +1,7 @@
 package dev.chaosclient.modules.world;
 
 import com.mojang.blaze3d.platform.NativeImage;
+import dev.chaosclient.ChaosClient;
 import dev.chaosclient.core.ClientModule;
 import dev.chaosclient.core.ModuleCategory;
 import com.google.gson.Gson;
