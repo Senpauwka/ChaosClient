@@ -13,6 +13,10 @@ on:
       - ".github/workflows/build-119.yml"
   workflow_dispatch:
 
+concurrency:
+  group: chaosclient-119-build-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
