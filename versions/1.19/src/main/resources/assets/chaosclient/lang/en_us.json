@@ -12,5 +12,7 @@
   "key.chaosclient.momentum_roll": "Perform Momentum Roll",
   "key.chaosclient.toggle_scaffold": "Toggle Scaffold",
   "key.chaosclient.toggle_autoshield": "Toggle AutoShield",
+  "key.chaosclient.toggle_triggerbot": "Toggle TriggerBot",
+  "key.chaosclient.toggle_projectileaim": "Toggle ProjectileAim",
   "key.chaosclient.send_chatmacro": "Send next ChatMacro line"
 }
