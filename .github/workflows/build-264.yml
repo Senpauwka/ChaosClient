@@ -1,0 +1,50 @@
+name: Build Chaos Client — Minecraft 26.4
+
+on:
+  push:
+    branches:
+      - work/multiversion-foundation
+    paths:
+      - "versions/26.4/**"
+      - ".github/workflows/build-264.yml"
+  pull_request:
+    paths:
+      - "versions/26.4/**"
+      - ".github/workflows/build-264.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: chaosclient-264-build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-264:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: versions/26.4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: gradle
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.0"
+      - name: Build Minecraft 26.4 artifact
+        run: gradle --no-daemon clean build
+      - name: Upload 26.4 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: chaos-client-minecraft-26.4
+          path: versions/26.4/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30
