@@ -4,5 +4,6 @@
   "key.chaosclient.toggle_coordinates": "Toggle Coordinates HUD",
   "key.chaosclient.toggle_direction": "Toggle Direction HUD",
   "key.chaosclient.toggle_minimap": "Toggle Minimap",
-  "key.chaosclient.open_map": "Open Fullscreen World Map"
+  "key.chaosclient.open_map": "Open Fullscreen World Map",
+  "key.chaosclient.toggle_freecam": "Toggle Freecam"
 }
