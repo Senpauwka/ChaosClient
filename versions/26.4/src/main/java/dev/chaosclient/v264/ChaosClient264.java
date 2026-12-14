@@ -9,6 +9,7 @@ import dev.chaosclient.v264.modules.Minimap264;
 import dev.chaosclient.v264.modules.Freecam264;
 import dev.chaosclient.v264.modules.InvMove264;
 import dev.chaosclient.v264.modules.ShulkerPeek264;
+import dev.chaosclient.v264.modules.ContainerTracker264;
 import dev.chaosclient.v264.gui.ShulkerScreen264;
 import dev.chaosclient.v264.mixin.AbstractContainerScreenAccessor264;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -43,6 +44,7 @@ public final class ChaosClient264 implements ClientModInitializer {
     private static KeyMapping invMoveBackgroundKey;
     private static KeyMapping shulkerAccessKey;
     private static KeyMapping shulkerPeekKey;
+    private static KeyMapping containerTrackerKey;
 
     @Override
     public void onInitializeClient() {
@@ -51,6 +53,7 @@ public final class ChaosClient264 implements ClientModInitializer {
         MODULES.register(new Freecam264());
         MODULES.register(new InvMove264());
         MODULES.register(new ShulkerPeek264());
+        MODULES.register(new ContainerTracker264());
         Minimap264 minimap = new Minimap264();
         minimap.setEnabled(true);
         MODULES.register(minimap);
@@ -94,6 +97,9 @@ public final class ChaosClient264 implements ClientModInitializer {
         shulkerPeekKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.shulker_peek", InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_P, category));
+        containerTrackerKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.toggle_container_tracker", InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_F6, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (coordinatesKey.consumeClick()) toggle("Coordinates");
@@ -101,6 +107,7 @@ public final class ChaosClient264 implements ClientModInitializer {
             while (freecamKey.consumeClick()) toggle("Freecam");
             while (invMoveKey.consumeClick()) toggle("InvMove");
             while (shulkerPeekKey.consumeClick()) toggle("ShulkerPeek");
+            while (containerTrackerKey.consumeClick()) toggle("ContainerTracker");
             while (shulkerAccessKey.consumeClick()) openShulkerAccess(client);
             while (invMoveSneakKey.consumeClick()) ClientConfig264.cycleInvMoveSneakMode(MODULES);
             while (invMoveModdedKey.consumeClick()) ClientConfig264.setInvMoveAllowModdedScreens(
@@ -154,7 +161,7 @@ public final class ChaosClient264 implements ClientModInitializer {
                     }
                 });
 
-        LOGGER.info("Chaos Client 26.4 foundation initialized with Coordinates, Direction, Minimap, Freecam and InvMove modules");
+        LOGGER.info("Chaos Client 26.4 foundation initialized with Coordinates, Direction, Minimap, Freecam, InvMove, Shulker and Container Tracker modules");
     }
 
 
