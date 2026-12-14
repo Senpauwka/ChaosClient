@@ -80,6 +80,7 @@ public final class ClientPreferences {
             case "ShulkerPeek" -> "Показывает содержимое шалкера без установки";
             case "ChatMacro" -> "Отправляет цветные реплики в игровой чат";
             case "Minimap" -> "Мини-карта местности и полноэкранный режим карты";
+            case "Freecam" -> "Свободная камера без перемещения игрока";
             default -> module.getDescription();
         };
     }
