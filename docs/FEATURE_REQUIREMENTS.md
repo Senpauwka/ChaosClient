@@ -59,7 +59,33 @@ InvMove is licensed LGPL-3.0-only. Study its public behavior and architecture as
 - Preserve existing user settings when updating the client. Never silently reset all preferences on a feature update.
 - Each target uses a compatible adapter but shares the same logical setting names/defaults wherever possible.
 
-## 4. Acceptance policy
+## 4. Container tracker — observed history, not guessed server history
+
+### Required behavior
+- Track ordinary/trapped chests, Ender Chests, and all shulker-box colors as separate container types.
+- Render a compact outline with the agreed colors: unopened chest green, opened chest yellow, Ender Chest black, unopened shulker purple, opened shulker blue, replaced previously-opened shulker red, replaced never-opened shulker white.
+- Treat a newly discovered container with no reliable local history as UNKNOWN (neutral grey), never as confirmed unopened.
+- Record an opening only after the client receives an open-screen response following an interaction with that container.
+- Record shulker destruction/replacement only from observed block-state transitions. A replacement at the same position is not the same container.
+- Persist history separately by world/server and dimension; use atomic file replacement and schema versioning.
+- When a multiplayer chunk unloads, mark its unobserved history uncertain. On reload, do not claim that a same-position container remained unchanged if the client missed updates.
+- Track both halves of a double chest as opened when the combined chest screen opens.
+- Keep Ender Chests black regardless of their open history.
+
+### Information limits
+A client cannot recover historical events that happened while it was disconnected or outside the server's tracking/synchronization range. The tracker must communicate uncertainty rather than inventing a container's past. A shulker replaced while its chunk was not observed cannot be confidently classified as red or white.
+
+### Runtime acceptance
+1. Place/open/close an ordinary chest and verify green → yellow.
+2. Open one half of a double chest and verify both halves become yellow.
+3. Verify Ender Chest remains black.
+4. Place/open shulker boxes of different colors and verify purple → blue.
+5. Break and replace an opened shulker at the same position; verify red.
+6. Break and replace an observed unopened shulker; verify white.
+7. Repeat with chunk unload/reload, reconnect, dimension change, and full game restart; verify unknown cases remain neutral.
+8. Verify outlines disappear when the module is disabled and do not render stale positions.
+
+## 5. Acceptance policy
 A feature is not complete because it compiles. Completion requires:
 1. target-specific CI build;
 2. launch in the exact target Minecraft version;
