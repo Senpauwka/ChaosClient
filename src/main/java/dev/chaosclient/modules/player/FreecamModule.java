@@ -40,7 +40,6 @@ public final class FreecamModule extends ClientModule {
         detachedCamera.setNoGravity(true);
         detachedCamera.setInvisible(true);
         detachedCamera.setInvulnerable(true);
-        detachedCamera.noPhysics = true;
         detachedCamera.setPos(player.getX(),
                 player.getEyeY() - detachedCamera.getEyeHeight(), player.getZ());
         detachedCamera.setYRot(player.getYRot());
@@ -91,7 +90,7 @@ public final class FreecamModule extends ClientModule {
                 && client.screen == null
                 && !player.isSpectator()
                 && !player.isPassenger()
-                && !player.isInWaterOrBubble()
+                && !player.isInWater()
                 && !player.isFallFlying()
                 && !player.isUsingItem();
     }
