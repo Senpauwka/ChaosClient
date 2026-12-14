@@ -23,6 +23,7 @@ permissions:
 jobs:
   build-264:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: versions/26.4
@@ -40,7 +41,7 @@ jobs:
         with:
           gradle-version: "9.8.0"
       - name: Build Minecraft 26.4 artifact
-        run: gradle --no-daemon clean build
+        run: gradle --no-daemon clean build --stacktrace
       - name: Upload 26.4 JAR
         uses: actions/upload-artifact@v4
         with:
