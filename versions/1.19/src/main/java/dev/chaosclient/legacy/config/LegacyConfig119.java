@@ -7,6 +7,8 @@ import com.google.gson.JsonObject;
 import dev.chaosclient.legacy.core.LegacyModule;
 import dev.chaosclient.legacy.core.LegacyModuleManager;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -21,13 +23,14 @@ public final class LegacyConfig119 {
         MAINTAIN
     }
 
-    private static final int SCHEMA_VERSION = 1;
+    private static final int SCHEMA_VERSION = 2;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir()
             .resolve("chaosclient").resolve("settings-1.19.json");
 
     private static boolean inventoryMovementEnabled = true;
     private static SneakMode inventoryMovementSneakMode = SneakMode.OFF;
+    private static boolean inventoryMovementAllowModdedScreens;
     private static boolean preserveExistingFile;
 
     private LegacyConfig119() {
@@ -72,6 +75,7 @@ public final class LegacyConfig119 {
                         && movement.getAsJsonPrimitive().isBoolean()) {
                     inventoryMovementEnabled = movement.getAsBoolean();
                 }
+
                 JsonElement sneakMode = features.get("inventoryMovementSneakMode");
                 if (sneakMode != null && sneakMode.isJsonPrimitive()
                         && sneakMode.getAsJsonPrimitive().isString()) {
@@ -80,6 +84,12 @@ public final class LegacyConfig119 {
                     } catch (IllegalArgumentException ignored) {
                         inventoryMovementSneakMode = SneakMode.OFF;
                     }
+                }
+
+                JsonElement moddedScreens = features.get("inventoryMovementAllowModdedScreens");
+                if (moddedScreens != null && moddedScreens.isJsonPrimitive()
+                        && moddedScreens.getAsJsonPrimitive().isBoolean()) {
+                    inventoryMovementAllowModdedScreens = moddedScreens.getAsBoolean();
                 }
             }
 
@@ -101,6 +111,20 @@ public final class LegacyConfig119 {
         return inventoryMovementSneakMode;
     }
 
+    public static boolean isInventoryMovementAllowModdedScreens() {
+        return inventoryMovementAllowModdedScreens;
+    }
+
+    public static boolean isInventoryMovementAllowedOn(Screen screen) {
+        if (!(screen instanceof HandledScreen<?>) || screen.shouldPause()) {
+            return false;
+        }
+
+        String packageName = screen.getClass().getPackageName();
+        boolean vanillaHandledScreen = "net.minecraft.client.gui.screen.ingame".equals(packageName);
+        return vanillaHandledScreen || inventoryMovementAllowModdedScreens;
+    }
+
     public static void setInventoryMovementEnabled(boolean enabled, LegacyModuleManager modules) {
         inventoryMovementEnabled = enabled;
         save(modules);
@@ -109,6 +133,12 @@ public final class LegacyConfig119 {
     public static void cycleInventoryMovementSneakMode(LegacyModuleManager modules) {
         inventoryMovementSneakMode = inventoryMovementSneakMode == SneakMode.OFF
                 ? SneakMode.MAINTAIN : SneakMode.OFF;
+        save(modules);
+    }
+
+    public static void setInventoryMovementAllowModdedScreens(
+            boolean allowed, LegacyModuleManager modules) {
+        inventoryMovementAllowModdedScreens = allowed;
         save(modules);
     }
 
@@ -132,6 +162,7 @@ public final class LegacyConfig119 {
             JsonObject features = new JsonObject();
             features.addProperty("inventoryMovementEnabled", inventoryMovementEnabled);
             features.addProperty("inventoryMovementSneakMode", inventoryMovementSneakMode.name());
+            features.addProperty("inventoryMovementAllowModdedScreens", inventoryMovementAllowModdedScreens);
             root.add("features", features);
 
             Files.writeString(temporaryFile, GSON.toJson(root), StandardCharsets.UTF_8);
