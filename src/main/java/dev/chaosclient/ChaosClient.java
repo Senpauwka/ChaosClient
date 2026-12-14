@@ -17,6 +17,7 @@ import dev.chaosclient.modules.movement.MomentumRollModule;
 import dev.chaosclient.modules.movement.WallClingModule;
 import dev.chaosclient.modules.movement.WaterWalkModule;
 import dev.chaosclient.modules.player.ChatMacroModule;
+import dev.chaosclient.modules.player.FreecamModule;
 import dev.chaosclient.modules.world.AutoToolModule;
 import dev.chaosclient.modules.world.CoordinatesModule;
 import dev.chaosclient.modules.world.DirectionModule;
@@ -55,6 +56,7 @@ public final class ChaosClient implements ClientModInitializer {
     private static KeyMapping toggleShulkerPeekKey;
     private static KeyMapping openShulkerKey;
     private static KeyMapping openMapKey;
+    private static KeyMapping toggleFreecamKey;
 
     private static void useShulkerFromHotbar(Minecraft client, int slot) {
         var player = client.player;
@@ -73,6 +75,7 @@ public final class ChaosClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        MODULES.register(new FreecamModule());
         MODULES.register(new ProjectileAimModule());
         MODULES.register(new TriggerBotModule());
         MODULES.register(new AutoShieldModule());
@@ -165,6 +168,13 @@ public final class ChaosClient implements ClientModInitializer {
                 category
         ));
 
+        toggleFreecamKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.toggle_freecam",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_F4,
+                category
+        ));
+
         sendChatMacroKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.send_chat_macro",
                 InputConstants.Type.KEYSYM,
@@ -224,6 +234,13 @@ public final class ChaosClient implements ClientModInitializer {
                     client.setScreen(new MapScreen(minimapScreen));
                 } else if (client.screen instanceof MapScreen) {
                     client.setScreen(null);
+                }
+            }
+
+            while (toggleFreecamKey.consumeClick()) {
+                ClientModule module = MODULES.getModule("Freecam");
+                if (module != null) {
+                    module.toggle();
                 }
             }
 
