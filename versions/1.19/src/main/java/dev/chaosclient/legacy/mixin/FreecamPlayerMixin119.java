@@ -3,7 +3,6 @@ package dev.chaosclient.legacy.mixin;
 import dev.chaosclient.legacy.modules.Freecam119;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.util.math.Vec3d;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -15,7 +14,6 @@ public abstract class FreecamPlayerMixin119 {
     private void chaos$freezeLocalPlayer(CallbackInfo callbackInfo) {
         ClientPlayerEntity player = (ClientPlayerEntity) (Object) this;
         if (player == MinecraftClient.getInstance().player && Freecam119.isActive()) {
-            player.setVelocity(Vec3d.ZERO);
             callbackInfo.cancel();
         }
     }
