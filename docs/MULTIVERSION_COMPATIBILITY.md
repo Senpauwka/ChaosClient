@@ -9,7 +9,7 @@
 ## Exact targets
 | Target | Status | Runtime |
 |---|---|---|
-| Minecraft **1.19.0** (not 1.19.1 or 1.19.2) | Isolated project under versions/1.19; initial CI scaffold build passed | Java 17, Fabric Loader, Fabric API |
+| Minecraft **1.19.0** (not 1.19.1 or 1.19.2) | Isolated project under versions/1.19; Freecam, InvMove-style movement, persistence, and container tracker implemented; latest tracker CI build passed, runtime tests pending | Java 17, Fabric Loader, Fabric API |
 | Minecraft 26.1.2 | Existing baseline on main; preserve | Java 25, Fabric |
 | Minecraft 26.4 | Separate future target | Java 25, Fabric |
 
@@ -28,9 +28,9 @@ Important launcher distinction: a standalone OptiFine profile is not automatical
 
 ## Build verification
 - Workflow: .github/workflows/build-119.yml.
-- First scaffold run: GitHub Actions run 49290342770, commit fbd3d6a7a9e49338ab5d1e6e90b0e183aad2521d.
+- Latest completed feature build: GitHub Actions run 49318162118, commit 0a0bbedef116bf2b84a2c8bb9547a405139f8ed9.
 - Result: success. Java 17 setup, Gradle build, and artifact upload all completed successfully.
-- Artifact: chaos-client-minecraft-1.19.0; this is the minimal bootstrap scaffold, not the feature-complete client.
+- Artifact: `chaos-client-minecraft-1.19.0` (artifact ID 16768277655; SHA-256 `79dcb852f197afa89f0e972cc7c3c3e88993945b8ce5735de2fbdddda57fd148`). This build contains the initial container tracker implementation. Later safety refinements require their own fresh CI run.
 - Not yet verified: launching Minecraft 1.19.0 with the JAR, OptiFine/OptiFabric interoperability, or module behavior in-game.
 
 ## Initial repository audit
