@@ -112,6 +112,10 @@ public final class Freecam119 extends LegacyModule {
                 cameraEntity.getZ()
         );
 
+        if (client.interactionManager != null) {
+            client.interactionManager.cancelBlockBreaking();
+        }
+
         anchorPlayer = player;
         anchorWorld = client.world;
         camera = cameraEntity;
