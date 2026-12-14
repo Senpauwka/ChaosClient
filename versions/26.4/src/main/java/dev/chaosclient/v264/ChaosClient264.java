@@ -7,6 +7,7 @@ import dev.chaosclient.v264.modules.Coordinates264;
 import dev.chaosclient.v264.modules.Direction264;
 import dev.chaosclient.v264.modules.Minimap264;
 import dev.chaosclient.v264.modules.Freecam264;
+import dev.chaosclient.v264.modules.InvMove264;
 import dev.chaosclient.v264.gui.MapScreen264;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -29,12 +30,17 @@ public final class ChaosClient264 implements ClientModInitializer {
     private static KeyMapping toggleMinimapKey;
     private static KeyMapping openMapKey;
     private static KeyMapping freecamKey;
+    private static KeyMapping invMoveKey;
+    private static KeyMapping invMoveSneakKey;
+    private static KeyMapping invMoveModdedKey;
+    private static KeyMapping invMoveTextGuardKey;
 
     @Override
     public void onInitializeClient() {
         MODULES.register(new Coordinates264());
         MODULES.register(new Direction264());
         MODULES.register(new Freecam264());
+        MODULES.register(new InvMove264());
         Minimap264 minimap = new Minimap264();
         minimap.setEnabled(true);
         MODULES.register(minimap);
@@ -57,11 +63,29 @@ public final class ChaosClient264 implements ClientModInitializer {
         freecamKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.toggle_freecam", InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_F4, category));
+        invMoveKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.toggle_invmove", InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_I, category));
+        invMoveSneakKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.invmove_sneak_mode", InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_U, category));
+        invMoveModdedKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.invmove_modded_screens", InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_O, category));
+        invMoveTextGuardKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.invmove_text_guard", InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_P, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (coordinatesKey.consumeClick()) toggle("Coordinates");
             while (directionKey.consumeClick()) toggle("Direction");
             while (freecamKey.consumeClick()) toggle("Freecam");
+            while (invMoveKey.consumeClick()) toggle("InvMove");
+            while (invMoveSneakKey.consumeClick()) ClientConfig264.cycleInvMoveSneakMode(MODULES);
+            while (invMoveModdedKey.consumeClick()) ClientConfig264.setInvMoveAllowModdedScreens(
+                    !ClientConfig264.invMoveAllowModdedScreens(), MODULES);
+            while (invMoveTextGuardKey.consumeClick()) ClientConfig264.setInvMoveTextFieldGuard(
+                    !ClientConfig264.invMoveTextFieldGuard(), MODULES);
             while (toggleMinimapKey.consumeClick()) toggle("Minimap");
             while (openMapKey.consumeClick()) {
                 ClientModule264 module = MODULES.get("Minimap");
@@ -98,7 +122,7 @@ public final class ChaosClient264 implements ClientModInitializer {
                     }
                 });
 
-        LOGGER.info("Chaos Client 26.4 foundation initialized with Coordinates, Direction, Minimap and Freecam modules");
+        LOGGER.info("Chaos Client 26.4 foundation initialized with Coordinates, Direction, Minimap, Freecam and InvMove modules");
     }
 
     private static void toggle(String name) {
