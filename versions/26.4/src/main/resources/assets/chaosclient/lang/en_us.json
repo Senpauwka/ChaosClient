@@ -12,5 +12,6 @@
   "key.chaosclient.invmove_text_guard": "Toggle Inventory Text Field Guard",
   "key.chaosclient.invmove_background_tint": "Toggle Inventory Background Tint",
   "key.chaosclient.shulker_access": "Open Shulker Access",
-  "key.chaosclient.shulker_peek": "Toggle ShulkerPeek"
+  "key.chaosclient.shulker_peek": "Toggle ShulkerPeek",
+  "key.chaosclient.toggle_container_tracker": "Toggle Container Tracker"
 }
