@@ -42,7 +42,7 @@ public abstract class ContainerTrackerNetworkMixin119 {
         });
     }
 
-    @Inject(method = "onOpenScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/NetworkThreadUtils;forceMainThread(Lnet/minecraft/network/packet/Packet;Lnet/minecraft/network/listener/PacketListener;Lnet/minecraft/util/thread/ThreadExecutor;)V", shift = At.Shift.AFTER))
+    @Inject(method = "onOpenScreen", at = @At("TAIL"))
     private void chaos$confirmContainerOpened(OpenScreenS2CPacket packet, CallbackInfo callbackInfo) {
         ContainerTracker119.onOpenScreenPacket(MinecraftClient.getInstance());
     }
