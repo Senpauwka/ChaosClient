@@ -12,6 +12,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3f;
 import net.minecraft.world.Heightmap;
 
 import java.util.HashMap;
@@ -235,14 +236,19 @@ public final class Minimap119 extends LegacyModule {
         DrawableHelper.drawTexture(matrices, x, y, size, size,
                 0.0F, 0.0F, MAP_SIZE, MAP_SIZE, MAP_SIZE, MAP_SIZE);
 
-        int scale = ZOOM_LEVELS[instance.zoomIndex];
-        int markerX = x + size / 2 - (instance.panX / scale) * size / MAP_SIZE;
-        int markerY = y + size / 2 - (instance.panZ / scale) * size / MAP_SIZE;
-        if (markerX >= x && markerX < x + size && markerY >= y && markerY < y + size) {
-            DrawableHelper.fill(matrices, markerX - 2, markerY - 2,
-                    markerX + 3, markerY + 3, 0xFFFF4655);
-            DrawableHelper.fill(matrices, markerX - 1, markerY - 5,
-                    markerX + 2, markerY - 2, 0xFFFF4655);
+        if (client.player != null) {
+            int scale = ZOOM_LEVELS[instance.zoomIndex];
+            int markerX = x + size / 2 - (instance.panX / scale) * size / MAP_SIZE;
+            int markerY = y + size / 2 - (instance.panZ / scale) * size / MAP_SIZE;
+            if (markerX >= x && markerX < x + size && markerY >= y && markerY < y + size) {
+                matrices.push();
+                matrices.translate(markerX, markerY, 0.0D);
+                matrices.multiply(Vec3f.POSITIVE_Z.getDegreesQuaternion(
+                        client.player.getYaw() + 180.0F));
+                DrawableHelper.fill(matrices, -2, -2, 3, 3, 0xFFFF4655);
+                DrawableHelper.fill(matrices, -1, -6, 2, -2, 0xFFFF4655);
+                matrices.pop();
+            }
         }
     }
 
