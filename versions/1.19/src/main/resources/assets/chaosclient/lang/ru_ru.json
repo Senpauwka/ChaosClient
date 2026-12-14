@@ -6,5 +6,6 @@
   "key.chaosclient.toggle_coordinates": "Переключить координаты",
   "key.chaosclient.toggle_direction": "Переключить направление",
   "key.chaosclient.toggle_autotool": "Переключить AutoTool",
-  "key.chaosclient.toggle_waterwalk": "Переключить WaterWalk"
+  "key.chaosclient.toggle_waterwalk": "Переключить WaterWalk",
+  "key.chaosclient.toggle_shulkerpeek": "Переключить ShulkerPeek"
 }
