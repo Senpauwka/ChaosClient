@@ -6,7 +6,7 @@ Chaos Client — клиентский Fabric-проект с модульным�
 
 > Проект переходит к изолированной мультиверсии. Для каждой версии игры предусмотрены собственная сборка и отдельная граница совместимости. Функция считается реализованной не тогда, когда появился код, а когда целевой артефакт собран и его поведение проверено в игре.
 
-**Документация:** [English README](README.md) · [Матрица совместимости](docs/MULTIVERSION_COMPATIBILITY.md) · [Требования к функциям](docs/FEATURE_REQUIREMENTS.md) · [Требования к анализу сида](docs/SEED_ANALYSIS_REQUIREMENTS.md) · [Тест Freecam 1.19](docs/FREECAM_119_TEST_PLAN.md) · [Тест трекера контейнеров](docs/CONTAINER_TRACKER_119_TEST_PLAN.md) · [Тест мини-карты 1.19](docs/MINIMAP_119_TEST_PLAN.md) · [Тест мини-карты 26.1.2](docs/MINIMAP_2612_TEST_PLAN.md) · [Тест Freecam 26.1.2](docs/FREECAM_2612_TEST_PLAN.md) · [Тест InvMove 26.1.2](docs/INVMOVE_2612_TEST_PLAN.md) · [Тест трекера 26.1.2](docs/CONTAINER_TRACKER_2612_TEST_PLAN.md)
+**Документация:** [English README](README.md) · [Матрица совместимости](docs/MULTIVERSION_COMPATIBILITY.md) · [Требования к функциям](docs/FEATURE_REQUIREMENTS.md) · [Требования к анализу сида](docs/SEED_ANALYSIS_REQUIREMENTS.md) · [Тест Freecam 1.19](docs/FREECAM_119_TEST_PLAN.md) · [Тест трекера контейнеров](docs/CONTAINER_TRACKER_119_TEST_PLAN.md) · [Тест мини-карты 1.19](docs/MINIMAP_119_TEST_PLAN.md) · [Тест мини-карты 26.1.2](docs/MINIMAP_2612_TEST_PLAN.md) · [Тест Freecam 26.1.2](docs/FREECAM_2612_TEST_PLAN.md) · [Тест InvMove 1.19](docs/INVMOVE_119_TEST_PLAN.md) · [Тест InvMove 26.1.2](docs/INVMOVE_2612_TEST_PLAN.md) · [Тест трекера 26.1.2](docs/CONTAINER_TRACKER_2612_TEST_PLAN.md)
 
 ## Куда движется проект
 
@@ -78,7 +78,7 @@ InvMove распространяется по LGPL-3.0-only. Мы использ
 - 1.19.0: CI прошла в run 49322409489, commit 05a74fa; SHA-256 артефакта `9ef61094b4a85ef1e2cd312ce76d3b5f294d45ebd3830a7cc83a140178307e28`.
 - 26.1.2: последняя полная CI-проверка и загрузка артефакта прошли в run 49334663990, commit `c0d581f50defc33faed06b68a793c53770f10203`; ID артефакта `16780736348`. [Открыть сборку и скачать артефакт](https://github.com/Senpauwka/ChaosClient/actions/runs/49334663990).
 - Запуск в игре, работа Freecam, классификация контейнеров, InvMove, отображение/производительность карт, сохранение настроек после перезапуска и связка OptiFine/OptiFabric ещё не проверены.
-Чек-листы: [Freecam](docs/FREECAM_119_TEST_PLAN.md) · [Трекер 1.19](docs/CONTAINER_TRACKER_119_TEST_PLAN.md) · [Трекер 26.1.2](docs/CONTAINER_TRACKER_2612_TEST_PLAN.md) · [InvMove 26.1.2](docs/INVMOVE_2612_TEST_PLAN.md) · [Мини-карта 1.19](docs/MINIMAP_119_TEST_PLAN.md) · [Мини-карта 26.1.2](docs/MINIMAP_2612_TEST_PLAN.md) · [Freecam 26.1.2](docs/FREECAM_2612_TEST_PLAN.md).
+Чек-листы: [Freecam](docs/FREECAM_119_TEST_PLAN.md) · [Трекер 1.19](docs/CONTAINER_TRACKER_119_TEST_PLAN.md) · [Трекер 26.1.2](docs/CONTAINER_TRACKER_2612_TEST_PLAN.md) · [InvMove 1.19](docs/INVMOVE_119_TEST_PLAN.md) · [InvMove 26.1.2](docs/INVMOVE_2612_TEST_PLAN.md) · [Мини-карта 1.19](docs/MINIMAP_119_TEST_PLAN.md) · [Мини-карта 26.1.2](docs/MINIMAP_2612_TEST_PLAN.md) · [Freecam 26.1.2](docs/FREECAM_2612_TEST_PLAN.md).
 
 ## Дорожная карта
 
