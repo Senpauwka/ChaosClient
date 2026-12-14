@@ -62,50 +62,50 @@ public final class ChaosScreen119 extends Screen {
         freecamButton = addDrawableChild(new ButtonWidget(left, top + row * 8, buttonWidth, buttonHeight,
                 label("Freecam"), button -> toggle("Freecam")));
 
-        wallClingButton = addDrawableChild(new ButtonWidget(right, top + row * 9, buttonWidth, buttonHeight,
+        wallClingButton = addDrawableChild(new ButtonWidget(right, top, buttonWidth, buttonHeight,
                 label("WallCling"), button -> toggle("WallCling")));
-        momentumRollButton = addDrawableChild(new ButtonWidget(right, top, buttonWidth, buttonHeight,
+        momentumRollButton = addDrawableChild(new ButtonWidget(right, top + row, buttonWidth, buttonHeight,
                 label("MomentumRoll"), button -> toggle("MomentumRoll")));
-        scaffoldButton = addDrawableChild(new ButtonWidget(right, top + row, buttonWidth, buttonHeight,
+        scaffoldButton = addDrawableChild(new ButtonWidget(right, top + row * 2, buttonWidth, buttonHeight,
                 label("Scaffold"), button -> toggle("Scaffold")));
-        autoShieldButton = addDrawableChild(new ButtonWidget(right, top + row * 2, buttonWidth, buttonHeight,
+        autoShieldButton = addDrawableChild(new ButtonWidget(right, top + row * 3, buttonWidth, buttonHeight,
                 label("AutoShield"), button -> toggle("AutoShield")));
-        triggerBotButton = addDrawableChild(new ButtonWidget(right, top + row * 3, buttonWidth, buttonHeight,
+        triggerBotButton = addDrawableChild(new ButtonWidget(right, top + row * 4, buttonWidth, buttonHeight,
                 label("TriggerBot"), button -> toggle("TriggerBot")));
-        projectileAimButton = addDrawableChild(new ButtonWidget(right, top + row * 4, buttonWidth, buttonHeight,
+        projectileAimButton = addDrawableChild(new ButtonWidget(right, top + row * 5, buttonWidth, buttonHeight,
                 label("ProjectileAim"), button -> toggle("ProjectileAim")));
-        inventoryMovementButton = addDrawableChild(new ButtonWidget(right, top + row * 5, buttonWidth, buttonHeight,
+        inventoryMovementButton = addDrawableChild(new ButtonWidget(right, top + row * 6, buttonWidth, buttonHeight,
                 inventoryMovementLabel(), button -> {
                     LegacyConfig119.setInventoryMovementEnabled(
                             !LegacyConfig119.isInventoryMovementEnabled(), ChaosClient119.MODULES);
                     refreshLabels();
                 }));
-        sneakModeButton = addDrawableChild(new ButtonWidget(right, top + row * 6, buttonWidth, buttonHeight,
+        sneakModeButton = addDrawableChild(new ButtonWidget(right, top + row * 7, buttonWidth, buttonHeight,
                 sneakModeLabel(), button -> {
                     LegacyConfig119.cycleInventoryMovementSneakMode(ChaosClient119.MODULES);
                     refreshLabels();
                 }));
-        moddedScreensButton = addDrawableChild(new ButtonWidget(right, top + row * 7, buttonWidth, buttonHeight,
+        moddedScreensButton = addDrawableChild(new ButtonWidget(right, top + row * 8, buttonWidth, buttonHeight,
                 moddedScreensLabel(), button -> {
                     LegacyConfig119.setInventoryMovementAllowModdedScreens(
                             !LegacyConfig119.isInventoryMovementAllowModdedScreens(), ChaosClient119.MODULES);
                     refreshLabels();
                 }));
-        hideBackgroundButton = addDrawableChild(new ButtonWidget(right, top + row * 8, buttonWidth, buttonHeight,
+        hideBackgroundButton = addDrawableChild(new ButtonWidget(right, top + row * 9, buttonWidth, buttonHeight,
                 hideBackgroundLabel(), button -> {
                     LegacyConfig119.setInventoryMovementHideBackgroundTint(
                             !LegacyConfig119.isInventoryMovementHideBackgroundTint(), ChaosClient119.MODULES);
                     refreshLabels();
                 }));
 
-        textFieldMovementButton = addDrawableChild(new ButtonWidget(right, top + row * 9, buttonWidth, buttonHeight,
+        textFieldMovementButton = addDrawableChild(new ButtonWidget(right, top + row * 10, buttonWidth, buttonHeight,
                 textFieldMovementLabel(), button -> {
                     LegacyConfig119.setInventoryMovementTextFieldDisablesMovement(
                             !LegacyConfig119.isInventoryMovementTextFieldDisablesMovement(), ChaosClient119.MODULES);
                     refreshLabels();
                 }));
 
-        addDrawableChild(new ButtonWidget(width / 2 - 100, top + row * 10 + 4, 200, 20,
+        addDrawableChild(new ButtonWidget(width / 2 - 100, top + row * 11 + 4, 200, 20,
                 Text.literal("Done"), button -> close()));
     }
 
