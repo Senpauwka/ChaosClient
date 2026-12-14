@@ -54,7 +54,7 @@ import java.util.UUID;
 
 public final class ContainerTrackerModule extends ClientModule {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final long PENDING_OPEN_NANOS = 2_000_000_000L;
+    private static final long PENDING_OPEN_NANOS = 3_000_000_000L;
     private static final double RENDER_DISTANCE_SQUARED = 64.0D * 64.0D;
     private static ContainerTrackerModule instance;
 
