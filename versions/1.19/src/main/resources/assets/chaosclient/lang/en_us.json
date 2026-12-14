@@ -16,5 +16,6 @@
   "key.chaosclient.toggle_projectileaim": "Toggle ProjectileAim",
   "key.chaosclient.toggle_freecam": "Toggle Freecam",
   "key.chaosclient.open_map": "Open fullscreen map",
+  "key.chaosclient.open_shulker": "Open Shulker Access",
   "key.chaosclient.send_chatmacro": "Send next ChatMacro line"
 }
