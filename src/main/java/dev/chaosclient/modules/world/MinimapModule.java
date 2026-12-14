@@ -11,9 +11,12 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.world.level.storage.LevelResource;
 import java.io.IOException;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,6 +24,9 @@ import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -57,6 +63,13 @@ public final class MinimapModule extends ClientModule {
     private final List<Waypoint> waypoints = new ArrayList<>();
     private String activeWorldKey = "";
     private boolean waypointsReadOnly;
+    private static final int MAX_EXPLORED_PIXELS = 262144;
+    private static final int EXPLORATION_MAGIC = 0x43484D50;
+    private static final int EXPLORATION_SCHEMA = 1;
+    private final LinkedHashMap<Long, Long> exploredPixels = new LinkedHashMap<>();
+    private boolean explorationDirty;
+    private boolean explorationReadOnly;
+    private int explorationSaveTicks;
 
     public MinimapModule() {
         super("Minimap", "Terrain minimap and fullscreen world map", ModuleCategory.WORLD);
