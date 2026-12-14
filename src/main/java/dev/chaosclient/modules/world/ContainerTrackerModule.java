@@ -218,8 +218,8 @@ public final class ContainerTrackerModule extends ClientModule {
             load();
         }
 
-        int chunkX = chunk.getPos().x;
-        int chunkZ = chunk.getPos().z;
+        int chunkX = chunk.getPos().x();
+        int chunkZ = chunk.getPos().z();
         for (Entry entry : entries.values()) {
             if ((entry.pos.getX() >> 4) == chunkX && (entry.pos.getZ() >> 4) == chunkZ) {
                 entry.status = Status.UNKNOWN;
