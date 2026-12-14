@@ -18,6 +18,7 @@ import dev.chaosclient.legacy.modules.MomentumRoll119;
 import dev.chaosclient.legacy.modules.Scaffold119;
 import dev.chaosclient.legacy.modules.TriggerBot119;
 import dev.chaosclient.legacy.modules.ProjectileAim119;
+import dev.chaosclient.legacy.modules.Freecam119;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -49,9 +50,11 @@ public final class ChaosClient119 implements ClientModInitializer {
     private static KeyBinding sendChatMacro;
     private static KeyBinding toggleTriggerBot;
     private static KeyBinding toggleProjectileAim;
+    private static KeyBinding toggleFreecam;
 
     @Override
     public void onInitializeClient() {
+        MODULES.register(new Freecam119());
         MODULES.register(new AutoSprint119());
         MODULES.register(new AutoJump119());
         MODULES.register(new Coordinates119());
@@ -83,6 +86,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         sendChatMacro = registerKey("key.chaosclient.send_chatmacro", GLFW.GLFW_KEY_H);
         toggleTriggerBot = registerKey("key.chaosclient.toggle_triggerbot", GLFW.GLFW_KEY_K);
         toggleProjectileAim = registerKey("key.chaosclient.toggle_projectileaim", GLFW.GLFW_KEY_F6);
+        toggleFreecam = registerKey("key.chaosclient.toggle_freecam", GLFW.GLFW_KEY_F9);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.wasPressed()) {
@@ -101,6 +105,7 @@ public final class ChaosClient119 implements ClientModInitializer {
             while (toggleAutoShield.wasPressed()) toggleModule("AutoShield");
             while (toggleTriggerBot.wasPressed()) toggleModule("TriggerBot");
             while (toggleProjectileAim.wasPressed()) toggleModule("ProjectileAim");
+            while (toggleFreecam.wasPressed()) toggleModule("Freecam");
             while (performMomentumRoll.wasPressed()) {
                 LegacyModule roll = MODULES.get("MomentumRoll");
                 if (roll instanceof MomentumRoll119 momentumRoll) {
