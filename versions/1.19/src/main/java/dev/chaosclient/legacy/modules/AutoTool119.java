@@ -80,6 +80,7 @@ public final class AutoTool119 extends LegacyModule {
     private void restorePreviousSlot(MinecraftClient client) {
         if (previousSlot < 0) {
             automaticSlot = -1;
+            manualOverride = false;
             return;
         }
 
