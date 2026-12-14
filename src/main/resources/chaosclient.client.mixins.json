@@ -4,7 +4,9 @@
   "package": "dev.chaosclient.mixin.client",
   "client": [
     "AbstractContainerScreenMixin",
-    "AbstractContainerScreenAccessor"
+    "AbstractContainerScreenAccessor",
+    "ClientInputAccessor",
+    "KeyboardInputMixin"
   ],
   "injectors": {
     "defaultRequire": 1
