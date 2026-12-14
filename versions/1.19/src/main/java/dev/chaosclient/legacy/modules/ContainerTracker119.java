@@ -392,7 +392,8 @@ public final class ContainerTracker119 extends LegacyModule {
             if (oldKind == Kind.SHULKER && newState.isAir()) {
                 boolean known = existing != null && !existing.uncertain
                         && existing.status != Status.UNKNOWN;
-                boolean opened = existing != null && existing.everOpened;
+                boolean opened = existing != null && (existing.everOpened
+                        || existing.previousOpened || existing.status == Status.REPLACED_OPENED);
                 tombstones.put(position, new Tombstone(known, opened));
             } else {
                 tombstones.remove(position);
@@ -421,7 +422,8 @@ public final class ContainerTracker119 extends LegacyModule {
         if (oldKind == Kind.SHULKER && newKind == Kind.SHULKER) {
             boolean known = existing != null && !existing.uncertain
                     && existing.status != Status.UNKNOWN;
-            boolean opened = existing != null && existing.everOpened;
+            boolean opened = existing != null && (existing.everOpened
+                        || existing.previousOpened || existing.status == Status.REPLACED_OPENED);
             tombstones.put(position, new Tombstone(known, opened));
         }
 
