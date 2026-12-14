@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPlayNetworkHandler.class)
 public abstract class ContainerTrackerNetworkMixin119 {
-    @Inject(method = "onBlockUpdate", at = @At("HEAD"))
+    @Inject(method = "onBlockUpdate", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/NetworkThreadUtils;forceMainThread(Lnet/minecraft/network/packet/Packet;Lnet/minecraft/network/listener/PacketListener;Lnet/minecraft/util/thread/ThreadExecutor;)V", shift = At.Shift.AFTER))
     private void chaos$captureServerBlockUpdate(BlockUpdateS2CPacket packet, CallbackInfo callbackInfo) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.world == null) {
@@ -28,7 +28,7 @@ public abstract class ContainerTrackerNetworkMixin119 {
                 client, position, previousState, packet.getState());
     }
 
-    @Inject(method = "onChunkDeltaUpdate", at = @At("HEAD"))
+    @Inject(method = "onChunkDeltaUpdate", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/NetworkThreadUtils;forceMainThread(Lnet/minecraft/network/packet/Packet;Lnet/minecraft/network/listener/PacketListener;Lnet/minecraft/util/thread/ThreadExecutor;)V", shift = At.Shift.AFTER))
     private void chaos$captureServerChunkDelta(ChunkDeltaUpdateS2CPacket packet, CallbackInfo callbackInfo) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.world == null) {
@@ -42,7 +42,7 @@ public abstract class ContainerTrackerNetworkMixin119 {
         });
     }
 
-    @Inject(method = "onOpenScreen", at = @At("HEAD"))
+    @Inject(method = "onOpenScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/NetworkThreadUtils;forceMainThread(Lnet/minecraft/network/packet/Packet;Lnet/minecraft/network/listener/PacketListener;Lnet/minecraft/util/thread/ThreadExecutor;)V", shift = At.Shift.AFTER))
     private void chaos$confirmContainerOpened(OpenScreenS2CPacket packet, CallbackInfo callbackInfo) {
         ContainerTracker119.onOpenScreenPacket(MinecraftClient.getInstance());
     }
