@@ -14,5 +14,6 @@
   "key.chaosclient.toggle_autoshield": "Переключить AutoShield",
   "key.chaosclient.toggle_triggerbot": "Переключить TriggerBot",
   "key.chaosclient.toggle_projectileaim": "Переключить ProjectileAim",
+  "key.chaosclient.toggle_freecam": "Переключить Freecam",
   "key.chaosclient.send_chatmacro": "Отправить следующую фразу ChatMacro"
 }
