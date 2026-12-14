@@ -87,9 +87,9 @@ public final class ChaosClient implements ClientModInitializer {
         MODULES.register(new AutoToolModule());
         MODULES.register(new ShulkerPeekModule());
         MODULES.register(new ChatMacroModule());
-        MinimapModule minimap = new MinimapModule();
-        minimap.setEnabled(ClientPreferences.isMinimapEnabled());
-        MODULES.register(minimap);
+        MinimapModule minimapInstance = new MinimapModule();
+        minimapInstance.setEnabled(ClientPreferences.isMinimapEnabled());
+        MODULES.register(minimapInstance);
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
@@ -202,8 +202,8 @@ public final class ChaosClient implements ClientModInitializer {
                     }
 
                     ClientModule minimapModule = MODULES.getModule("Minimap");
-                    if (minimapModule instanceof MinimapModule minimap && minimap.isEnabled()) {
-                        minimap.renderHud(graphics, client);
+                    if (minimapModule instanceof MinimapModule minimapHud && minimapHud.isEnabled()) {
+                        minimapHud.renderHud(graphics, client);
                     }
                 }
         );
@@ -219,9 +219,9 @@ public final class ChaosClient implements ClientModInitializer {
 
             while (openMapKey.consumeClick()) {
                 ClientModule module = MODULES.getModule("Minimap");
-                if (client.screen == null && module instanceof MinimapModule minimap
-                        && minimap.isEnabled()) {
-                    client.setScreen(new MapScreen(minimap));
+                if (client.screen == null && module instanceof MinimapModule minimapScreen
+                        && minimapScreen.isEnabled()) {
+                    client.setScreen(new MapScreen(minimapScreen));
                 } else if (client.screen instanceof MapScreen) {
                     client.setScreen(null);
                 }
