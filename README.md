@@ -13,7 +13,7 @@ Chaos Client is a Fabric-based client-side project focused on modular gameplay t
 | Target | Role | Current state |
 |---|---|---|
 | **Minecraft 26.1.2** | Existing baseline | Current mainline project; existing module/UI code is the behavior baseline to preserve |
-| **Minecraft 1.19.0** | Legacy Launcher + OptiFine | Isolated Fabric scaffold exists on work/multiversion-foundation; feature port and runtime validation remain |
+| **Minecraft 1.19.0** | Legacy Launcher + OptiFine | Isolated Fabric scaffold exists on work/multiversion-foundation; first CI build passed; feature port and runtime validation remain |
 | **Minecraft 26.4** | New-generation target | Planned separate target; compatibility and implementation are not yet validated |
 
 The existing 26.1.2 project is not being replaced. The 1.19.0 work is isolated under versions/1.19/. The 26.4 target will also be separate rather than forcing incompatible game APIs into one source set.
@@ -62,21 +62,22 @@ A normal OptiFine profile is not automatically a Fabric profile. The combined pr
 
 - Each target has its own dependency set and build workflow.
 - The 1.19.0 workflow is defined in .github/workflows/build-119.yml.
-- A workflow file or successful compilation alone does not prove that the mod works in-game.
+- The initial 1.19.0 scaffold has passed GitHub Actions CI: Java 17 setup, Gradle build, and artifact upload all completed successfully.
+- The resulting artifact is a bootstrap JAR, not a feature-complete client.
+- A successful compilation alone does not prove that the mod works in-game.
 - No release JAR will be described as ready until the artifact is built and its target launch is checked.
 - OptiFine/OptiFabric compatibility, multiplayer behavior, and individual module behavior require their own tests.
 
-**Current verification status:** the 1.19.0 project is a scaffold, not a finished port. Its CI build and in-game launch have not yet been confirmed.
+**Current verification status:** 1.19.0 scaffold build — passed in CI. In-game launch, OptiFine/OptiFabric integration, and feature behavior — not yet verified.
 
 ## Roadmap
 
-1. **Foundation — in progress:** keep 26.1.2 intact; isolate 1.19.0 and pin exact target dependencies.
-2. **Build gate:** obtain a reproducible 1.19.0 CI build and fix dependency/toolchain issues before porting large feature groups.
-3. **Core port:** bring over module contracts, settings, translations, keybinds, and client interface using 1.19-specific APIs.
-4. **Legacy integration:** validate a separate Fabric + OptiFabric + OptiFine 1.19.0 profile in Legacy Launcher.
-5. **Feature expansion:** implement and test Freecam, minimap/fullscreen map, and seed analysis.
-6. **Third target:** create the isolated 26.4 build after confirming its official toolchain and dependency compatibility.
-7. **Release discipline:** publish separately named artifacts only after target-specific build and runtime checks.
+1. **Foundation — CI build passed:** keep 26.1.2 intact; isolate 1.19.0 and pin exact target dependencies.
+2. **Core port:** bring over module contracts, settings, translations, keybinds, and client interface using 1.19-specific APIs.
+3. **Legacy integration:** validate a separate Fabric + OptiFabric + OptiFine 1.19.0 profile in Legacy Launcher.
+4. **Feature expansion:** implement and test Freecam, minimap/fullscreen map, and seed analysis.
+5. **Third target:** create the isolated 26.4 build after confirming its official toolchain and dependency compatibility.
+6. **Release discipline:** publish separately named artifacts only after target-specific build and runtime checks.
 
 ## Repository layout
 
