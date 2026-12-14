@@ -34,7 +34,7 @@ Important launcher distinction: a standalone OptiFine profile is not automatical
 - 26.1.2 workflow: `.github/workflows/build.yml` and `.github/workflows/ci.yml` now also run on `work/multiversion-foundation`.
 - Latest 26.1.2 full CI compile/test and artifact upload: run 49334663990, commit `c0d581f50defc33faed06b68a793c53770f10203`.
 - Artifact: `chaos-client-c0d581f50defc33faed06b68a793c53770f10203` (artifact ID 16780736348). Includes minimap/fullscreen map, detached Freecam, InvMove-style movement, and color-coded container tracker with per-world/per-dimension history.
-- Runtime verification remains open. See `docs/FREECAM_119_TEST_PLAN.md`, `docs/FREECAM_2612_TEST_PLAN.md`, `docs/CONTAINER_TRACKER_119_TEST_PLAN.md`, `docs/CONTAINER_TRACKER_2612_TEST_PLAN.md`, `docs/INVMOVE_2612_TEST_PLAN.md`, `docs/MINIMAP_119_TEST_PLAN.md`, and `docs/MINIMAP_2612_TEST_PLAN.md`.
+- Runtime verification remains open. See `docs/FREECAM_119_TEST_PLAN.md`, `docs/FREECAM_2612_TEST_PLAN.md`, `docs/CONTAINER_TRACKER_119_TEST_PLAN.md`, `docs/CONTAINER_TRACKER_2612_TEST_PLAN.md`, `docs/INVMOVE_119_TEST_PLAN.md`, `docs/INVMOVE_2612_TEST_PLAN.md`, `docs/MINIMAP_119_TEST_PLAN.md`, and `docs/MINIMAP_2612_TEST_PLAN.md`.
 
 ## Initial repository audit
 The current root project is pinned to 26.1.2:
