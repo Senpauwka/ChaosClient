@@ -36,8 +36,7 @@ public final class ChaosScreen119 extends Screen {
     }
 
     private void toggle(String name) {
-        LegacyModule module = ChaosClient119.MODULES.get(name);
-        if (module != null) module.toggle();
+        ChaosClient119.toggleModule(name);
         refreshLabels();
     }
 
