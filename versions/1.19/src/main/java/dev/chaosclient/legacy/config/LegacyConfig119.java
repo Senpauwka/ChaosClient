@@ -12,6 +12,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.nio.file.AtomicMoveNotSupportedException;
 
 public final class LegacyConfig119 {
     private static final int SCHEMA_VERSION = 1;
@@ -26,6 +28,7 @@ public final class LegacyConfig119 {
     }
 
     public static void load(LegacyModuleManager modules) {
+        preserveExistingFile = false;
         if (!Files.exists(FILE)) {
             save(modules);
             return;
@@ -88,6 +91,8 @@ public final class LegacyConfig119 {
         if (preserveExistingFile) {
             return;
         }
+
+        Path temporaryFile = FILE.resolveSibling(FILE.getFileName() + ".tmp");
         try {
             Files.createDirectories(FILE.getParent());
             JsonObject root = new JsonObject();
@@ -103,8 +108,20 @@ public final class LegacyConfig119 {
             features.addProperty("inventoryMovementEnabled", inventoryMovementEnabled);
             root.add("features", features);
 
-            Files.writeString(FILE, GSON.toJson(root), StandardCharsets.UTF_8);
+            // Write beside the target, then replace it atomically where the filesystem supports it.
+            Files.writeString(temporaryFile, GSON.toJson(root), StandardCharsets.UTF_8);
+            try {
+                Files.move(temporaryFile, FILE, StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException ignored) {
+                Files.move(temporaryFile, FILE, StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException exception) {
+            try {
+                Files.deleteIfExists(temporaryFile);
+            } catch (IOException cleanupException) {
+                exception.addSuppressed(cleanupException);
+            }
             System.err.println("[Chaos Client] Could not save settings: " + exception.getMessage());
         }
     }
