@@ -23,7 +23,7 @@ public final class LegacyConfig119 {
         MAINTAIN
     }
 
-    private static final int SCHEMA_VERSION = 3;
+    private static final int SCHEMA_VERSION = 4;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir()
             .resolve("chaosclient").resolve("settings-1.19.json");
@@ -32,6 +32,7 @@ public final class LegacyConfig119 {
     private static SneakMode inventoryMovementSneakMode = SneakMode.OFF;
     private static boolean inventoryMovementAllowModdedScreens;
     private static boolean inventoryMovementHideBackgroundTint;
+    private static boolean inventoryMovementTextFieldDisablesMovement = true;
     private static boolean preserveExistingFile;
 
     private LegacyConfig119() {
@@ -97,6 +98,11 @@ public final class LegacyConfig119 {
                         && hideBackground.getAsJsonPrimitive().isBoolean()) {
                     inventoryMovementHideBackgroundTint = hideBackground.getAsBoolean();
                 }
+                JsonElement textFieldDisablesMovement = features.get("inventoryMovementTextFieldDisablesMovement");
+                if (textFieldDisablesMovement != null && textFieldDisablesMovement.isJsonPrimitive()
+                        && textFieldDisablesMovement.getAsJsonPrimitive().isBoolean()) {
+                    inventoryMovementTextFieldDisablesMovement = textFieldDisablesMovement.getAsBoolean();
+                }
             }
 
             if (savedSchema < SCHEMA_VERSION) {
@@ -123,6 +129,10 @@ public final class LegacyConfig119 {
 
     public static boolean isInventoryMovementHideBackgroundTint() {
         return inventoryMovementHideBackgroundTint;
+    }
+
+    public static boolean isInventoryMovementTextFieldDisablesMovement() {
+        return inventoryMovementTextFieldDisablesMovement;
     }
 
     public static boolean isInventoryMovementAllowedOn(Screen screen) {
@@ -158,6 +168,12 @@ public final class LegacyConfig119 {
         save(modules);
     }
 
+    public static void setInventoryMovementTextFieldDisablesMovement(
+            boolean disabled, LegacyModuleManager modules) {
+        inventoryMovementTextFieldDisablesMovement = disabled;
+        save(modules);
+    }
+
     public static void save(LegacyModuleManager modules) {
         if (preserveExistingFile) {
             return;
@@ -180,6 +196,7 @@ public final class LegacyConfig119 {
             features.addProperty("inventoryMovementSneakMode", inventoryMovementSneakMode.name());
             features.addProperty("inventoryMovementAllowModdedScreens", inventoryMovementAllowModdedScreens);
             features.addProperty("inventoryMovementHideBackgroundTint", inventoryMovementHideBackgroundTint);
+            features.addProperty("inventoryMovementTextFieldDisablesMovement", inventoryMovementTextFieldDisablesMovement);
             root.add("features", features);
 
             Files.writeString(temporaryFile, GSON.toJson(root), StandardCharsets.UTF_8);
