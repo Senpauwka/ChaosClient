@@ -12,5 +12,6 @@
   "key.chaosclient.invmove_text_guard": "Защита полей ввода в инвентаре",
   "key.chaosclient.invmove_background_tint": "Скрыть затемнение инвентаря",
   "key.chaosclient.shulker_access": "Открыть Shulker Access",
-  "key.chaosclient.shulker_peek": "Переключить ShulkerPeek"
+  "key.chaosclient.shulker_peek": "Переключить ShulkerPeek",
+  "key.chaosclient.toggle_container_tracker": "Переключить трекер контейнеров"
 }
