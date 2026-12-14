@@ -31,7 +31,6 @@ import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.texture.Texture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -75,6 +74,7 @@ public final class Minimap264 extends ClientModule264 {
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             saveWaypoints();
             saveExploration();
+            closeTexture();
         });
     }
 
@@ -82,6 +82,7 @@ public final class Minimap264 extends ClientModule264 {
     protected void onDisable() {
         saveWaypoints();
         saveExploration();
+        closeTexture();
     }
 
     @Override
@@ -216,7 +217,11 @@ public final class Minimap264 extends ClientModule264 {
         }
 
         if (texture != null) texture.close();
-        texture = Texture.from2dImage(() -> "chaosclient:minimap", image);
+        try {
+            texture = Texture.from2dImage(() -> "chaosclient:minimap", image);
+        } finally {
+            image.close();
+        }
         lastLevel = level;
         lastCenter = playerPosition;
     }
@@ -244,8 +249,8 @@ public final class Minimap264 extends ClientModule264 {
     private void renderMap(GuiGraphicsExtractor graphics, Minecraft client,
                            int x, int y, int size) {
         graphics.fill(x - 3, y - 3, x + size + 3, y + size + 3, 0xD0101217);
-        graphics.blit(GuiPipeline.TEXTURED, texture.textureView(), texture.sampler(),
-                x, y, x + size, y + size, 0.0F, 0.0F, 1.0F, 1.0F, 0xFFFFFFFF);
+        graphics.blit(texture.textureView(), texture.sampler(),
+                x, y, x + size, y + size, 0.0F, 1.0F, 0.0F, 1.0F);
 
         if (client.player == null) {
             return;
@@ -490,6 +495,13 @@ public final class Minimap264 extends ClientModule264 {
             base = "unknown-server";
         }
         return base + "|" + client.level.dimension();
+    }
+
+    private void closeTexture() {
+        if (texture != null) {
+            texture.close();
+            texture = null;
+        }
     }
 
     private static int toAbgr(int argb) {
