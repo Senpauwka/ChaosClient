@@ -16,27 +16,19 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPacketListener.class)
 public abstract class ContainerTrackerPacketMixin {
-    @Inject(method = "handleBlockUpdate", at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
-            shift = At.Shift.AFTER
-    ))
+    @Inject(method = "handleBlockUpdate", at = @At("HEAD"))
     private void chaos$observeBlockUpdate(ClientboundBlockUpdatePacket packet, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
         ClientLevel level = client.level;
         ContainerTrackerModule tracker = ContainerTrackerModule.getInstance();
-        if (level == null || tracker == null) return;
+        if (!client.isSameThread() || level == null || tracker == null) return;
 
         BlockPos pos = packet.getPos();
         BlockState oldState = level.getBlockState(pos);
         tracker.observeBlockUpdate(level, pos, oldState, packet.getBlockState());
     }
 
-    @Inject(method = "handleChunkBlocksUpdate", at = @At(
-            value = "INVOKE",
-            target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
-            shift = At.Shift.AFTER
-    ))
+    @Inject(method = "handleChunkBlocksUpdate", at = @At("HEAD"))
     private void chaos$observeSectionUpdates(ClientboundSectionBlocksUpdatePacket packet, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
         ClientLevel level = client.level;
