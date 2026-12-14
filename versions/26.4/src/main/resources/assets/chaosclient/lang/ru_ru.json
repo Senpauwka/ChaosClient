@@ -4,5 +4,6 @@
   "key.chaosclient.toggle_coordinates": "Переключить координаты",
   "key.chaosclient.toggle_direction": "Переключить компас",
   "key.chaosclient.toggle_minimap": "Переключить мини-карту",
-  "key.chaosclient.open_map": "Открыть полноэкранную карту"
+  "key.chaosclient.open_map": "Открыть полноэкранную карту",
+  "key.chaosclient.toggle_freecam": "Переключить свободную камеру"
 }
