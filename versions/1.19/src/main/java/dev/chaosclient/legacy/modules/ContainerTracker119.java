@@ -122,6 +122,9 @@ public final class ContainerTracker119 extends LegacyModule {
             return;
         }
         instance.ensureWorldLoaded(client);
+        if (instance.activeWorldKey == null) {
+            return;
+        }
         instance.pendingOpenPosition = position.toImmutable();
         instance.pendingOpenAt = System.nanoTime();
     }
@@ -129,6 +132,11 @@ public final class ContainerTracker119 extends LegacyModule {
     public static void onOpenScreenPacket(MinecraftClient client) {
         if (instance == null || client == null || client.world == null
                 || instance.pendingOpenPosition == null) {
+            return;
+        }
+        instance.ensureWorldLoaded(client);
+        if (instance.activeWorldKey == null) {
+            instance.pendingOpenPosition = null;
             return;
         }
 
@@ -152,6 +160,9 @@ public final class ContainerTracker119 extends LegacyModule {
             return;
         }
         instance.ensureWorldLoaded(client);
+        if (instance.activeWorldKey == null) {
+            return;
+        }
         instance.applyServerBlockUpdate(position.toImmutable(), oldState, newState);
     }
 
@@ -169,7 +180,18 @@ public final class ContainerTracker119 extends LegacyModule {
         }
 
         String worldKey = createWorldKey(client);
-        if (worldKey == null || worldKey.equals(activeWorldKey)) {
+        if (worldKey == null) {
+            if (activeWorldKey != null) {
+                markAllUncertainAndSave();
+                activeWorldKey = null;
+                activeFile = null;
+                records.clear();
+                tombstones.clear();
+                pendingOpenPosition = null;
+            }
+            return;
+        }
+        if (worldKey.equals(activeWorldKey)) {
             return;
         }
 
@@ -217,6 +239,9 @@ public final class ContainerTracker119 extends LegacyModule {
             return;
         }
         ensureWorldLoaded(client);
+        if (activeWorldKey == null) {
+            return;
+        }
 
         int chunkX = chunk.getPos().x;
         int chunkZ = chunk.getPos().z;
@@ -395,6 +420,12 @@ public final class ContainerTracker119 extends LegacyModule {
                 changed = true;
             }
         }
+        for (Tombstone tombstone : tombstones.values()) {
+            if (tombstone.known) {
+                tombstone.known = false;
+                changed = true;
+            }
+        }
         if (changed) {
             save();
         }
@@ -409,7 +440,9 @@ public final class ContainerTracker119 extends LegacyModule {
             JsonObject root = GSON.fromJson(
                     Files.readString(activeFile, StandardCharsets.UTF_8), JsonObject.class);
             if (root == null || !root.has("worldKey")
-                    || !activeWorldKey.equals(root.get("worldKey").getAsString())) {
+                    || !activeWorldKey.equals(root.get("worldKey").getAsString())
+                    || (root.has("schemaVersion")
+                        && root.get("schemaVersion").getAsInt() > SCHEMA_VERSION)) {
                 preserveExistingFile = true;
                 return;
             }
