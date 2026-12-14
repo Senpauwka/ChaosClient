@@ -91,7 +91,7 @@ public final class ChaosClient264 implements ClientModInitializer {
                     }
                 });
 
-        LOGGER.info("Chaos Client 26.4 foundation initialized with Coordinates and Direction modules");
+        LOGGER.info("Chaos Client 26.4 foundation initialized with Coordinates, Direction and Minimap modules");
     }
 
     private static void toggle(String name) {
