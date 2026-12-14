@@ -11,6 +11,7 @@ import net.minecraft.client.option.GameOptions;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -19,7 +20,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class KeyboardInputMixin119 {
     @Shadow @Final private GameOptions settings;
 
+    @Unique
     private static Screen chaos$lastScreen;
+    @Unique
     private static boolean chaos$sneakingWhenScreenOpened;
 
     @Inject(method = "tick", at = @At("TAIL"))
