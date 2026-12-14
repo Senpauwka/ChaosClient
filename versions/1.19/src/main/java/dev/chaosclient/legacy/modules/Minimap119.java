@@ -117,7 +117,6 @@ public final class Minimap119 extends LegacyModule {
         }
 
         ensureWaypointsLoaded(client);
-        ensureWaypointsLoaded(client);
         if (explorationDirty && ++explorationSaveTicks >= 100) saveExploration();
         BlockPos playerPosition = client.player.getBlockPos();
         boolean playerMoved = lastCenter == null || !lastCenter.equals(playerPosition);
@@ -452,6 +451,8 @@ public final class Minimap119 extends LegacyModule {
         activeWaypointFile = WAYPOINT_DIRECTORY.resolve(
                 UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8)).toString() + ".json");
         waypointDataReadOnly = false;
+        exploredPixels.clear();
+        loadExploration();
         if (!Files.isRegularFile(activeWaypointFile)) return;
         try {
             JsonObject root = new com.google.gson.JsonParser().parse(
