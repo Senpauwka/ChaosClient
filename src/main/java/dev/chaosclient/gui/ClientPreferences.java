@@ -19,6 +19,7 @@ public final class ClientPreferences {
     private static int accent = 0xFFFF304F;
     private static int pendingAccent = accent;
     private static boolean minimapEnabled = true;
+    private static boolean containerTrackerEnabled = true;
     private static boolean inventoryMovementEnabled = true;
     private static InventorySneakMode inventoryMovementSneakMode = InventorySneakMode.OFF;
     private static boolean inventoryMovementAllowModdedScreens;
@@ -58,6 +59,8 @@ public final class ClientPreferences {
     public static List<Integer> getTemplates() { return List.copyOf(TEMPLATES); }
     public static boolean isMinimapEnabled() { return minimapEnabled; }
     public static void setMinimapEnabled(boolean enabled) { minimapEnabled = enabled; save(); }
+    public static boolean isContainerTrackerEnabled() { return containerTrackerEnabled; }
+    public static void setContainerTrackerEnabled(boolean enabled) { containerTrackerEnabled = enabled; save(); }
     public static boolean isInventoryMovementEnabled() { return inventoryMovementEnabled; }
     public static void setInventoryMovementEnabled(boolean enabled) { inventoryMovementEnabled = enabled; save(); }
     public static InventorySneakMode getInventoryMovementSneakMode() { return inventoryMovementSneakMode; }
@@ -109,6 +112,7 @@ public final class ClientPreferences {
             case "ShulkerPeek" -> "Показывает содержимое шалкера без установки";
             case "ChatMacro" -> "Отправляет цветные реплики в игровой чат";
             case "Minimap" -> "Мини-карта местности и полноэкранный режим карты";
+            case "ContainerTracker" -> "Отслеживает сундуки и шалкеры, которые вы наблюдали";
             case "Freecam" -> "Свободная камера без перемещения игрока";
             default -> module.getDescription();
         };
@@ -120,6 +124,7 @@ public final class ClientPreferences {
             if(Files.exists(FILE))try(InputStream in=Files.newInputStream(FILE)){DATA.load(in);}
             language=DATA.getProperty("language","en");
             minimapEnabled=Boolean.parseBoolean(DATA.getProperty("minimap.enabled","true"));
+            containerTrackerEnabled=Boolean.parseBoolean(DATA.getProperty("containerTracker.enabled","true"));
             inventoryMovementEnabled=Boolean.parseBoolean(DATA.getProperty("inventoryMovement.enabled","true"));
             try {
                 inventoryMovementSneakMode=InventorySneakMode.valueOf(DATA.getProperty("inventoryMovement.sneak","OFF"));
@@ -138,6 +143,7 @@ public final class ClientPreferences {
     private static void save() {
         DATA.setProperty("language",language);
         DATA.setProperty("minimap.enabled",Boolean.toString(minimapEnabled));
+        DATA.setProperty("containerTracker.enabled",Boolean.toString(containerTrackerEnabled));
         DATA.setProperty("inventoryMovement.enabled",Boolean.toString(inventoryMovementEnabled));
         DATA.setProperty("inventoryMovement.sneak",inventoryMovementSneakMode.name());
         DATA.setProperty("inventoryMovement.moddedScreens",Boolean.toString(inventoryMovementAllowModdedScreens));
