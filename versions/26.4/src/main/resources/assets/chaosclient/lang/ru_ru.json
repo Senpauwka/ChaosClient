@@ -2,5 +2,7 @@
   "key.category.chaosclient.main": "Chaos Client",
   "key.chaosclient.open_gui": "Открыть ClickGUI",
   "key.chaosclient.toggle_coordinates": "Переключить координаты",
-  "key.chaosclient.toggle_direction": "Переключить компас"
+  "key.chaosclient.toggle_direction": "Переключить компас",
+  "key.chaosclient.toggle_minimap": "Переключить мини-карту",
+  "key.chaosclient.open_map": "Открыть полноэкранную карту"
 }
