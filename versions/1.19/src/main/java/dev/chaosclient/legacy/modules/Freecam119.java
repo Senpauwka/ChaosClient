@@ -104,7 +104,6 @@ public final class Freecam119 extends LegacyModule {
         ArmorStandEntity cameraEntity =
                 new ArmorStandEntity(client.world, player.getX(), player.getY(), player.getZ());
         cameraEntity.copyPositionAndRotation(player);
-        cameraEntity.setPose(player.getPose());
         cameraEntity.setPosition(player.getX(), player.getY(), player.getZ());
 
         double eyeOffset = player.getEyeY() - cameraEntity.getEyeY();
