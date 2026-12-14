@@ -333,7 +333,7 @@ public final class ContainerTrackerModule extends ClientModule {
         Vec3 camera = context.levelState().cameraRenderState.pos;
         PoseStack poseStack = context.poseStack();
         MultiBufferSource bufferSource = context.bufferSource();
-        VertexConsumer lines = bufferSource.getBuffer(RenderTypes.lines());
+        VertexConsumer lines = bufferSource.getBuffer(RenderTypes.LINES);
 
         poseStack.pushPose();
         poseStack.translate(-camera.x, -camera.y, -camera.z);
