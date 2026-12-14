@@ -8,7 +8,9 @@
     "ClientInputAccessor",
     "KeyboardInputMixin",
     "ContainerBackgroundMixin",
-    "MinecraftScreenMixin"
+    "MinecraftScreenMixin",
+    "ContainerTrackerPacketMixin",
+    "ContainerTrackerInteractionMixin"
   ],
   "injectors": {
     "defaultRequire": 1
