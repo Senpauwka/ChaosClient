@@ -1,0 +1,9 @@
+{
+  "category.chaosclient.main": "Chaos Client",
+  "key.chaosclient.open_gui": "Open Chaos Client",
+  "key.chaosclient.toggle_autosprint": "Toggle AutoSprint",
+  "key.chaosclient.toggle_autojump": "Toggle AutoJump",
+  "key.chaosclient.toggle_coordinates": "Toggle Coordinates",
+  "key.chaosclient.toggle_direction": "Toggle Direction",
+  "key.chaosclient.toggle_autotool": "Toggle AutoTool"
+}
