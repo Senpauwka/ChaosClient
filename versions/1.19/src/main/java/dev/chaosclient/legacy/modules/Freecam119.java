@@ -58,10 +58,6 @@ public final class Freecam119 extends LegacyModule {
             return;
         }
 
-        camera.setVelocity(Vec3d.ZERO);
-        camera.setNoGravity(true);
-        camera.tick();
-
         double forwardInput = (client.options.forwardKey.isPressed() ? 1.0 : 0.0)
                 - (client.options.backKey.isPressed() ? 1.0 : 0.0);
         double sidewaysInput = (client.options.rightKey.isPressed() ? 1.0 : 0.0)
@@ -83,8 +79,10 @@ public final class Freecam119 extends LegacyModule {
 
         double speed = client.options.sprintKey.isPressed() ? FAST_SPEED : NORMAL_SPEED;
         Vec3d nextPosition = camera.getPos().add(movement.multiply(speed));
-        camera.setPosition(nextPosition);
-        camera.setVelocity(Vec3d.ZERO);
+        camera.updateTrackedPositionAndAngles(
+                nextPosition.x, nextPosition.y, nextPosition.z,
+                camera.getYaw(), camera.getPitch(), 0, false
+        );
     }
 
     private void tryStart(MinecraftClient client) {
@@ -112,8 +110,6 @@ public final class Freecam119 extends LegacyModule {
                 cameraEntity.getY() + eyeOffset,
                 cameraEntity.getZ()
         );
-        cameraEntity.setNoGravity(true);
-        cameraEntity.setVelocity(Vec3d.ZERO);
 
         anchorPlayer = player;
         anchorWorld = client.world;
