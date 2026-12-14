@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "chaosclient",
+  "version": "${version}",
+  "name": "Chaos Client",
+  "description": "A client-side utility and playful interaction mod for Minecraft 26.4.",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.chaosclient.v264.ChaosClient264"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.4",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
