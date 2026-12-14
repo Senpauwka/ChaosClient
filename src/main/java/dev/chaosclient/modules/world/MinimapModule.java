@@ -140,8 +140,9 @@ public final class MinimapModule extends ClientModule {
             return;
         }
 
-        texture = new DynamicTexture(SIZE, SIZE, true);
-        textureId = client.getTextureManager().register("chaosclient_minimap", texture);
+        texture = new DynamicTexture("chaosclient_minimap", SIZE, SIZE, true);
+        textureId = Identifier.fromNamespaceAndPath("chaosclient", "minimap");
+        client.getTextureManager().register(textureId, texture);
     }
 
     public void renderHud(GuiGraphicsExtractor graphics, Minecraft client) {
