@@ -5,6 +5,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
 
 public final class MapScreen119 extends Screen {
     public MapScreen119() {
@@ -36,10 +37,41 @@ public final class MapScreen119 extends Screen {
         }
 
         drawCenteredTextWithShadow(matrices, textRenderer,
+                Text.literal("Zoom: " + Minimap119.getBlocksPerPixel()
+                        + " block(s)/pixel — scroll or +/-").asOrderedText(),
+                width / 2, mapY + mapSize + 26, 0xFFAAAAAA);
+
+        drawCenteredTextWithShadow(matrices, textRenderer,
                 Text.literal("F8 / ESC — close").asOrderedText(),
                 width / 2, height - 18, 0xFFAAAAAA);
 
         super.render(matrices, mouseX, mouseY, delta);
+    }
+
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_EQUAL || keyCode == GLFW.GLFW_KEY_KP_ADD) {
+            Minimap119.zoomIn();
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_MINUS || keyCode == GLFW.GLFW_KEY_KP_SUBTRACT) {
+            Minimap119.zoomOut();
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+        if (amount > 0.0) {
+            Minimap119.zoomIn();
+            return true;
+        }
+        if (amount < 0.0) {
+            Minimap119.zoomOut();
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, amount);
     }
 
     @Override
