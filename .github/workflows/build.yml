@@ -3,7 +3,7 @@ name: Build Chaos Client
 
 on:
   push:
-    branches: [main]
+    branches: [main, work/multiversion-foundation]
   workflow_dispatch:
 
 permissions:
