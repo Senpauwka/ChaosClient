@@ -9,5 +9,6 @@
   "key.chaosclient.toggle_invmove": "Toggle Inventory Movement",
   "key.chaosclient.invmove_sneak_mode": "Cycle Inventory Sneak Mode",
   "key.chaosclient.invmove_modded_screens": "Toggle Modded Inventory Screens",
-  "key.chaosclient.invmove_text_guard": "Toggle Inventory Text Field Guard"
+  "key.chaosclient.invmove_text_guard": "Toggle Inventory Text Field Guard",
+  "key.chaosclient.invmove_background_tint": "Toggle Inventory Background Tint"
 }
