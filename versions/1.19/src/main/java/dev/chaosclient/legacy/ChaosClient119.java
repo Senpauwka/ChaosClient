@@ -74,7 +74,7 @@ public final class ChaosClient119 implements ClientModInitializer {
             }
         });
 
-        LOGGER.info("Chaos Client 2.3.0 for Minecraft 1.19.0 initialized");
+        LOGGER.info("Chaos Client 2.3.2 for Minecraft 1.19.0 initialized");
     }
 
     private static KeyBinding registerKey(String translationKey, int keyCode) {
