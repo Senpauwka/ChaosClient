@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(Screen.class)
 public abstract class ContainerBackgroundMixin264 {
     @Inject(method = "extractBackground", at = @At("HEAD"), cancellable = true)
-    private void chaos$hideContainerBackground(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+    private void chaos$hideContainerBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
+                                                float delta, CallbackInfo ci) {
         if (ClientConfig264.invMoveHideBackgroundTint()
                 && (Object) this instanceof AbstractContainerScreen<?>) {
             ci.cancel();

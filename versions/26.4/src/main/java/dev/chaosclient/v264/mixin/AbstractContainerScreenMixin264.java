@@ -27,7 +27,8 @@ public abstract class AbstractContainerScreenMixin264 extends Screen {
     }
 
     @Inject(method = "extractRenderState", at = @At("TAIL"))
-    private void chaos$renderShulkerPreview(GuiGraphicsExtractor graphics, CallbackInfo ci) {
+    private void chaos$renderShulkerPreview(GuiGraphicsExtractor graphics, int mouseX, int mouseY,
+                                               float delta, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
         if (client.player == null || hoveredSlot == null
                 || !client.player.containerMenu.getCarried().isEmpty()) return;
@@ -38,10 +39,6 @@ public abstract class AbstractContainerScreenMixin264 extends Screen {
 
         if (ChaosClient264.MODULES.get("ShulkerPeek") instanceof ShulkerPeek264 module
                 && module.isEnabled()) {
-            double scaleX = client.getWindow().getGuiScaledWidth() / (double) client.getWindow().getWidth();
-            double scaleY = client.getWindow().getGuiScaledHeight() / (double) client.getWindow().getHeight();
-            int mouseX = (int) (client.mouseHandler.xpos() * scaleX);
-            int mouseY = (int) (client.mouseHandler.ypos() * scaleY);
             module.renderHovered(graphics, client, hoveredStack, mouseX, mouseY,
                     client.getWindow().getGuiScaledWidth(), client.getWindow().getGuiScaledHeight());
         }

@@ -6,13 +6,14 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
 
 public final class Freecam264 extends ClientModule264 {
     private static Freecam264 instance;
 
-    private LivingEntity camera;
+    private Entity camera;
     private LocalPlayer anchorPlayer;
     private Object anchorLevel;
 
@@ -38,7 +39,6 @@ public final class Freecam264 extends ClientModule264 {
         }
 
         detachedCamera.setNoGravity(true);
-        detachedCamera.setInvisible(true);
         detachedCamera.setPos(player.getX(),
                 player.getEyeY() - detachedCamera.getEyeHeight(), player.getZ());
         detachedCamera.setYRot(player.getYRot());
