@@ -92,7 +92,12 @@ public final class ChaosClient264 implements ClientModInitializer {
                     !ClientConfig264.invMoveTextFieldGuard(), MODULES);
             while (invMoveBackgroundKey.consumeClick()) ClientConfig264.setInvMoveHideBackgroundTint(
                     !ClientConfig264.invMoveHideBackgroundTint(), MODULES);
-            while (toggleMinimapKey.consumeClick()) toggle("Minimap");
+            while (toggleMinimapKey.consumeClick()) {
+                toggle("Minimap");
+                ClientModule264 minimapState = MODULES.get("Minimap");
+                if (minimapState != null && !minimapState.isEnabled()
+                        && client.gui.screen() instanceof MapScreen264) client.gui.setScreen(null);
+            }
             while (openMapKey.consumeClick()) {
                 ClientModule264 module = MODULES.get("Minimap");
                 if (client.gui.screen() == null && module instanceof Minimap264 enabled && enabled.isEnabled()) {
