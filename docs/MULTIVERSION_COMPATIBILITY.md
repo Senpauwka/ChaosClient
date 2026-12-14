@@ -10,7 +10,7 @@
 | Target | Status | Runtime |
 |---|---|---|
 | Minecraft **1.19.0** (not 1.19.1 or 1.19.2) | Isolated project under versions/1.19; Freecam, InvMove-style movement, persistence, container tracker, and first minimap/fullscreen map prototype implemented; latest CI build passed, runtime tests pending | Java 17, Fabric Loader, Fabric API |
-| Minecraft 26.1.2 | Existing baseline on main; Freecam and first minimap/fullscreen map ports are implemented on the work branch and CI/compile-test passed; runtime tests pending | Java 25, Fabric |
+| Minecraft 26.1.2 | Freecam, minimap/fullscreen map, InvMove-style movement, and container tracker implemented on the isolated work branch; latest full CI compile/test and artifact upload passed; runtime tests pending | Java 25, Fabric |
 | Minecraft 26.4 | Separate future target | Java 25, Fabric |
 
 ## 1.19.0 + OptiFine compatibility
@@ -32,9 +32,9 @@ Important launcher distinction: a standalone OptiFine profile is not automatical
 - Result: success. Java 17 setup, Gradle build, and artifact upload all completed successfully.
 - Artifact: `chaos-client-minecraft-1.19.0` (artifact ID 16774081731; SHA-256 `9ef61094b4a85ef1e2cd312ce76d3b5f294d45ebd3830a7cc83a140178307e28`). Includes Freecam disconnect recovery, persistent InvMove-style settings, container tracker, and minimap/fullscreen map with zoom, panning, and heading marker.
 - 26.1.2 workflow: `.github/workflows/build.yml` and `.github/workflows/ci.yml` now also run on `work/multiversion-foundation`.
-- Latest 26.1.2 build: run 49326000131, commit 0cc53b7b751bd954042bccfd61c033d75fb92ff4; build and artifact upload passed. Compile/test run 49326031252 also passed.
-- Artifact: `chaos-client-0cc53b7b751bd954042bccfd61c033d75fb92ff4` (artifact ID 16773124078; SHA-256 `f0547260a8e574401186588ae8505055f1987859c5cab8f1ab2f4318eead6088`). Includes the minimap/fullscreen map prototype and initial detached Freecam with camera look routing, local movement/packet suppression, and interaction guards.
-- Runtime verification remains open for both targets. See `docs/FREECAM_119_TEST_PLAN.md`, `docs/FREECAM_2612_TEST_PLAN.md`, `docs/CONTAINER_TRACKER_119_TEST_PLAN.md`, `docs/MINIMAP_119_TEST_PLAN.md`, and `docs/MINIMAP_2612_TEST_PLAN.md`.
+- Latest 26.1.2 full CI compile/test and artifact upload: run 49334663990, commit `c0d581f50defc33faed06b68a793c53770f10203`.
+- Artifact: `chaos-client-c0d581f50defc33faed06b68a793c53770f10203` (artifact ID 16780736348). Includes minimap/fullscreen map, detached Freecam, InvMove-style movement, and color-coded container tracker with per-world/per-dimension history.
+- Runtime verification remains open. See `docs/FREECAM_119_TEST_PLAN.md`, `docs/FREECAM_2612_TEST_PLAN.md`, `docs/CONTAINER_TRACKER_119_TEST_PLAN.md`, `docs/CONTAINER_TRACKER_2612_TEST_PLAN.md`, `docs/INVMOVE_2612_TEST_PLAN.md`, `docs/MINIMAP_119_TEST_PLAN.md`, and `docs/MINIMAP_2612_TEST_PLAN.md`.
 
 ## Initial repository audit
 The current root project is pinned to 26.1.2:
@@ -47,6 +47,8 @@ The current root project is pinned to 26.1.2:
 - Existing client modules, GUI, settings and RU/EN translations.
 - Freecam.
 - Minimap and fullscreen map.
+- InvMove-style inventory movement.
+- Color-coded container tracker with conservative unknown-state handling.
 - Coordinates and compass/direction HUD.
 - Seed analysis inspired by SeedCrackerX; review algorithm and license before reimplementation. Do not silently enable external seed uploads.
 - Same user-facing behavior across all three targets where technically possible; document any version-specific limitation.
@@ -58,6 +60,6 @@ The project's version table lists SeedCrackerX 2.13 for Minecraft 1.19–1.19.2,
 1. Keep the existing 26.1.2 project untouched and maintain the isolated 1.19.0 project.
 2. Use the successful bootstrap CI build as the baseline; port the module framework, settings, translations, keybinds, and GUI through 1.19-specific APIs.
 3. Validate OptiFine + OptiFabric 1.13.8 in a separate Legacy Launcher profile.
-4. Implement Freecam, minimap/fullscreen map, compass/coordinates and seed analysis; test each.
+4. Port and test Freecam, minimap/fullscreen map, InvMove-style movement, and the container tracker on each supported target; then continue compass/coordinates and seed analysis.
 5. Build the independent 26.4 target without touching 26.1.2.
 6. Publish three clearly named JARs only after independent CI/runtime validation.
