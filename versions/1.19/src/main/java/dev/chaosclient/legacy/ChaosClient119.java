@@ -1,5 +1,6 @@
 package dev.chaosclient.legacy;
 
+import dev.chaosclient.legacy.config.LegacyConfig119;
 import dev.chaosclient.legacy.core.LegacyModule;
 import dev.chaosclient.legacy.core.LegacyModuleManager;
 import dev.chaosclient.legacy.gui.ChaosScreen119;
@@ -35,6 +36,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         MODULES.register(new AutoJump119());
         MODULES.register(new Coordinates119());
         MODULES.register(new Direction119());
+        LegacyConfig119.load(MODULES);
 
         openMenu = registerKey("key.chaosclient.open_gui", GLFW.GLFW_KEY_RIGHT_SHIFT);
         toggleSprint = registerKey("key.chaosclient.toggle_autosprint", GLFW.GLFW_KEY_V);
@@ -47,10 +49,10 @@ public final class ChaosClient119 implements ClientModInitializer {
                 if (client.currentScreen == null) client.setScreen(new ChaosScreen119());
                 else if (client.currentScreen instanceof ChaosScreen119) client.setScreen(null);
             }
-            while (toggleSprint.wasPressed()) toggle("AutoSprint");
-            while (toggleJump.wasPressed()) toggle("AutoJump");
-            while (toggleCoordinates.wasPressed()) toggle("Coordinates");
-            while (toggleDirection.wasPressed()) toggle("Direction");
+            while (toggleSprint.wasPressed()) toggleModule("AutoSprint");
+            while (toggleJump.wasPressed()) toggleModule("AutoJump");
+            while (toggleCoordinates.wasPressed()) toggleModule("Coordinates");
+            while (toggleDirection.wasPressed()) toggleModule("Direction");
             MODULES.tick(client);
         });
 
@@ -84,10 +86,11 @@ public final class ChaosClient119 implements ClientModInitializer {
         ));
     }
 
-    private static void toggle(String name) {
+    public static void toggleModule(String name) {
         LegacyModule module = MODULES.get(name);
         if (module != null) {
             module.toggle();
+            LegacyConfig119.save(MODULES);
             LOGGER.info("{}: {}", name, module.isEnabled() ? "enabled" : "disabled");
         }
     }
