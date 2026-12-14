@@ -23,6 +23,7 @@ permissions:
 jobs:
   build-119:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     defaults:
       run:
         working-directory: versions/1.19
@@ -40,7 +41,7 @@ jobs:
         with:
           gradle-version: "7.5.1"
       - name: Build Minecraft 1.19.0 artifact
-        run: gradle --no-daemon clean build
+        run: gradle --no-daemon clean build --stacktrace
       - name: Upload 1.19.0 JAR
         uses: actions/upload-artifact@v4
         with:
