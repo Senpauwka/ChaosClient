@@ -16,12 +16,18 @@ import java.nio.file.StandardCopyOption;
 import java.nio.file.AtomicMoveNotSupportedException;
 
 public final class LegacyConfig119 {
+    public enum SneakMode {
+        OFF,
+        MAINTAIN
+    }
+
     private static final int SCHEMA_VERSION = 1;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir()
             .resolve("chaosclient").resolve("settings-1.19.json");
 
     private static boolean inventoryMovementEnabled = true;
+    private static SneakMode inventoryMovementSneakMode = SneakMode.OFF;
     private static boolean preserveExistingFile;
 
     private LegacyConfig119() {
@@ -66,6 +72,15 @@ public final class LegacyConfig119 {
                         && movement.getAsJsonPrimitive().isBoolean()) {
                     inventoryMovementEnabled = movement.getAsBoolean();
                 }
+                JsonElement sneakMode = features.get("inventoryMovementSneakMode");
+                if (sneakMode != null && sneakMode.isJsonPrimitive()
+                        && sneakMode.getAsJsonPrimitive().isString()) {
+                    try {
+                        inventoryMovementSneakMode = SneakMode.valueOf(sneakMode.getAsString());
+                    } catch (IllegalArgumentException ignored) {
+                        inventoryMovementSneakMode = SneakMode.OFF;
+                    }
+                }
             }
 
             if (savedSchema < SCHEMA_VERSION) {
@@ -82,8 +97,18 @@ public final class LegacyConfig119 {
         return inventoryMovementEnabled;
     }
 
+    public static SneakMode getInventoryMovementSneakMode() {
+        return inventoryMovementSneakMode;
+    }
+
     public static void setInventoryMovementEnabled(boolean enabled, LegacyModuleManager modules) {
         inventoryMovementEnabled = enabled;
+        save(modules);
+    }
+
+    public static void cycleInventoryMovementSneakMode(LegacyModuleManager modules) {
+        inventoryMovementSneakMode = inventoryMovementSneakMode == SneakMode.OFF
+                ? SneakMode.MAINTAIN : SneakMode.OFF;
         save(modules);
     }
 
@@ -106,9 +131,9 @@ public final class LegacyConfig119 {
 
             JsonObject features = new JsonObject();
             features.addProperty("inventoryMovementEnabled", inventoryMovementEnabled);
+            features.addProperty("inventoryMovementSneakMode", inventoryMovementSneakMode.name());
             root.add("features", features);
 
-            // Write beside the target, then replace it atomically where the filesystem supports it.
             Files.writeString(temporaryFile, GSON.toJson(root), StandardCharsets.UTF_8);
             try {
                 Files.move(temporaryFile, FILE, StandardCopyOption.REPLACE_EXISTING,
