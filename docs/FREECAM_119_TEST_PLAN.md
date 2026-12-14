@@ -19,7 +19,7 @@ The legacy branch is built for Fabric Loader 0.14.9, Fabric API 0.58.0+1.19, and
 ## Controls
 
 - Right Shift — open/close Chaos Client menu.
-- F9 — toggle Freecam.
+- F4 — toggle Freecam (rebindable in Settings → Controls → Key Binds → Chaos Client).
 - WASD — move the camera.
 - Space / Shift — move up / down.
 - Sprint key — move faster.
@@ -27,9 +27,13 @@ The legacy branch is built for Fabric Loader 0.14.9, Fabric API 0.58.0+1.19, and
 
 Freecam starts only when the player is on solid ground or already flying with creative abilities. It waits rather than activating in mid-air, in water/lava, in a vehicle, while fall-flying, or while using an item.
 
+## Recovery hardening added
+
+The current implementation includes a client-thread disconnect recovery hook. Disconnect testing remains required; CI compilation does not prove that the camera is restored correctly during a live disconnect.
+
 ## Runtime checks
 
-1. Stand on a solid, flat surface and enable Freecam with F9.
+1. Stand on a solid, flat surface and enable Freecam with F4.
 2. Move the camera in all four horizontal directions, then up and down. Test normal and accelerated speed.
 3. Rotate the camera through a full turn and look vertically in both directions.
 4. Confirm the player remains at the starting position while the camera moves.
