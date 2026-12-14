@@ -2,6 +2,7 @@ package dev.chaosclient.legacy;
 
 import dev.chaosclient.legacy.core.LegacyModule;
 import dev.chaosclient.legacy.core.LegacyModuleManager;
+import dev.chaosclient.legacy.gui.ChaosScreen119;
 import dev.chaosclient.legacy.modules.AutoJump119;
 import dev.chaosclient.legacy.modules.AutoSprint119;
 import dev.chaosclient.legacy.modules.Coordinates119;
@@ -22,6 +23,7 @@ public final class ChaosClient119 implements ClientModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final LegacyModuleManager MODULES = new LegacyModuleManager();
 
+    private static KeyBinding openMenu;
     private static KeyBinding toggleSprint;
     private static KeyBinding toggleJump;
     private static KeyBinding toggleCoordinates;
@@ -34,12 +36,17 @@ public final class ChaosClient119 implements ClientModInitializer {
         MODULES.register(new Coordinates119());
         MODULES.register(new Direction119());
 
+        openMenu = registerKey("key.chaosclient.open_gui", GLFW.GLFW_KEY_RIGHT_SHIFT);
         toggleSprint = registerKey("key.chaosclient.toggle_autosprint", GLFW.GLFW_KEY_V);
         toggleJump = registerKey("key.chaosclient.toggle_autojump", GLFW.GLFW_KEY_B);
         toggleCoordinates = registerKey("key.chaosclient.toggle_coordinates", GLFW.GLFW_KEY_N);
         toggleDirection = registerKey("key.chaosclient.toggle_direction", GLFW.GLFW_KEY_M);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (openMenu.wasPressed()) {
+                if (client.currentScreen == null) client.setScreen(new ChaosScreen119());
+                else if (client.currentScreen instanceof ChaosScreen119) client.setScreen(null);
+            }
             while (toggleSprint.wasPressed()) toggle("AutoSprint");
             while (toggleJump.wasPressed()) toggle("AutoJump");
             while (toggleCoordinates.wasPressed()) toggle("Coordinates");
