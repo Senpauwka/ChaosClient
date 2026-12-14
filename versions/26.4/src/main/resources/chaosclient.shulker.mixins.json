@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.chaosclient.v264.mixin",
+  "client": [
+    "AbstractContainerScreenMixin264",
+    "AbstractContainerScreenAccessor264"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
