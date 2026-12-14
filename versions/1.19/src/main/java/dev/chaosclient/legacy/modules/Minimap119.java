@@ -1,6 +1,26 @@
 package dev.chaosclient.legacy.modules;
 
 import dev.chaosclient.legacy.core.LegacyModule;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.network.ServerInfo;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.util.WorldSavePath;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.UUID;
+
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.MapColor;
@@ -19,6 +39,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class Minimap119 extends LegacyModule {
+    private static final Gson WAYPOINT_GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final int WAYPOINT_SCHEMA = 1;
+    private static final Path WAYPOINT_DIRECTORY = FabricLoader.getInstance().getConfigDir()
+            .resolve("chaosclient").resolve("map-waypoints");
+    private record Waypoint(String name, int x, int y, int z) {}
     private static final int MAP_SIZE = 128;
     private static final int MAP_RADIUS = MAP_SIZE / 2;
     private static final int UPDATE_INTERVAL_TICKS = 10;
@@ -36,6 +61,10 @@ public final class Minimap119 extends LegacyModule {
     private int panX;
     private int panZ;
     private boolean forceUpdate = true;
+    private final List<Waypoint> waypoints = new ArrayList<>();
+    private String activeWorldKey;
+    private Path activeWaypointFile;
+    private boolean waypointDataReadOnly;
 
     public Minimap119() {
         super("Minimap", true);
@@ -62,6 +91,7 @@ public final class Minimap119 extends LegacyModule {
             return;
         }
 
+        ensureWaypointsLoaded(client);
         BlockPos playerPosition = client.player.getBlockPos();
         boolean playerMoved = lastCenter == null || !lastCenter.equals(playerPosition);
         boolean worldChanged = client.world != lastWorld;
@@ -249,7 +279,138 @@ public final class Minimap119 extends LegacyModule {
                 DrawableHelper.fill(matrices, -1, -6, 2, -2, 0xFFFF4655);
                 matrices.pop();
             }
+
+            int centerX = client.player.getBlockPos().getX() + instance.panX;
+            int centerZ = client.player.getBlockPos().getZ() + instance.panZ;
+            for (Waypoint waypoint : instance.waypoints) {
+                int waypointX = x + size / 2 + (int) Math.round((waypoint.x() - centerX)
+                        * (double) size / MAP_SIZE / scale);
+                int waypointY = y + size / 2 + (int) Math.round((waypoint.z() - centerZ)
+                        * (double) size / MAP_SIZE / scale);
+                if (waypointX < x || waypointX >= x + size || waypointY < y || waypointY >= y + size) continue;
+                DrawableHelper.fill(matrices, waypointX - 3, waypointY - 3,
+                        waypointX + 4, waypointY + 4, 0xFFFFD60A);
+                client.textRenderer.drawWithShadow(matrices, waypoint.name(),
+                        waypointX + 5, waypointY - 4, 0xFFFFE7A3);
+            }
         }
+    }
+
+
+    public static void addWaypoint(MinecraftClient client) {
+        if (instance == null || client.player == null || client.world == null) return;
+        instance.ensureWaypointsLoaded(client);
+        if (instance.activeWorldKey == null || instance.waypoints.size() >= 128) return;
+        int x = client.player.getBlockPos().getX();
+        int y = client.player.getBlockPos().getY();
+        int z = client.player.getBlockPos().getZ();
+        for (Waypoint waypoint : instance.waypoints) {
+            if (waypoint.x() == x && waypoint.y() == y && waypoint.z() == z) return;
+        }
+        instance.waypoints.add(new Waypoint("Waypoint " + (instance.waypoints.size() + 1), x, y, z));
+        instance.saveWaypoints();
+    }
+
+    public static boolean removeNearestWaypoint(MinecraftClient client) {
+        if (instance == null || client.player == null || instance.waypoints.isEmpty()) return false;
+        Waypoint nearest = null;
+        double best = 64.0D * 64.0D;
+        for (Waypoint waypoint : instance.waypoints) {
+            double dx = waypoint.x() - client.player.getBlockPos().getX();
+            double dy = waypoint.y() - client.player.getBlockPos().getY();
+            double dz = waypoint.z() - client.player.getBlockPos().getZ();
+            double distance = dx * dx + dy * dy + dz * dz;
+            if (distance < best) { best = distance; nearest = waypoint; }
+        }
+        if (nearest == null) return false;
+        instance.waypoints.remove(nearest);
+        instance.saveWaypoints();
+        return true;
+    }
+
+    public static int getWaypointCount() {
+        return instance == null ? 0 : instance.waypoints.size();
+    }
+
+    private void ensureWaypointsLoaded(MinecraftClient client) {
+        String key = createWaypointWorldKey(client);
+        if (key == null || key.equals(activeWorldKey)) return;
+        saveWaypoints();
+        waypoints.clear();
+        activeWorldKey = key;
+        activeWaypointFile = WAYPOINT_DIRECTORY.resolve(
+                UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8)).toString() + ".json");
+        waypointDataReadOnly = false;
+        if (!Files.isRegularFile(activeWaypointFile)) return;
+        try {
+            JsonObject root = new com.google.gson.JsonParser().parse(
+                    Files.readString(activeWaypointFile, StandardCharsets.UTF_8)).getAsJsonObject();
+            if (!root.has("schema") || root.get("schema").getAsInt() != WAYPOINT_SCHEMA
+                    || !root.has("worldKey") || !key.equals(root.get("worldKey").getAsString())
+                    || !root.has("waypoints") || !root.get("waypoints").isJsonArray()) {
+                waypointDataReadOnly = true;
+                ChaosClient119.LOGGER.warn("Unsupported waypoint data; preserving {}", activeWaypointFile);
+                return;
+            }
+            JsonArray array = root.getAsJsonArray("waypoints");
+            for (JsonElement element : array) {
+                if (!element.isJsonObject()) continue;
+                JsonObject item = element.getAsJsonObject();
+                if (!item.has("name") || !item.has("x") || !item.has("y") || !item.has("z")) continue;
+                waypoints.add(new Waypoint(item.get("name").getAsString(), item.get("x").getAsInt(),
+                        item.get("y").getAsInt(), item.get("z").getAsInt()));
+                if (waypoints.size() >= 128) break;
+            }
+        } catch (Exception exception) {
+            waypoints.clear();
+            waypointDataReadOnly = true;
+            ChaosClient119.LOGGER.warn("Could not read waypoint data; preserving {}", activeWaypointFile, exception);
+        }
+    }
+
+    private void saveWaypoints() {
+        if (activeWorldKey == null || activeWaypointFile == null || waypointDataReadOnly) return;
+        JsonObject root = new JsonObject();
+        root.addProperty("schema", WAYPOINT_SCHEMA);
+        root.addProperty("worldKey", activeWorldKey);
+        JsonArray array = new JsonArray();
+        for (Waypoint waypoint : waypoints) {
+            JsonObject item = new JsonObject();
+            item.addProperty("name", waypoint.name());
+            item.addProperty("x", waypoint.x());
+            item.addProperty("y", waypoint.y());
+            item.addProperty("z", waypoint.z());
+            array.add(item);
+        }
+        root.add("waypoints", array);
+        Path temp = activeWaypointFile.resolveSibling(activeWaypointFile.getFileName() + ".tmp");
+        try {
+            Files.createDirectories(activeWaypointFile.getParent());
+            Files.writeString(temp, WAYPOINT_GSON.toJson(root), StandardCharsets.UTF_8);
+            try {
+                Files.move(temp, activeWaypointFile, StandardCopyOption.REPLACE_EXISTING,
+                        StandardCopyOption.ATOMIC_MOVE);
+            } catch (IOException unsupportedAtomicMove) {
+                Files.move(temp, activeWaypointFile, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException exception) {
+            ChaosClient119.LOGGER.warn("Could not save waypoint data", exception);
+        }
+    }
+
+    private static String createWaypointWorldKey(MinecraftClient client) {
+        String identity;
+        if (client.isInSingleplayer()) {
+            MinecraftServer server = client.getServer();
+            if (server == null) return null;
+            identity = "singleplayer:" + server.getSavePath(WorldSavePath.ROOT)
+                    .toAbsolutePath().normalize();
+        } else {
+            ServerInfo server = client.getCurrentServerEntry();
+            if (server == null || server.address == null || server.address.isBlank()) return null;
+            identity = "multiplayer:" + server.address.toLowerCase(Locale.ROOT);
+        }
+        return identity + "|" + client.world.getRegistryKey().getValue();
     }
 
     private static int toAbgr(int rgb) {
