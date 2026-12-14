@@ -19,6 +19,7 @@ import dev.chaosclient.legacy.modules.Scaffold119;
 import dev.chaosclient.legacy.modules.TriggerBot119;
 import dev.chaosclient.legacy.modules.ProjectileAim119;
 import dev.chaosclient.legacy.modules.Freecam119;
+import dev.chaosclient.legacy.modules.ContainerTracker119;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -55,6 +56,7 @@ public final class ChaosClient119 implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         MODULES.register(new Freecam119());
+        MODULES.register(new ContainerTracker119());
         MODULES.register(new AutoSprint119());
         MODULES.register(new AutoJump119());
         MODULES.register(new Coordinates119());
