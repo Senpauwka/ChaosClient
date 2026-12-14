@@ -10,7 +10,7 @@
 | Target | Status | Runtime |
 |---|---|---|
 | Minecraft **1.19.0** (not 1.19.1 or 1.19.2) | Isolated project under versions/1.19; Freecam, InvMove-style movement, persistence, container tracker, and first minimap/fullscreen map prototype implemented; latest CI build passed, runtime tests pending | Java 17, Fabric Loader, Fabric API |
-| Minecraft 26.1.2 | Existing baseline on main; first minimap/fullscreen map port is implemented on the work branch and CI/compile-test passed; runtime tests pending | Java 25, Fabric |
+| Minecraft 26.1.2 | Existing baseline on main; Freecam and first minimap/fullscreen map ports are implemented on the work branch and CI/compile-test passed; runtime tests pending | Java 25, Fabric |
 | Minecraft 26.4 | Separate future target | Java 25, Fabric |
 
 ## 1.19.0 + OptiFine compatibility
@@ -32,9 +32,9 @@ Important launcher distinction: a standalone OptiFine profile is not automatical
 - Result: success. Java 17 setup, Gradle build, and artifact upload all completed successfully.
 - Artifact: `chaos-client-minecraft-1.19.0` (artifact ID 16774081731; SHA-256 `9ef61094b4a85ef1e2cd312ce76d3b5f294d45ebd3830a7cc83a140178307e28`). Includes Freecam disconnect recovery, persistent InvMove-style settings, container tracker, and minimap/fullscreen map with zoom, panning, and heading marker.
 - 26.1.2 workflow: `.github/workflows/build.yml` and `.github/workflows/ci.yml` now also run on `work/multiversion-foundation`.
-- Latest 26.1.2 build: run 49324221477, commit 96a254eee5ead52a7b9dfe9a7767ac49dc6234d6; build and artifact upload passed. Compile/test run 49324221765 also passed.
-- Artifact: `chaos-client-96a254eee5ead52a7b9dfe9a7767ac49dc6234d6` (artifact ID 16772548682; SHA-256 `19441cb0134bffae22175e55e309f7d41e2e238a14f00455f60c05615070621f`). Contains the first 26.1.2 minimap/fullscreen map port and persisted minimap enabled state.
-- Runtime verification remains open for both targets. See `docs/FREECAM_119_TEST_PLAN.md`, `docs/CONTAINER_TRACKER_119_TEST_PLAN.md`, `docs/MINIMAP_119_TEST_PLAN.md`, and `docs/MINIMAP_2612_TEST_PLAN.md`.
+- Latest 26.1.2 build: run 49326000131, commit 0cc53b7b751bd954042bccfd61c033d75fb92ff4; build and artifact upload passed. Compile/test run 49326031252 also passed.
+- Artifact: `chaos-client-0cc53b7b751bd954042bccfd61c033d75fb92ff4` (artifact ID 16773124078; SHA-256 `f0547260a8e574401186588ae8505055f1987859c5cab8f1ab2f4318eead6088`). Includes the minimap/fullscreen map prototype and initial detached Freecam with camera look routing, local movement/packet suppression, and interaction guards.
+- Runtime verification remains open for both targets. See `docs/FREECAM_119_TEST_PLAN.md`, `docs/FREECAM_2612_TEST_PLAN.md`, `docs/CONTAINER_TRACKER_119_TEST_PLAN.md`, `docs/MINIMAP_119_TEST_PLAN.md`, and `docs/MINIMAP_2612_TEST_PLAN.md`.
 
 ## Initial repository audit
 The current root project is pinned to 26.1.2:
