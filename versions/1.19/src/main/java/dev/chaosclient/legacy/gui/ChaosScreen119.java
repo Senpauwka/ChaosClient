@@ -57,9 +57,9 @@ public final class ChaosScreen119 extends Screen {
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         renderBackground(matrices);
         drawCenteredTextWithShadow(matrices, textRenderer,
-                Text.literal("CHAOS CLIENT"), width / 2, height / 2 - 88, 0xFFFF4655);
+                Text.literal("CHAOS CLIENT").asOrderedText(), width / 2, height / 2 - 88, 0xFFFF4655);
         drawCenteredTextWithShadow(matrices, textRenderer,
-                Text.literal("Minecraft 1.19.0  |  Right Shift"), width / 2, height / 2 - 72, 0xFFB8B8B8);
+                Text.literal("Minecraft 1.19.0  |  Right Shift").asOrderedText(), width / 2, height / 2 - 72, 0xFFB8B8B8);
         super.render(matrices, mouseX, mouseY, delta);
     }
 
