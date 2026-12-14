@@ -15,6 +15,7 @@ public final class ChaosScreen119 extends Screen {
     private ButtonWidget coordinatesButton;
     private ButtonWidget directionButton;
     private ButtonWidget toolButton;
+    private ButtonWidget shulkerPeekButton;
     private ButtonWidget inventoryMovementButton;
     private ButtonWidget sneakModeButton;
 
@@ -25,7 +26,7 @@ public final class ChaosScreen119 extends Screen {
     @Override
     protected void init() {
         int left = width / 2 - 100;
-        int top = height / 2 - 78;
+        int top = height / 2 - 108;
 
         sprintButton = addDrawableChild(new ButtonWidget(left, top, 200, 20,
                 label("AutoSprint"), button -> toggle("AutoSprint")));
@@ -39,19 +40,19 @@ public final class ChaosScreen119 extends Screen {
                 label("Direction"), button -> toggle("Direction")));
         toolButton = addDrawableChild(new ButtonWidget(left, top + 115, 200, 20,
                 label("AutoTool"), button -> toggle("AutoTool")));
-        inventoryMovementButton = addDrawableChild(new ButtonWidget(left, top + 138, 200, 20,
+        shulkerPeekButton = addDrawableChild(new ButtonWidget(left, top + 138, 200, 20,\n                label("ShulkerPeek"), button -> toggle("ShulkerPeek")));\n        inventoryMovementButton = addDrawableChild(new ButtonWidget(left, top + 161, 200, 20,
                 inventoryMovementLabel(), button -> {
                     LegacyConfig119.setInventoryMovementEnabled(
                             !LegacyConfig119.isInventoryMovementEnabled(), ChaosClient119.MODULES);
                     refreshLabels();
                 }));
-        sneakModeButton = addDrawableChild(new ButtonWidget(left, top + 161, 200, 20,
+        sneakModeButton = addDrawableChild(new ButtonWidget(left, top + 184, 200, 20,
                 sneakModeLabel(), button -> {
                     LegacyConfig119.cycleInventoryMovementSneakMode(ChaosClient119.MODULES);
                     refreshLabels();
                 }));
 
-        addDrawableChild(new ButtonWidget(left, top + 192, 200, 20,
+        addDrawableChild(new ButtonWidget(left, top + 215, 200, 20,
                 Text.literal("Done"), button -> close()));
     }
 
@@ -82,7 +83,7 @@ public final class ChaosScreen119 extends Screen {
         waterWalkButton.setMessage(label("WaterWalk"));
         coordinatesButton.setMessage(label("Coordinates"));
         directionButton.setMessage(label("Direction"));
-        toolButton.setMessage(label("AutoTool"));
+        toolButton.setMessage(label("AutoTool"));\n        shulkerPeekButton.setMessage(label("ShulkerPeek"));
         inventoryMovementButton.setMessage(inventoryMovementLabel());
         sneakModeButton.setMessage(sneakModeLabel());
     }
