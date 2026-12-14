@@ -15,5 +15,6 @@
   "key.chaosclient.toggle_triggerbot": "Переключить TriggerBot",
   "key.chaosclient.toggle_projectileaim": "Переключить ProjectileAim",
   "key.chaosclient.toggle_freecam": "Переключить Freecam",
+  "key.chaosclient.open_map": "Открыть полноэкранную карту",
   "key.chaosclient.send_chatmacro": "Отправить следующую фразу ChatMacro"
 }
