@@ -7,5 +7,6 @@
   "key.chaosclient.toggle_direction": "Toggle Direction",
   "key.chaosclient.toggle_autotool": "Toggle AutoTool",
   "key.chaosclient.toggle_waterwalk": "Toggle WaterWalk",
-  "key.chaosclient.toggle_shulkerpeek": "Toggle ShulkerPeek"
+  "key.chaosclient.toggle_shulkerpeek": "Toggle ShulkerPeek",
+  "key.chaosclient.send_chatmacro": "Send next ChatMacro line"
 }
