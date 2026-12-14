@@ -11,7 +11,7 @@
 |---|---|---|
 | Minecraft **1.19.0** (not 1.19.1 or 1.19.2) | Isolated project; module parity, Freecam, InvMove-style movement, container tracker, Shulker Access/Peek, minimap/fullscreen map, persistent waypoints and explored terrain implemented; CI passed in run 49376349959, runtime tests pending | Java 17, Fabric Loader 0.14.9, Fabric API 0.58.0+1.19 |
 | Minecraft 26.1.2 | Existing modules preserved; Freecam, minimap/fullscreen map, InvMove-style movement, container tracker, persistent waypoints and explored terrain implemented on isolated work branch; CI passed in run 49376349865, runtime tests pending | Java 25, Fabric Loader 0.19.5, Fabric API 0.155.3+26.1.2 |
-| Minecraft 26.4 | Isolated module core, persistent config, RU/EN key mappings, Coordinates/Direction, minimap/fullscreen map, waypoints and explored terrain ported; current feature build awaiting CI result; runtime tests pending | Java 25, Fabric Loader 0.20.1, Fabric API 0.169.4+26.4 |
+| Minecraft 26.4 | Isolated module core/config, RU/EN, Coordinates/Direction, Minimap/fullscreen map, waypoints/exploration, Freecam, InvMove, Shulker Access and ShulkerPeek ported; CI passed in run 49382222097, runtime tests pending | Java 25, Fabric Loader 0.20.1, Fabric API 0.169.4+26.4 |
 
 ## Minecraft 26.4 functional foundation
 
