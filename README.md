@@ -13,7 +13,7 @@ Chaos Client is a Fabric-based client-side project focused on modular gameplay t
 | Target | Role | Current state |
 |---|---|---|
 | **Minecraft 26.1.2** | Existing baseline | Current mainline project; existing module/UI code is the behavior baseline to preserve |
-| **Minecraft 1.19.0** | Legacy Launcher + OptiFine | Isolated Fabric project on work/multiversion-foundation; bootstrap CI passed; starter modules, menu and persistent module-state storage are now in the port; runtime validation remains |
+| **Minecraft 1.19.0** | Legacy Launcher + OptiFine | Isolated Fabric project; modules/menu, Freecam, InvMove-style movement, persistent settings, container tracker, and first minimap/fullscreen map prototype are implemented; latest CI passed, runtime validation remains |
 | **Minecraft 26.4** | New-generation target | Planned separate target; compatibility and implementation are not yet validated |
 
 The existing 26.1.2 project is not being replaced. The 1.19.0 work is isolated under versions/1.19/. The 26.4 target will also be separate rather than forcing incompatible game APIs into one source set.
@@ -29,14 +29,14 @@ The 26.1.2 codebase contains a modular client foundation and these registered mo
 
 The repository also contains the client GUI, settings screens, module settings, RU/EN language resources, and shulker interaction UI.
 
-The 1.19.0 branch now includes its own module manager and menu, the ported starter modules, Freecam, InvMove-style movement, persistent configuration, and a color-coded container tracker with per-world observation history. These are active port components; runtime validation remains open.
+The 1.19.0 branch now includes its own module manager and menu, ported modules, Freecam, InvMove-style movement, persistent configuration, a color-coded container tracker with per-world observation history, and a first minimap/fullscreen map with zoom and panning. These are active port components; runtime validation remains open.
 
 ## What we are building toward
 
 - Preserve and port existing modules, interface, settings, and localization.
 - **Freecam** with version-specific behavior and a strict release test matrix: camera control, player-state restoration, death/respawn, dimension changes, disconnects, and recovery from unexpected exits.
 - **InvMove-style inventory movement** built natively into Chaos Client: movement while inventory/container screens are open, safe handling of text fields and pause screens, and no need to re-enable it every session.
-- **Minimap** plus a larger/fullscreen map view.
+- **Minimap** plus a larger/fullscreen map view — the first 1.19.0 prototype is implemented with terrain colors, zoom, panning, and a heading-aware player marker; runtime checks and further features remain.
 - **Coordinates and compass** information that remains readable and configurable.
 - **Seed analysis** inspired by SeedCrackerX, subject to independent compatibility, implementation, and license review.
 - Persistent settings: module states, keybinds, GUI preferences, and feature options must survive a full game restart.
@@ -47,7 +47,7 @@ Feature parity is the goal—not a promise that incompatible Minecraft internals
 
 The legacy target means **Minecraft 1.19.0**. It does not mean 1.19.1 or 1.19.2.
 
-The isolated project pins Minecraft 1.19, Yarn 1.19+build.4, Fabric Loader 0.14.9, Fabric API 0.58.0+1.19, and Java 17. The latest container-tracker build passed GitHub Actions CI; exact-version launch and in-game behavior still require validation.
+The isolated project pins Minecraft 1.19, Yarn 1.19+build.4, Fabric Loader 0.14.9, Fabric API 0.58.0+1.19, and Java 17. The latest 1.19.0 minimap build passed GitHub Actions CI; exact-version launch and in-game behavior still require validation.
 
 ### OptiFine / Legacy Launcher plan
 
@@ -72,7 +72,7 @@ The feature is based on the publicly documented behavior of [InvMove](https://gi
 - No release JAR will be described as ready until the artifact is built and its target launch and feature tests are checked.
 - OptiFine/OptiFabric compatibility, multiplayer behavior, Freecam recovery, InvMove-style screen handling, and settings persistence require separate runtime tests.
 
-**Current verification status:** latest 1.19.0 build — passed in CI (run 49320379407, commit a5f7faf; artifact SHA-256 `4b47949bcae881868bc2603fd17e51e0ad9d77f4fcd15b76b5386fc5068d8d2a`). Runtime launch, Freecam behavior, container classification, InvMove behavior, settings persistence, and OptiFine/OptiFabric integration — not yet verified. Runtime checklists: [Freecam](docs/FREECAM_119_TEST_PLAN.md) · [Container tracker](docs/CONTAINER_TRACKER_119_TEST_PLAN.md).
+**Current verification status:** latest 1.19.0 build — passed in CI (run 49322409489, commit 05a74fa; artifact SHA-256 `9ef61094b4a85ef1e2cd312ce76d3b5f294d45ebd3830a7cc83a140178307e28`). Runtime launch, Freecam behavior, container classification, InvMove behavior, minimap rendering, settings persistence, and OptiFine/OptiFabric integration — not yet verified. Runtime checklists: [Freecam](docs/FREECAM_119_TEST_PLAN.md) · [Container tracker](docs/CONTAINER_TRACKER_119_TEST_PLAN.md) · [Minimap](docs/MINIMAP_119_TEST_PLAN.md).
 
 ## Roadmap
 
@@ -80,7 +80,7 @@ The feature is based on the publicly documented behavior of [InvMove](https://gi
 2. **Core port:** bring over module contracts, settings, translations, keybinds, and client interface using 1.19-specific APIs; preserve settings across restarts.
 3. **Inventory movement:** implement the InvMove-style native feature, enabled by default, with safe screen/key rules.
 4. **Legacy integration:** validate a separate Fabric + OptiFabric + OptiFine 1.19.0 profile in Legacy Launcher.
-5. **Feature expansion:** implement and test Freecam, minimap/fullscreen map, and seed analysis on each target.
+5. **Feature expansion:** runtime-test the 1.19.0 Freecam, container tracker, InvMove and first minimap prototype; then expand the map with waypoints/persistent exploration and continue seed analysis on each target.
 6. **Third target:** create the isolated 26.4 build after confirming its official toolchain and dependency compatibility.
 7. **Release discipline:** publish separately named artifacts only after target-specific build and runtime checks.
 
