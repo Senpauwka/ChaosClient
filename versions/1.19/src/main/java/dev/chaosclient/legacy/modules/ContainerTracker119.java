@@ -98,7 +98,7 @@ public final class ContainerTracker119 extends LegacyModule {
         });
         ClientChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> {
             if (instance != null) {
-                instance.onChunkUnloaded(chunk);
+                instance.onChunkUnloaded(world, chunk);
             }
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
@@ -352,8 +352,9 @@ public final class ContainerTracker119 extends LegacyModule {
         }
     }
 
-    private void onChunkUnloaded(WorldChunk chunk) {
-        if (activeWorldKey == null || MinecraftClient.getInstance().isInSingleplayer()) {
+    private void onChunkUnloaded(ClientWorld world, WorldChunk chunk) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.world != world || activeWorldKey == null || client.isInSingleplayer()) {
             return;
         }
         int chunkX = chunk.getPos().x;
