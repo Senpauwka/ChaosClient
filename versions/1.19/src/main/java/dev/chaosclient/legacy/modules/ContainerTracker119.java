@@ -222,29 +222,24 @@ public final class ContainerTracker119 extends LegacyModule {
         int chunkZ = chunk.getPos().z;
         boolean changed = false;
 
-        for (int localX = 0; localX < 16; localX++) {
-            for (int localZ = 0; localZ < 16; localZ++) {
-                for (int y = world.getBottomY(); y < world.getTopY(); y++) {
-                    BlockPos position = new BlockPos((chunkX << 4) + localX, y,
-                            (chunkZ << 4) + localZ);
-                    BlockState state = chunk.getBlockState(position);
-                    Kind kind = kindOf(state);
-                    if (kind == null) {
-                        continue;
-                    }
+        for (BlockPos blockPosition : chunk.getBlockEntities().keySet()) {
+            BlockPos position = blockPosition.toImmutable();
+            BlockState state = chunk.getBlockState(position);
+            Kind kind = kindOf(state);
+            if (kind == null) {
+                continue;
+            }
 
-                    String blockId = blockId(state);
-                    ContainerRecord existing = records.get(position);
-                    if (existing == null) {
-                        records.put(position, ContainerRecord.unknown(kind, blockId));
-                        changed = true;
-                    } else if (existing.uncertain || existing.kind != kind
-                            || !existing.blockId.equals(blockId)) {
-                        records.put(position, ContainerRecord.unknown(kind, blockId));
-                        tombstones.remove(position);
-                        changed = true;
-                    }
-                }
+            String blockId = blockId(state);
+            ContainerRecord existing = records.get(position);
+            if (existing == null) {
+                records.put(position, ContainerRecord.unknown(kind, blockId));
+                changed = true;
+            } else if (existing.uncertain || existing.kind != kind
+                    || !existing.blockId.equals(blockId)) {
+                records.put(position, ContainerRecord.unknown(kind, blockId));
+                tombstones.remove(position);
+                changed = true;
             }
         }
 
@@ -282,7 +277,7 @@ public final class ContainerTracker119 extends LegacyModule {
         ContainerRecord existing = records.get(position);
 
         if (oldKind != null && newKind == null) {
-            if (oldKind == Kind.SHULKER) {
+            if (oldKind == Kind.SHULKER && newState.isAir()) {
                 boolean known = existing != null && !existing.uncertain
                         && existing.status != Status.UNKNOWN;
                 boolean opened = existing != null && existing.everOpened;
@@ -345,10 +340,6 @@ public final class ContainerTracker119 extends LegacyModule {
         record.everOpened = true;
         record.uncertain = false;
         save();
-    }
-
-    private void onChunkLoaded(ClientWorld world, WorldChunk chunk, boolean unused) {
-        onChunkLoaded(world, chunk);
     }
 
     private void markAllUncertainAndSave() {
@@ -577,7 +568,7 @@ public final class ContainerTracker119 extends LegacyModule {
     private static <T extends Enum<T>> T enumValue(Class<T> type, JsonObject object,
                                                    String key, T fallback) {
         try {
-            return type.valueOf(stringValue(object, key, fallback == null ? "" : fallback.name()));
+            return Enum.valueOf(type, stringValue(object, key, fallback == null ? "" : fallback.name()));
         } catch (IllegalArgumentException exception) {
             return fallback;
         }
