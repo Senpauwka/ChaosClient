@@ -5,5 +5,9 @@
   "key.chaosclient.toggle_direction": "Переключить компас",
   "key.chaosclient.toggle_minimap": "Переключить мини-карту",
   "key.chaosclient.open_map": "Открыть полноэкранную карту",
-  "key.chaosclient.toggle_freecam": "Переключить свободную камеру"
+  "key.chaosclient.toggle_freecam": "Переключить свободную камеру",
+  "key.chaosclient.toggle_invmove": "Движение в инвентаре",
+  "key.chaosclient.invmove_sneak_mode": "Режим Shift в инвентаре",
+  "key.chaosclient.invmove_modded_screens": "Движение в модовых контейнерах",
+  "key.chaosclient.invmove_text_guard": "Защита полей ввода в инвентаре"
 }
