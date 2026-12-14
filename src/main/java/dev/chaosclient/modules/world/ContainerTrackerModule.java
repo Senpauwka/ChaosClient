@@ -115,6 +115,7 @@ public final class ContainerTrackerModule extends ClientModule {
     }
 
     public void capturePendingOpen(ClientLevel level, BlockPos pos) {
+        clearPendingOpen();
         if (level == null || pos == null) return;
         Kind kind = kindOf(level.getBlockState(pos));
         if (kind == null) return;
