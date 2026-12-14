@@ -22,6 +22,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.util.math.Direction;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
@@ -62,7 +63,7 @@ public final class ContainerTracker119 extends LegacyModule {
 
     private static final int SCHEMA_VERSION = 1;
     private static final double RENDER_DISTANCE = 64.0;
-    private static final long PENDING_OPEN_TIMEOUT_NANOS = 10_000_000_000L;
+    private static final long PENDING_OPEN_TIMEOUT_NANOS = 3_000_000_000L;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path DIRECTORY = FabricLoader.getInstance().getConfigDir()
             .resolve("chaosclient").resolve("container-tracker");
@@ -155,7 +156,8 @@ public final class ContainerTracker119 extends LegacyModule {
         long age = System.nanoTime() - instance.pendingOpenAt;
         BlockPos position = instance.pendingOpenPosition;
         instance.pendingOpenPosition = null;
-        if (age < 0L || age > PENDING_OPEN_TIMEOUT_NANOS) {
+        if (age < 0L || age > PENDING_OPEN_TIMEOUT_NANOS
+                || !(client.currentScreen instanceof HandledScreen<?>)) {
             return;
         }
 
