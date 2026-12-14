@@ -8,7 +8,7 @@ This is an isolated Fabric project for the exact Minecraft 26.4 stable release.
 - Fabric Loom 1.19-SNAPSHOT
 - Gradle 9.8.0
 
-The current source is only a bootstrap entrypoint. Existing modules are not yet ported or runtime-validated. Do not install this bootstrap as a feature-complete Chaos Client release.
+The isolated module core, schema-versioned module-state configuration, key mappings, RU/EN translations, Coordinates HUD, and Direction HUD are now ported. This is still an early feature subset: the ClickGUI, minimap, Freecam, container tracker, InvMove, shulker tools, remaining modules, and runtime validation are not complete. Do not install this bootstrap as a feature-complete Chaos Client release.
 
 Build workflow: `.github/workflows/build-264.yml`.
 
