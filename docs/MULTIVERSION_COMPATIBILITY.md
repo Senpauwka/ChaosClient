@@ -28,9 +28,10 @@ Important launcher distinction: a standalone OptiFine profile is not automatical
 
 ## Build verification
 - Workflow: .github/workflows/build-119.yml.
-- Latest completed feature build: GitHub Actions run 49318162118, commit 0a0bbedef116bf2b84a2c8bb9547a405139f8ed9.
+- Latest completed feature build: GitHub Actions run 49320379407, commit a5f7faf3b5000950072fb06912f16d8bcf06f9bf.
 - Result: success. Java 17 setup, Gradle build, and artifact upload all completed successfully.
-- Artifact: `chaos-client-minecraft-1.19.0` (artifact ID 16768277655; SHA-256 `79dcb852f197afa89f0e972cc7c3c3e88993945b8ce5735de2fbdddda57fd148`). This build contains the initial container tracker implementation. Later safety refinements require their own fresh CI run.
+- Artifact: `chaos-client-minecraft-1.19.0` (artifact ID 16773605201; SHA-256 `4b47949bcae881868bc2603fd17e51e0ad9d77f4fcd15b76b5386fc5068d8d2a`). Includes the container tracker, screen-type confirmation, replacement-history lineage, dimension-isolated chunk handling, and Freecam disconnect recovery.
+- Not yet verified: launching Minecraft 1.19.0 with the JAR, OptiFine/OptiFabric interoperability, or module behavior in-game. See `docs/FREECAM_119_TEST_PLAN.md` and `docs/CONTAINER_TRACKER_119_TEST_PLAN.md`.
 - Not yet verified: launching Minecraft 1.19.0 with the JAR, OptiFine/OptiFabric interoperability, or module behavior in-game.
 
 ## Initial repository audit
