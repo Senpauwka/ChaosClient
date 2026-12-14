@@ -20,17 +20,31 @@ public abstract class LegacyModule {
     }
 
     public final void setEnabled(boolean enabled) {
+        if (this.enabled == enabled) {
+            return;
+        }
         this.enabled = enabled;
+        if (enabled) {
+            onEnable();
+        } else {
+            onDisable();
+        }
     }
 
     public final void toggle() {
-        enabled = !enabled;
+        setEnabled(!enabled);
     }
 
     public final void tick(MinecraftClient client) {
         if (enabled) {
             onTick(client);
         }
+    }
+
+    protected void onEnable() {
+    }
+
+    protected void onDisable() {
     }
 
     protected void onTick(MinecraftClient client) {
