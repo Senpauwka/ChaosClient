@@ -258,10 +258,50 @@ public final class ContainerTracker264 extends ClientModule264 {
 
         int chunkX = chunk.getPos().x();
         int chunkZ = chunk.getPos().z();
-        for (Entry entry : entries.values()) {
-            if ((entry.pos.getX() >> 4) == chunkX && (entry.pos.getZ() >> 4) == chunkZ) {
-                entry.status = Status.UNKNOWN;
+        java.util.Iterator<Map.Entry<BlockPos, Entry>> iterator = entries.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<BlockPos, Entry> tracked = iterator.next();
+            BlockPos pos = tracked.getKey();
+            if ((pos.getX() >> 4) != chunkX || (pos.getZ() >> 4) != chunkZ) continue;
+
+            Entry previous = tracked.getValue();
+            BlockState currentState = chunk.getBlockState(pos);
+            Kind currentKind = kindOf(currentState);
+            if (currentKind == null) {
+                if (previous.kind == Kind.SHULKER
+                        && previous.status != Status.REPLACED_OPENED
+                        && previous.status != Status.REPLACED_UNOPENED) {
+                    previous.status = previous.everOpened
+                            ? Status.REPLACED_OPENED : Status.REPLACED_UNOPENED;
+                    dirty = true;
+                } else if (previous.kind != Kind.SHULKER) {
+                    iterator.remove();
+                    dirty = true;
+                }
+                continue;
             }
+
+            String currentId = blockId(currentState);
+            if (currentKind != previous.kind) {
+                previous.kind = currentKind;
+                previous.blockId = currentId;
+                previous.status = Status.UNKNOWN;
+                previous.everOpened = false;
+                dirty = true;
+            } else if (!currentId.equals(previous.blockId)) {
+                if (currentKind == Kind.SHULKER) {
+                    previous.status = previous.everOpened
+                            ? Status.REPLACED_OPENED : Status.REPLACED_UNOPENED;
+                } else {
+                    previous.status = Status.UNKNOWN;
+                    previous.everOpened = false;
+                }
+                previous.blockId = currentId;
+                dirty = true;
+            }
+            // Keep the known opened/unopened history when the same container
+            // returns after chunk unload. Unloaded chunks are already hidden
+            // by rebuildRenderMarkers(), so marking them UNKNOWN is unnecessary.
         }
 
         for (Map.Entry<BlockPos, BlockEntity> blockEntityEntry : chunk.getBlockEntities().entrySet()) {
@@ -269,18 +309,13 @@ public final class ContainerTracker264 extends ClientModule264 {
             BlockPos pos = new BlockPos(originalPos.getX(), originalPos.getY(), originalPos.getZ());
             BlockState state = chunk.getBlockState(pos);
             Kind kind = kindOf(state);
-            if (kind == null) continue;
+            if (kind == null || entries.containsKey(pos)) continue;
 
-            String id = blockId(state);
-            Entry old = entries.get(pos);
-            boolean uncertain = old == null || old.status == Status.UNKNOWN;
-            boolean opened = old != null && !uncertain && old.everOpened;
-            Status status = uncertain ? Status.UNKNOWN : opened ? Status.OPENED : Status.UNOPENED;
-            Entry refreshed = new Entry(pos, kind, status, opened, id);
-            entries.put(new BlockPos(pos.getX(), pos.getY(), pos.getZ()), refreshed);
+            entries.put(pos, new Entry(pos, kind, Status.UNKNOWN, false, blockId(state)));
+            dirty = true;
         }
 
-        dirty = true;
+        if (dirty) save();
         rebuildRenderMarkers(client);
     }
 
@@ -288,14 +323,8 @@ public final class ContainerTracker264 extends ClientModule264 {
         Minecraft client = Minecraft.getInstance();
         if (world != client.level || world != activeLevel) return;
 
-        int chunkX = chunk.getPos().x();
-        int chunkZ = chunk.getPos().z();
-        for (Entry entry : entries.values()) {
-            if ((entry.pos.getX() >> 4) == chunkX && (entry.pos.getZ() >> 4) == chunkZ) {
-                entry.status = Status.UNKNOWN;
-                dirty = true;
-            }
-        }
+        // Preserve the last confirmed state. The chunk is not rendered while
+        // unloaded, and on reload its block states are compared with this record.
         rebuildRenderMarkers(client);
     }
 
