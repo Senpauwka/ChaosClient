@@ -40,7 +40,7 @@ Reference project: [InvMove](https://github.com/PieKing1215/InvMove), by PieKing
 - Keep movement disabled when a text/search/anvil input field has focus, to prevent typing from triggering movement.
 - Do not force movement in screens that pause the game, during missing player/world state, or in screens explicitly classified as unsafe.
 - Keep allowed key handling narrow: forward vanilla movement/sprint/jump/sneak keys only; do not indiscriminately replay every keybind.
-- Provide safe sneak behavior (default: maintain the sneak state from when the screen opened; avoid accidental shift-click conflicts).
+- Sneak policy is configurable: OFF by default to avoid Shift-click side effects, or MAINTAIN to preserve the player's sneak state captured when the screen opens. Never forward a live Shift press into inventory interactions.
 - Per-screen policy: known vanilla screens first, then safe fallback for unknown/modded screens; persist user overrides.
 - Optional background tint handling is a separate setting from movement, with a conservative default and per-screen support.
 - Test chest/container interaction, crafting, player inventory, creative inventory, chat, signs, anvils/search fields, pause menus, modded screens, mounts, toggle-sneak, and multiplayer.
