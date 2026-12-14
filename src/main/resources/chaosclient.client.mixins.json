@@ -7,7 +7,8 @@
     "AbstractContainerScreenAccessor",
     "ClientInputAccessor",
     "KeyboardInputMixin",
-    "ContainerBackgroundMixin"
+    "ContainerBackgroundMixin",
+    "MinecraftScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
