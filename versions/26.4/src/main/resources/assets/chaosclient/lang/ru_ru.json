@@ -9,5 +9,6 @@
   "key.chaosclient.toggle_invmove": "Движение в инвентаре",
   "key.chaosclient.invmove_sneak_mode": "Режим Shift в инвентаре",
   "key.chaosclient.invmove_modded_screens": "Движение в модовых контейнерах",
-  "key.chaosclient.invmove_text_guard": "Защита полей ввода в инвентаре"
+  "key.chaosclient.invmove_text_guard": "Защита полей ввода в инвентаре",
+  "key.chaosclient.invmove_background_tint": "Скрыть затемнение инвентаря"
 }
