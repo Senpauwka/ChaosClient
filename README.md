@@ -6,7 +6,7 @@ Chaos Client is a Fabric-based client-side project focused on modular gameplay t
 
 > The project is expanding into an isolated multi-version codebase. Each Minecraft target has its own build and compatibility boundary. A feature is not considered delivered until its target artifact builds and the relevant in-game behavior is tested.
 
-**Documentation:** [Русская версия](README_RU.md) · [Compatibility matrix](docs/MULTIVERSION_COMPATIBILITY.md) · [Feature requirements](docs/FEATURE_REQUIREMENTS.md) · [Freecam 1.19 test plan](docs/FREECAM_119_TEST_PLAN.md) · [Container tracker test plan](docs/CONTAINER_TRACKER_119_TEST_PLAN.md)
+**Documentation:** [Русская версия](README_RU.md) · [Compatibility matrix](docs/MULTIVERSION_COMPATIBILITY.md) · [Feature requirements](docs/FEATURE_REQUIREMENTS.md) · [Freecam 1.19 test plan](docs/FREECAM_119_TEST_PLAN.md) · [Container tracker test plan](docs/CONTAINER_TRACKER_119_TEST_PLAN.md) · [Minimap test plan](docs/MINIMAP_119_TEST_PLAN.md)
 
 ## Project direction
 
