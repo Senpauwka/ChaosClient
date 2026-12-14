@@ -48,6 +48,7 @@ public final class Freecam119 extends LegacyModule {
         }
 
         if (client.player != anchorPlayer || client.world != anchorWorld
+                || client.getCameraEntity() != camera
                 || anchorPlayer == null || !anchorPlayer.isAlive()) {
             setEnabled(false);
             LegacyConfig119.save(ChaosClient119.MODULES);
