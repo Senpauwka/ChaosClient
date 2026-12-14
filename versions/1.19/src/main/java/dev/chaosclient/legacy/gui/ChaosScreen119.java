@@ -40,7 +40,9 @@ public final class ChaosScreen119 extends Screen {
                 label("Direction"), button -> toggle("Direction")));
         toolButton = addDrawableChild(new ButtonWidget(left, top + 115, 200, 20,
                 label("AutoTool"), button -> toggle("AutoTool")));
-        shulkerPeekButton = addDrawableChild(new ButtonWidget(left, top + 138, 200, 20,\n                label("ShulkerPeek"), button -> toggle("ShulkerPeek")));\n        inventoryMovementButton = addDrawableChild(new ButtonWidget(left, top + 161, 200, 20,
+        shulkerPeekButton = addDrawableChild(new ButtonWidget(left, top + 138, 200, 20,
+                label("ShulkerPeek"), button -> toggle("ShulkerPeek")));
+        inventoryMovementButton = addDrawableChild(new ButtonWidget(left, top + 161, 200, 20,
                 inventoryMovementLabel(), button -> {
                     LegacyConfig119.setInventoryMovementEnabled(
                             !LegacyConfig119.isInventoryMovementEnabled(), ChaosClient119.MODULES);
@@ -83,7 +85,8 @@ public final class ChaosScreen119 extends Screen {
         waterWalkButton.setMessage(label("WaterWalk"));
         coordinatesButton.setMessage(label("Coordinates"));
         directionButton.setMessage(label("Direction"));
-        toolButton.setMessage(label("AutoTool"));\n        shulkerPeekButton.setMessage(label("ShulkerPeek"));
+        toolButton.setMessage(label("AutoTool"));
+        shulkerPeekButton.setMessage(label("ShulkerPeek"));
         inventoryMovementButton.setMessage(inventoryMovementLabel());
         sneakModeButton.setMessage(sneakModeLabel());
     }
@@ -92,9 +95,10 @@ public final class ChaosScreen119 extends Screen {
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         renderBackground(matrices);
         drawCenteredTextWithShadow(matrices, textRenderer,
-                Text.literal("CHAOS CLIENT").asOrderedText(), width / 2, height / 2 - 112, 0xFFFF4655);
+                Text.literal("CHAOS CLIENT").asOrderedText(), width / 2, height / 2 - 122, 0xFFFF4655);
         drawCenteredTextWithShadow(matrices, textRenderer,
-                Text.literal("Minecraft 1.19.0  |  Right Shift").asOrderedText(), width / 2, height / 2 - 96, 0xFFB8B8B8);
+                Text.literal("Minecraft 1.19.0  |  Right Shift").asOrderedText(),
+                width / 2, height / 2 - 106, 0xFFB8B8B8);
         super.render(matrices, mouseX, mouseY, delta);
     }
 
