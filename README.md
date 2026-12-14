@@ -61,7 +61,7 @@ A normal OptiFine profile is not automatically a Fabric profile. The combined pr
 
 ## InvMove reference and implementation boundary
 
-The feature is based on the publicly documented behavior of [InvMove](https://github.com/PieKing1215/InvMove): movement, jumping and sprinting inside inventories/screens, with careful key forwarding, per-screen rules, text-field protection, and optional background handling. InvMove is LGPL-3.0-only. Chaos Client will use it as a behavioral/architectural reference and implement a native feature; source code will not be copied or bundled without satisfying the license obligations. Inventory movement is client-side and may trigger server anti-cheat.
+The feature is based on the publicly documented behavior of [InvMove](https://github.com/PieKing1215/InvMove): movement, jumping and sprinting inside inventories/screens, with careful key forwarding, per-screen rules, text-field protection, and optional background handling. InvMove is LGPL-3.0-only. Chaos Client uses it as a behavioral/architectural reference and implements its own native feature; source code will not be copied or bundled without satisfying the license obligations. Inventory movement is client-side and may trigger server anti-cheat.
 
 ## Build and verification policy
 
