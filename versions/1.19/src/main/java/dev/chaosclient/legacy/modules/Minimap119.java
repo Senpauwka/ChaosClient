@@ -13,6 +13,8 @@ import net.minecraft.client.network.ServerInfo;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.WorldSavePath;
 import java.io.IOException;
+import java.io.DataInputStream;
+import java.io.DataOutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,6 +23,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.LinkedHashMap;
+import java.util.zip.GZIPInputStream;
+import java.util.zip.GZIPOutputStream;
 
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.minecraft.block.BlockState;
@@ -66,12 +71,23 @@ public final class Minimap119 extends LegacyModule {
     private String activeWorldKey;
     private Path activeWaypointFile;
     private boolean waypointDataReadOnly;
+    private static final int MAX_EXPLORED_PIXELS = 262144;
+    private static final int EXPLORATION_MAGIC = 0x43484D50;
+    private static final int EXPLORATION_SCHEMA = 1;
+    private static final Path EXPLORATION_DIRECTORY = FabricLoader.getInstance().getConfigDir()
+            .resolve("chaosclient").resolve("map-exploration");
+    private final LinkedHashMap<Long, Long> exploredPixels = new LinkedHashMap<>();
+    private boolean explorationDirty;
+    private boolean explorationReadOnly;
+    private int explorationSaveTicks;
 
     public Minimap119() {
         super("Minimap", true);
         instance = this;
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             if (instance != null) {
+                instance.saveWaypoints();
+                instance.saveExploration();
                 instance.closeTexture();
             }
         });
@@ -85,6 +101,14 @@ public final class Minimap119 extends LegacyModule {
     @Override
     protected void onTick(MinecraftClient client) {
         if (client.world == null || client.player == null) {
+            if (activeWorldKey != null) {
+                saveWaypoints();
+                saveExploration();
+                activeWorldKey = null;
+                activeWaypointFile = null;
+                waypoints.clear();
+                exploredPixels.clear();
+            }
             lastWorld = null;
             lastCenter = null;
             updateTicks = 0;
@@ -93,6 +117,8 @@ public final class Minimap119 extends LegacyModule {
         }
 
         ensureWaypointsLoaded(client);
+        ensureWaypointsLoaded(client);
+        if (explorationDirty && ++explorationSaveTicks >= 100) saveExploration();
         BlockPos playerPosition = client.player.getBlockPos();
         boolean playerMoved = lastCenter == null || !lastCenter.equals(playerPosition);
         boolean worldChanged = client.world != lastWorld;
@@ -172,36 +198,58 @@ public final class Minimap119 extends LegacyModule {
                 boolean chunkLoaded = loadedChunks.computeIfAbsent(
                         chunkKey, ignored -> world.isChunkLoaded(chunkX, chunkZ));
 
-                if (!chunkLoaded) {
+                long coordinateKey = ((long) worldX << 32) | (worldZ & 0xFFFFFFFFL);
+                Long stored = exploredPixels.get(coordinateKey);
+                if (chunkLoaded) {
+                    int surfaceY = world.getTopY(Heightmap.Type.WORLD_SURFACE, worldX, worldZ) - 1;
+                    int color = 0xFF20252B;
+                    if (surfaceY >= world.getBottomY()) {
+                        BlockPos surfacePosition = new BlockPos(worldX, surfaceY, worldZ);
+                        color = 0xFF000000 | world.getBlockState(surfacePosition)
+                                .getMapColor(world, surfacePosition).getRenderColor(MapColor.Brightness.NORMAL);
+                    } else {
+                        surfaceY = world.getBottomY() - 1;
+                    }
+                    long sample = ((long) surfaceY << 32) | (color & 0xFFFFFFFFL);
+                    if (stored == null || stored.longValue() != sample) {
+                        exploredPixels.put(coordinateKey, sample);
+                        while (exploredPixels.size() > MAX_EXPLORED_PIXELS) {
+                            exploredPixels.remove(exploredPixels.keySet().iterator().next());
+                        }
+                        explorationDirty = true;
+                    }
+                    stored = sample;
+                }
+
+                if (stored == null) {
                     image.setColor(pixelX, pixelZ, toAbgr(UNKNOWN_CHUNK_COLOR));
                     previousHeight = Integer.MIN_VALUE;
                     continue;
                 }
 
-                int surfaceY = world.getTopY(
-                        Heightmap.Type.WORLD_SURFACE, worldX, worldZ) - 1;
+                int surfaceY = (int) (stored >> 32);
+                int color = (int) (long) stored;
                 if (surfaceY < world.getBottomY()) {
-                    image.setColor(pixelX, pixelZ, toAbgr(0x20252B));
+                    image.setColor(pixelX, pixelZ, toAbgr(color));
                     previousHeight = Integer.MIN_VALUE;
                     continue;
                 }
 
-                BlockPos surfacePosition = new BlockPos(worldX, surfaceY, worldZ);
-                BlockState state = world.getBlockState(surfacePosition);
-                MapColor mapColor = state.getMapColor(world, surfacePosition);
-
                 MapColor.Brightness brightness = MapColor.Brightness.NORMAL;
                 if (previousHeight != Integer.MIN_VALUE) {
                     int heightDelta = surfaceY - previousHeight;
-                    if (heightDelta > 1) {
-                        brightness = MapColor.Brightness.HIGH;
-                    } else if (heightDelta < -1) {
-                        brightness = MapColor.Brightness.LOW;
-                    }
+                    if (heightDelta > 1) brightness = MapColor.Brightness.HIGH;
+                    else if (heightDelta < -1) brightness = MapColor.Brightness.LOW;
                 }
-
-                image.setColor(pixelX, pixelZ,
-                        toAbgr(mapColor.getRenderColor(brightness)));
+                int red = (color >>> 16) & 255;
+                int green = (color >>> 8) & 255;
+                int blue = color & 255;
+                float shade = brightness == MapColor.Brightness.HIGH ? 1.15F
+                        : brightness == MapColor.Brightness.LOW ? 0.85F : 1.0F;
+                color = (color & 0xFF000000) | (Math.min(255, Math.round(red * shade)) << 16)
+                        | (Math.min(255, Math.round(green * shade)) << 8)
+                        | Math.min(255, Math.round(blue * shade));
+                image.setColor(pixelX, pixelZ, toAbgr(color));
                 previousHeight = surfaceY;
             }
         }
@@ -297,6 +345,67 @@ public final class Minimap119 extends LegacyModule {
         }
     }
 
+
+
+    private void loadExploration() {
+        explorationDirty = false;
+        explorationReadOnly = false;
+        explorationSaveTicks = 0;
+        if (activeWorldKey == null) return;
+        Path file = explorationFile();
+        if (!Files.isRegularFile(file)) return;
+        try (DataInputStream input = new DataInputStream(new GZIPInputStream(Files.newInputStream(file)))) {
+            if (input.readInt() != EXPLORATION_MAGIC) throw new IOException("Invalid explored map signature");
+            int schema = input.readInt();
+            String storedWorld = input.readUTF();
+            if (schema != EXPLORATION_SCHEMA || !activeWorldKey.equals(storedWorld)) {
+                explorationReadOnly = true;
+                ChaosClient119.LOGGER.warn("Unsupported or mismatched explored map; preserving {}", file);
+                return;
+            }
+            int count = input.readInt();
+            if (count < 0 || count > MAX_EXPLORED_PIXELS) throw new IOException("Invalid explored pixel count");
+            for (int i = 0; i < count; i++) exploredPixels.put(input.readLong(), input.readLong());
+        } catch (Exception exception) {
+            exploredPixels.clear();
+            explorationReadOnly = true;
+            ChaosClient119.LOGGER.warn("Could not read explored map; preserving {}", file, exception);
+        }
+    }
+
+    private void saveExploration() {
+        if (activeWorldKey == null || !explorationDirty || explorationReadOnly) return;
+        Path file = explorationFile();
+        Path temp = file.resolveSibling(file.getFileName() + ".tmp");
+        try {
+            Files.createDirectories(file.getParent());
+            try (DataOutputStream output = new DataOutputStream(new GZIPOutputStream(Files.newOutputStream(temp)))) {
+                output.writeInt(EXPLORATION_MAGIC);
+                output.writeInt(EXPLORATION_SCHEMA);
+                output.writeUTF(activeWorldKey);
+                output.writeInt(exploredPixels.size());
+                for (Map.Entry<Long, Long> entry : exploredPixels.entrySet()) {
+                    output.writeLong(entry.getKey());
+                    output.writeLong(entry.getValue());
+                }
+            }
+            try {
+                Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (IOException unsupportedAtomicMove) {
+                Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+            explorationDirty = false;
+            explorationSaveTicks = 0;
+        } catch (IOException exception) {
+            ChaosClient119.LOGGER.warn("Could not save explored map", exception);
+        }
+    }
+
+    private Path explorationFile() {
+        String fileName = UUID.nameUUIDFromBytes(activeWorldKey.getBytes(StandardCharsets.UTF_8))
+                .toString() + ".dat.gz";
+        return EXPLORATION_DIRECTORY.resolve(fileName);
+    }
 
     public static void addWaypoint(MinecraftClient client) {
         if (instance == null || client.player == null || client.world == null) return;
