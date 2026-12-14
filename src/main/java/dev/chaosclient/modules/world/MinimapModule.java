@@ -132,7 +132,7 @@ public final class MinimapModule extends ClientModule {
 
         texture.upload();
         lastLevel = level;
-        lastCenter = playerPosition.immutable();
+        lastCenter = playerPosition;
     }
 
     private void ensureTexture(Minecraft client) {
