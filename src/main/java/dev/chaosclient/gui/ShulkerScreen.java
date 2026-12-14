@@ -287,7 +287,9 @@ public final class ShulkerScreen extends Screen {
     }
 
     private int inventorySlotToMenuSlot(int inventorySlot) {
-        return inventorySlot < 9 ? inventorySlot + 36 : inventorySlot;
+        if (inventorySlot < 9) return inventorySlot + 36;
+        if (inventorySlot == 40) return 45;
+        return inventorySlot;
     }
 
     @Override
