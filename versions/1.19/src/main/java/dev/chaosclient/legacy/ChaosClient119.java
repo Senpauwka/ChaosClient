@@ -16,6 +16,8 @@ import dev.chaosclient.legacy.modules.ShulkerPeek119;
 import dev.chaosclient.legacy.modules.WallCling119;
 import dev.chaosclient.legacy.modules.MomentumRoll119;
 import dev.chaosclient.legacy.modules.Scaffold119;
+import dev.chaosclient.legacy.modules.TriggerBot119;
+import dev.chaosclient.legacy.modules.ProjectileAim119;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -45,6 +47,8 @@ public final class ChaosClient119 implements ClientModInitializer {
     private static KeyBinding toggleScaffold;
     private static KeyBinding toggleAutoShield;
     private static KeyBinding sendChatMacro;
+    private static KeyBinding toggleTriggerBot;
+    private static KeyBinding toggleProjectileAim;
 
     @Override
     public void onInitializeClient() {
@@ -60,6 +64,8 @@ public final class ChaosClient119 implements ClientModInitializer {
         MODULES.register(new MomentumRoll119());
         MODULES.register(new Scaffold119());
         MODULES.register(new AutoShield119());
+        MODULES.register(new TriggerBot119());
+        MODULES.register(new ProjectileAim119());
         LegacyConfig119.load(MODULES);
 
         openMenu = registerKey("key.chaosclient.open_gui", GLFW.GLFW_KEY_RIGHT_SHIFT);
@@ -75,6 +81,8 @@ public final class ChaosClient119 implements ClientModInitializer {
         toggleScaffold = registerKey("key.chaosclient.toggle_scaffold", GLFW.GLFW_KEY_G);
         toggleAutoShield = registerKey("key.chaosclient.toggle_autoshield", GLFW.GLFW_KEY_J);
         sendChatMacro = registerKey("key.chaosclient.send_chatmacro", GLFW.GLFW_KEY_H);
+        toggleTriggerBot = registerKey("key.chaosclient.toggle_triggerbot", GLFW.GLFW_KEY_K);
+        toggleProjectileAim = registerKey("key.chaosclient.toggle_projectileaim", GLFW.GLFW_KEY_L);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.wasPressed()) {
@@ -91,6 +99,8 @@ public final class ChaosClient119 implements ClientModInitializer {
             while (toggleWallCling.wasPressed()) toggleModule("WallCling");
             while (toggleScaffold.wasPressed()) toggleModule("Scaffold");
             while (toggleAutoShield.wasPressed()) toggleModule("AutoShield");
+            while (toggleTriggerBot.wasPressed()) toggleModule("TriggerBot");
+            while (toggleProjectileAim.wasPressed()) toggleModule("ProjectileAim");
             while (performMomentumRoll.wasPressed()) {
                 LegacyModule roll = MODULES.get("MomentumRoll");
                 if (roll instanceof MomentumRoll119 momentumRoll) {
