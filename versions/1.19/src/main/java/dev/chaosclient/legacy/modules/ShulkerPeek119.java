@@ -32,7 +32,8 @@ public final class ShulkerPeek119 extends LegacyModule {
         if (!isShulker(shulker)) return;
 
         int x = client.getWindow().getScaledWidth() - PANEL_WIDTH - 8;
-        renderPreview(client, matrices, shulker, x, 8, -1, -1);
+        int y = Math.min(150, client.getWindow().getScaledHeight() - PANEL_HEIGHT - 4);
+        renderPreview(client, matrices, shulker, x, Math.max(8, y), -1, -1);
     }
 
     public void renderHovered(
