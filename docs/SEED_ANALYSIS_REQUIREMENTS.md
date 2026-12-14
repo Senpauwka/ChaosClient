@@ -15,7 +15,7 @@ This is a reference for behavior and compatibility, not permission to copy sourc
 - Persist observations only in the user's local version-scoped config directory, separated by world/server and dimension.
 - Provide clear controls to clear or export the local observation set.
 
-## Version compatibility
+## Version compatibility\n\nCurrent upstream compatibility findings and clean-room research notes are maintained in [`SEED_ANALYSIS_RESEARCH.md`](SEED_ANALYSIS_RESEARCH.md). As of 14 December 2026, the upstream version table lists 1.19–1.19.2 and 26.1–26.1.2 lines, but does not list 26.4. This does not block our independent implementation, but it means 26.4 constants and fixtures must be verified separately.
 
 SeedCrackerX's official version table lists a 1.19–1.19.2 release line and a 26.1–26.1.2 release line. These are useful compatibility references for our exact targets, but they do not prove that the Chaos Client implementation is compatible. Every target must use its own verified world-generation constants and tests.
 
