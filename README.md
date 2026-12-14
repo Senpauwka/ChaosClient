@@ -29,7 +29,7 @@ The 26.1.2 codebase contains a modular client foundation and these registered mo
 
 The repository also contains the client GUI, settings screens, module settings, RU/EN language resources, and shulker interaction UI.
 
-The 1.19.0 branch now has its own starter module manager, AutoSprint, AutoJump, Coordinates and Direction modules, a compact control screen, and JSON persistence for module enabled states. These are early port components, not a feature-complete parity release.
+The 1.19.0 branch now includes its own module manager and menu, the ported starter modules, Freecam, InvMove-style movement, persistent configuration, and a color-coded container tracker with per-world observation history. These are active port components; runtime validation remains open.
 
 ## What we are building toward
 
@@ -47,7 +47,7 @@ Feature parity is the goal—not a promise that incompatible Minecraft internals
 
 The legacy target means **Minecraft 1.19.0**. It does not mean 1.19.1 or 1.19.2.
 
-The isolated project currently pins Minecraft 1.19, Yarn 1.19+build.4, Fabric Loader 0.14.9, Fabric API 0.58.0+1.19, and Java 17. The current port includes a starter menu and modules; its latest changes still require a fresh CI build and in-game validation.
+The isolated project pins Minecraft 1.19, Yarn 1.19+build.4, Fabric Loader 0.14.9, Fabric API 0.58.0+1.19, and Java 17. The latest container-tracker build passed GitHub Actions CI; exact-version launch and in-game behavior still require validation.
 
 ### OptiFine / Legacy Launcher plan
 
@@ -72,7 +72,7 @@ The feature is based on the publicly documented behavior of [InvMove](https://gi
 - No release JAR will be described as ready until the artifact is built and its target launch and feature tests are checked.
 - OptiFine/OptiFabric compatibility, multiplayer behavior, Freecam recovery, InvMove-style screen handling, and settings persistence require separate runtime tests.
 
-**Current verification status:** initial 1.19.0 scaffold build — passed in CI. The newer module/menu/config changes — awaiting fresh CI confirmation. In-game launch, OptiFine/OptiFabric integration, and feature behavior — not yet verified.
+**Current verification status:** latest 1.19.0 container-tracker build — passed in CI (run 49318162118, commit 0a0bbed; later safety refinements are being rebuilt). Runtime launch, Freecam behavior, container classification, InvMove behavior, settings persistence, and OptiFine/OptiFabric integration — not yet verified.
 
 ## Roadmap
 
