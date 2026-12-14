@@ -7,6 +7,7 @@ import dev.chaosclient.legacy.gui.ChaosScreen119;
 import dev.chaosclient.legacy.modules.AutoJump119;
 import dev.chaosclient.legacy.modules.AutoSprint119;
 import dev.chaosclient.legacy.modules.AutoTool119;
+import dev.chaosclient.legacy.modules.ChatMacro119;
 import dev.chaosclient.legacy.modules.WaterWalk119;
 import dev.chaosclient.legacy.modules.Coordinates119;
 import dev.chaosclient.legacy.modules.Direction119;
@@ -35,6 +36,7 @@ public final class ChaosClient119 implements ClientModInitializer {
     private static KeyBinding toggleAutoTool;
     private static KeyBinding toggleWaterWalk;
     private static KeyBinding toggleShulkerPeek;
+    private static KeyBinding sendChatMacro;
 
     @Override
     public void onInitializeClient() {
@@ -45,6 +47,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         MODULES.register(new AutoTool119());
         MODULES.register(new WaterWalk119());
         MODULES.register(new ShulkerPeek119());
+        MODULES.register(new ChatMacro119());
         LegacyConfig119.load(MODULES);
 
         openMenu = registerKey("key.chaosclient.open_gui", GLFW.GLFW_KEY_RIGHT_SHIFT);
@@ -55,6 +58,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         toggleAutoTool = registerKey("key.chaosclient.toggle_autotool", GLFW.GLFW_KEY_O);
         toggleWaterWalk = registerKey("key.chaosclient.toggle_waterwalk", GLFW.GLFW_KEY_U);
         toggleShulkerPeek = registerKey("key.chaosclient.toggle_shulkerpeek", GLFW.GLFW_KEY_P);
+        sendChatMacro = registerKey("key.chaosclient.send_chatmacro", GLFW.GLFW_KEY_H);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.wasPressed()) {
@@ -68,6 +72,12 @@ public final class ChaosClient119 implements ClientModInitializer {
             while (toggleAutoTool.wasPressed()) toggleModule("AutoTool");
             while (toggleWaterWalk.wasPressed()) toggleModule("WaterWalk");
             while (toggleShulkerPeek.wasPressed()) toggleModule("ShulkerPeek");
+            while (sendChatMacro.wasPressed()) {
+                LegacyModule macro = MODULES.get("ChatMacro");
+                if (macro instanceof ChatMacro119 chatMacro) {
+                    chatMacro.sendNextMessage(client);
+                }
+            }
             MODULES.tick(client);
         });
 
