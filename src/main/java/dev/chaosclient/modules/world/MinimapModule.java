@@ -74,6 +74,16 @@ public final class MinimapModule extends ClientModule {
     public MinimapModule() {
         super("Minimap", "Terrain minimap and fullscreen world map", ModuleCategory.WORLD);
         setEnabled(true);
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            saveWaypoints();
+            saveExploration();
+        });
+    }
+
+    @Override
+    protected void onDisable() {
+        saveWaypoints();
+        saveExploration();
     }
 
     @Override
@@ -84,6 +94,13 @@ public final class MinimapModule extends ClientModule {
     @Override
     protected void onTick(Minecraft client) {
         if (client.level == null || client.player == null) {
+            if (!activeWorldKey.isEmpty()) {
+                saveWaypoints();
+                saveExploration();
+                activeWorldKey = "";
+                waypoints.clear();
+                exploredPixels.clear();
+            }
             lastLevel = null;
             lastCenter = null;
             updateTicks = 0;
@@ -93,11 +110,17 @@ public final class MinimapModule extends ClientModule {
 
         String worldKey = worldKey(client);
         if (!worldKey.equals(activeWorldKey)) {
-            if (!activeWorldKey.isEmpty()) saveWaypoints();
+            if (!activeWorldKey.isEmpty()) {
+                saveWaypoints();
+                saveExploration();
+            }
             waypoints.clear();
+            exploredPixels.clear();
             activeWorldKey = worldKey;
             loadWaypoints();
+            loadExploration();
         }
+        if (explorationDirty && ++explorationSaveTicks >= 100) saveExploration();
         BlockPos playerPosition = client.player.blockPosition();
         boolean playerMoved = lastCenter == null || !lastCenter.equals(playerPosition);
         boolean worldChanged = client.level != lastLevel;
