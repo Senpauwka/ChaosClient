@@ -6,14 +6,14 @@ Chaos Client is a Fabric-based client-side project focused on modular gameplay t
 
 > The project is expanding into an isolated multi-version codebase. Each Minecraft target has its own build and compatibility boundary. A feature is not considered delivered until its target artifact builds and the relevant in-game behavior is tested.
 
-**Documentation:** [Русская версия](README_RU.md) · [Compatibility matrix](docs/MULTIVERSION_COMPATIBILITY.md)
+**Documentation:** [Русская версия](README_RU.md) · [Compatibility matrix](docs/MULTIVERSION_COMPATIBILITY.md) · [Feature requirements](docs/FEATURE_REQUIREMENTS.md)
 
 ## Project direction
 
 | Target | Role | Current state |
 |---|---|---|
 | **Minecraft 26.1.2** | Existing baseline | Current mainline project; existing module/UI code is the behavior baseline to preserve |
-| **Minecraft 1.19.0** | Legacy Launcher + OptiFine | Isolated Fabric scaffold exists on work/multiversion-foundation; first CI build passed; feature port and runtime validation remain |
+| **Minecraft 1.19.0** | Legacy Launcher + OptiFine | Isolated Fabric project on work/multiversion-foundation; bootstrap CI passed; starter modules, menu and persistent module-state storage are now in the port; runtime validation remains |
 | **Minecraft 26.4** | New-generation target | Planned separate target; compatibility and implementation are not yet validated |
 
 The existing 26.1.2 project is not being replaced. The 1.19.0 work is isolated under versions/1.19/. The 26.4 target will also be separate rather than forcing incompatible game APIs into one source set.
@@ -29,16 +29,17 @@ The 26.1.2 codebase contains a modular client foundation and these registered mo
 
 The repository also contains the client GUI, settings screens, module settings, RU/EN language resources, and shulker interaction UI.
 
-This describes code present in the repository. It does not claim that every feature has passed multiplayer, OptiFine, or cross-version runtime testing.
+The 1.19.0 branch now has its own starter module manager, AutoSprint, AutoJump, Coordinates and Direction modules, a compact control screen, and JSON persistence for module enabled states. These are early port components, not a feature-complete parity release.
 
 ## What we are building toward
 
 - Preserve and port existing modules, interface, settings, and localization.
-- **Freecam** with version-specific behavior and controls.
+- **Freecam** with version-specific behavior and a strict release test matrix: camera control, player-state restoration, death/respawn, dimension changes, disconnects, and recovery from unexpected exits.
+- **InvMove-style inventory movement** built natively into Chaos Client: movement while inventory/container screens are open, safe handling of text fields and pause screens, and no need to re-enable it every session.
 - **Minimap** plus a larger/fullscreen map view.
 - **Coordinates and compass** information that remains readable and configurable.
 - **Seed analysis** inspired by SeedCrackerX, subject to independent compatibility, implementation, and license review.
-- Consistent visual language and user-facing behavior across all targets wherever game APIs allow it.
+- Persistent settings: module states, keybinds, GUI preferences, and feature options must survive a full game restart.
 
 Feature parity is the goal—not a promise that incompatible Minecraft internals can be made identical. Any unavoidable differences will be documented.
 
@@ -46,7 +47,7 @@ Feature parity is the goal—not a promise that incompatible Minecraft internals
 
 The legacy target means **Minecraft 1.19.0**. It does not mean 1.19.1 or 1.19.2.
 
-The isolated project currently pins Minecraft 1.19, Yarn 1.19+build.4, Fabric Loader 0.14.9, Fabric API 0.58.0+1.19, and Java 17. Its current entrypoint only confirms initialization; the existing client modules have not yet been ported.
+The isolated project currently pins Minecraft 1.19, Yarn 1.19+build.4, Fabric Loader 0.14.9, Fabric API 0.58.0+1.19, and Java 17. The current port includes a starter menu and modules; its latest changes still require a fresh CI build and in-game validation.
 
 ### OptiFine / Legacy Launcher plan
 
@@ -58,26 +59,30 @@ The intended setup is a separate Legacy Launcher profile containing:
 
 A normal OptiFine profile is not automatically a Fabric profile. The combined profile must be assembled and tested separately. The existing user profile is to remain untouched. Sodium/Iris are not part of the OptiFine/OptiFabric stack.
 
+## InvMove reference and implementation boundary
+
+The feature is based on the publicly documented behavior of [InvMove](https://github.com/PieKing1215/InvMove): movement, jumping and sprinting inside inventories/screens, with careful key forwarding, per-screen rules, text-field protection, and optional background handling. InvMove is LGPL-3.0-only. Chaos Client will use it as a behavioral/architectural reference and implement a native feature; source code will not be copied or bundled without satisfying the license obligations. Inventory movement is client-side and may trigger server anti-cheat.
+
 ## Build and verification policy
 
 - Each target has its own dependency set and build workflow.
 - The 1.19.0 workflow is defined in .github/workflows/build-119.yml.
-- The initial 1.19.0 scaffold has passed GitHub Actions CI: Java 17 setup, Gradle build, and artifact upload all completed successfully.
-- The resulting artifact is a bootstrap JAR, not a feature-complete client.
+- The initial 1.19.0 bootstrap passed GitHub Actions CI; later feature-port commits require their own fresh build result.
 - A successful compilation alone does not prove that the mod works in-game.
-- No release JAR will be described as ready until the artifact is built and its target launch is checked.
-- OptiFine/OptiFabric compatibility, multiplayer behavior, and individual module behavior require their own tests.
+- No release JAR will be described as ready until the artifact is built and its target launch and feature tests are checked.
+- OptiFine/OptiFabric compatibility, multiplayer behavior, Freecam recovery, InvMove-style screen handling, and settings persistence require separate runtime tests.
 
-**Current verification status:** 1.19.0 scaffold build — passed in CI. In-game launch, OptiFine/OptiFabric integration, and feature behavior — not yet verified.
+**Current verification status:** initial 1.19.0 scaffold build — passed in CI. The newer module/menu/config changes — awaiting fresh CI confirmation. In-game launch, OptiFine/OptiFabric integration, and feature behavior — not yet verified.
 
 ## Roadmap
 
-1. **Foundation — CI build passed:** keep 26.1.2 intact; isolate 1.19.0 and pin exact target dependencies.
-2. **Core port:** bring over module contracts, settings, translations, keybinds, and client interface using 1.19-specific APIs.
-3. **Legacy integration:** validate a separate Fabric + OptiFabric + OptiFine 1.19.0 profile in Legacy Launcher.
-4. **Feature expansion:** implement and test Freecam, minimap/fullscreen map, and seed analysis.
-5. **Third target:** create the isolated 26.4 build after confirming its official toolchain and dependency compatibility.
-6. **Release discipline:** publish separately named artifacts only after target-specific build and runtime checks.
+1. **Foundation — initial CI build passed:** keep 26.1.2 intact; isolate 1.19.0 and pin exact target dependencies.
+2. **Core port:** bring over module contracts, settings, translations, keybinds, and client interface using 1.19-specific APIs; preserve settings across restarts.
+3. **Inventory movement:** implement the InvMove-style native feature, enabled by default, with safe screen/key rules.
+4. **Legacy integration:** validate a separate Fabric + OptiFabric + OptiFine 1.19.0 profile in Legacy Launcher.
+5. **Feature expansion:** implement and test Freecam, minimap/fullscreen map, and seed analysis on each target.
+6. **Third target:** create the isolated 26.4 build after confirming its official toolchain and dependency compatibility.
+7. **Release discipline:** publish separately named artifacts only after target-specific build and runtime checks.
 
 ## Repository layout
 
@@ -86,7 +91,8 @@ A normal OptiFine profile is not automatically a Fabric profile. The combined pr
     ├── versions/
     │   └── 1.19/                    # Isolated Minecraft 1.19.0 project
     ├── docs/
-    │   └── MULTIVERSION_COMPATIBILITY.md
+    │   ├── MULTIVERSION_COMPATIBILITY.md
+    │   └── FEATURE_REQUIREMENTS.md
     └── .github/workflows/
         ├── build.yml
         ├── ci.yml
