@@ -19,6 +19,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class KeyboardInputMixin119 {
     @Shadow @Final private GameOptions settings;
 
+    private static Screen chaos$lastScreen;
+    private static boolean chaos$sneakingWhenScreenOpened;
+
     @Inject(method = "tick", at = @At("TAIL"))
     private void chaos$allowMovementInContainers(boolean slowDown, float slowDownFactor,
                                                   CallbackInfo callbackInfo) {
@@ -31,7 +34,15 @@ public abstract class KeyboardInputMixin119 {
                 || !(screen instanceof HandledScreen<?>)
                 || screen.shouldPause()
                 || screen.getFocused() instanceof TextFieldWidget) {
+            chaos$lastScreen = null;
             return;
+        }
+
+        if (screen != chaos$lastScreen) {
+            chaos$lastScreen = screen;
+            // Capture the player's state at the moment this screen becomes active.
+            // We never forward a live Shift press into the inventory UI.
+            chaos$sneakingWhenScreenOpened = client.player.isSneaking();
         }
 
         Input input = (Input) (Object) this;
@@ -41,7 +52,6 @@ public abstract class KeyboardInputMixin119 {
         input.pressingRight = settings.rightKey.isPressed();
         input.jumping = settings.jumpKey.isPressed();
 
-        // Rebuild movement axes after vanilla has zeroed input for an open screen.
         input.movementForward = axis(input.pressingForward, input.pressingBack);
         input.movementSideways = axis(input.pressingLeft, input.pressingRight);
         if (slowDown) {
@@ -49,8 +59,8 @@ public abstract class KeyboardInputMixin119 {
             input.movementSideways *= slowDownFactor;
         }
 
-        // Sneak is intentionally not forwarded: Shift-clicking must remain safe by default.
-        input.sneaking = false;
+        input.sneaking = LegacyConfig119.getInventoryMovementSneakMode()
+                == LegacyConfig119.SneakMode.MAINTAIN && chaos$sneakingWhenScreenOpened;
     }
 
     private static float axis(boolean positive, boolean negative) {
