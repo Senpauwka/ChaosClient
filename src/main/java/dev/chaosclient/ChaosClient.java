@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import dev.chaosclient.core.ClientModule;
 import dev.chaosclient.core.ModuleManager;
 import dev.chaosclient.gui.ChaosScreen;
+import dev.chaosclient.gui.MapScreen;
 import dev.chaosclient.gui.ClientPreferences;
 import dev.chaosclient.gui.ShulkerScreen;
 import dev.chaosclient.mixin.client.AbstractContainerScreenAccessor;
@@ -19,6 +20,7 @@ import dev.chaosclient.modules.player.ChatMacroModule;
 import dev.chaosclient.modules.world.AutoToolModule;
 import dev.chaosclient.modules.world.CoordinatesModule;
 import dev.chaosclient.modules.world.DirectionModule;
+import dev.chaosclient.modules.world.MinimapModule;
 import dev.chaosclient.modules.world.ScaffoldModule;
 import dev.chaosclient.modules.world.ShulkerPeekModule;
 import net.fabricmc.api.ClientModInitializer;
@@ -52,6 +54,7 @@ public final class ChaosClient implements ClientModInitializer {
     private static KeyMapping performMomentumRollKey;
     private static KeyMapping toggleShulkerPeekKey;
     private static KeyMapping openShulkerKey;
+    private static KeyMapping openMapKey;
 
     private static void useShulkerFromHotbar(Minecraft client, int slot) {
         var player = client.player;
@@ -84,6 +87,9 @@ public final class ChaosClient implements ClientModInitializer {
         MODULES.register(new AutoToolModule());
         MODULES.register(new ShulkerPeekModule());
         MODULES.register(new ChatMacroModule());
+        MinimapModule minimap = new MinimapModule();
+        minimap.setEnabled(ClientPreferences.isMinimapEnabled());
+        MODULES.register(minimap);
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
@@ -152,6 +158,13 @@ public final class ChaosClient implements ClientModInitializer {
                 category
         ));
 
+        openMapKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.open_map",
+                InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_F8,
+                category
+        ));
+
         sendChatMacroKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.send_chat_macro",
                 InputConstants.Type.KEYSYM,
@@ -187,6 +200,11 @@ public final class ChaosClient implements ClientModInitializer {
                             graphics.text(client.font, direction, 6, y, 0xFFE53945, true);
                         }
                     }
+
+                    ClientModule minimapModule = MODULES.getModule("Minimap");
+                    if (minimapModule instanceof MinimapModule minimap && minimap.isEnabled()) {
+                        minimap.renderHud(graphics, client);
+                    }
                 }
         );
 
@@ -195,6 +213,16 @@ public final class ChaosClient implements ClientModInitializer {
                 if (client.screen == null) {
                     client.setScreen(new ChaosScreen());
                 } else if (client.screen instanceof ChaosScreen) {
+                    client.setScreen(null);
+                }
+            }
+
+            while (openMapKey.consumeClick()) {
+                ClientModule module = MODULES.getModule("Minimap");
+                if (client.screen == null && module instanceof MinimapModule minimap
+                        && minimap.isEnabled()) {
+                    client.setScreen(new MapScreen(minimap));
+                } else if (client.screen instanceof MapScreen) {
                     client.setScreen(null);
                 }
             }
