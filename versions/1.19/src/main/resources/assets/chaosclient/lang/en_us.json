@@ -14,5 +14,6 @@
   "key.chaosclient.toggle_autoshield": "Toggle AutoShield",
   "key.chaosclient.toggle_triggerbot": "Toggle TriggerBot",
   "key.chaosclient.toggle_projectileaim": "Toggle ProjectileAim",
+  "key.chaosclient.toggle_freecam": "Toggle Freecam",
   "key.chaosclient.send_chatmacro": "Send next ChatMacro line"
 }
