@@ -118,3 +118,22 @@ A feature is not complete because it compiles. Completion requires:
 3. behavior tests above;
 4. settings persistence test across a full game restart;
 5. regression test that existing modules and UI still work.
+
+
+## Shulker interaction features
+
+### ShulkerPeek
+- Show all 27 contents of a held shulker without placing/opening it.
+- Show a hover preview when the cursor is over a shulker in player inventory or a handled container screen.
+- Render correct slot indices from the target version's item data format; handle empty shulkers without a crash.
+- Suppress hover preview while the cursor is carrying an item.
+- Clamp the preview panel to screen bounds and preserve normal inventory interaction.
+- Module disable, cursor movement, and screen close must remove the preview immediately.
+
+### Shulker Access
+- Open a dedicated 27-slot contents/inventory view from a shulker item.
+- Survival mode is read-only unless explicit server-side support exists; never pretend a client-only packet can authorize survival transfers.
+- Creative transfers must preserve item counts and stack data, map player inventory slots correctly, and reject self-insertion and nested shulkers.
+- Handle full containers, full player inventory, stale/moved shulker items, and world disconnect safely.
+- Keep the 1.19 NBT implementation and 26.1.2 data-component implementation separate.
+- Validate each target independently with its own ShulkerPeek and Shulker Access runtime checklists.
