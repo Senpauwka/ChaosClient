@@ -23,7 +23,7 @@ public final class LegacyConfig119 {
         MAINTAIN
     }
 
-    private static final int SCHEMA_VERSION = 2;
+    private static final int SCHEMA_VERSION = 3;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir()
             .resolve("chaosclient").resolve("settings-1.19.json");
@@ -31,6 +31,7 @@ public final class LegacyConfig119 {
     private static boolean inventoryMovementEnabled = true;
     private static SneakMode inventoryMovementSneakMode = SneakMode.OFF;
     private static boolean inventoryMovementAllowModdedScreens;
+    private static boolean inventoryMovementHideBackgroundTint;
     private static boolean preserveExistingFile;
 
     private LegacyConfig119() {
@@ -91,6 +92,11 @@ public final class LegacyConfig119 {
                         && moddedScreens.getAsJsonPrimitive().isBoolean()) {
                     inventoryMovementAllowModdedScreens = moddedScreens.getAsBoolean();
                 }
+                JsonElement hideBackground = features.get("inventoryMovementHideBackgroundTint");
+                if (hideBackground != null && hideBackground.isJsonPrimitive()
+                        && hideBackground.getAsJsonPrimitive().isBoolean()) {
+                    inventoryMovementHideBackgroundTint = hideBackground.getAsBoolean();
+                }
             }
 
             if (savedSchema < SCHEMA_VERSION) {
@@ -113,6 +119,10 @@ public final class LegacyConfig119 {
 
     public static boolean isInventoryMovementAllowModdedScreens() {
         return inventoryMovementAllowModdedScreens;
+    }
+
+    public static boolean isInventoryMovementHideBackgroundTint() {
+        return inventoryMovementHideBackgroundTint;
     }
 
     public static boolean isInventoryMovementAllowedOn(Screen screen) {
@@ -142,6 +152,12 @@ public final class LegacyConfig119 {
         save(modules);
     }
 
+    public static void setInventoryMovementHideBackgroundTint(
+            boolean hidden, LegacyModuleManager modules) {
+        inventoryMovementHideBackgroundTint = hidden;
+        save(modules);
+    }
+
     public static void save(LegacyModuleManager modules) {
         if (preserveExistingFile) {
             return;
@@ -163,6 +179,7 @@ public final class LegacyConfig119 {
             features.addProperty("inventoryMovementEnabled", inventoryMovementEnabled);
             features.addProperty("inventoryMovementSneakMode", inventoryMovementSneakMode.name());
             features.addProperty("inventoryMovementAllowModdedScreens", inventoryMovementAllowModdedScreens);
+            features.addProperty("inventoryMovementHideBackgroundTint", inventoryMovementHideBackgroundTint);
             root.add("features", features);
 
             Files.writeString(temporaryFile, GSON.toJson(root), StandardCharsets.UTF_8);
