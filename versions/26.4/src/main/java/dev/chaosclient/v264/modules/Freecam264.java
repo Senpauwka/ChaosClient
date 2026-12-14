@@ -30,7 +30,7 @@ public final class Freecam264 extends ClientModule264 {
         }
 
         LocalPlayer player = client.player;
-        LivingEntity detachedCamera = EntityType.MANNEQUIN.create(
+        LivingEntity detachedCamera = EntityType.BAT.create(
                 client.level, EntitySpawnReason.LOAD);
         if (detachedCamera == null) {
             setEnabled(false);
