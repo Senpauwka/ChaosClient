@@ -10,5 +10,6 @@
   "key.chaosclient.toggle_shulkerpeek": "Toggle ShulkerPeek",
   "key.chaosclient.toggle_wallcling": "Toggle WallCling",
   "key.chaosclient.momentum_roll": "Perform Momentum Roll",
+  "key.chaosclient.toggle_scaffold": "Toggle Scaffold",
   "key.chaosclient.send_chatmacro": "Send next ChatMacro line"
 }
