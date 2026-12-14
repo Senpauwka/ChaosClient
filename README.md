@@ -6,7 +6,7 @@ Chaos Client is a Fabric-based client-side project focused on modular gameplay t
 
 > The project is expanding into an isolated multi-version codebase. Each Minecraft target has its own build and compatibility boundary. A feature is not considered delivered until its target artifact builds and the relevant in-game behavior is tested.
 
-**Documentation:** [Русская версия](README_RU.md) · [Compatibility matrix](docs/MULTIVERSION_COMPATIBILITY.md) · [Feature requirements](docs/FEATURE_REQUIREMENTS.md)
+**Documentation:** [Русская версия](README_RU.md) · [Compatibility matrix](docs/MULTIVERSION_COMPATIBILITY.md) · [Feature requirements](docs/FEATURE_REQUIREMENTS.md) · [Freecam 1.19 test plan](docs/FREECAM_119_TEST_PLAN.md) · [Container tracker test plan](docs/CONTAINER_TRACKER_119_TEST_PLAN.md)
 
 ## Project direction
 
@@ -72,7 +72,7 @@ The feature is based on the publicly documented behavior of [InvMove](https://gi
 - No release JAR will be described as ready until the artifact is built and its target launch and feature tests are checked.
 - OptiFine/OptiFabric compatibility, multiplayer behavior, Freecam recovery, InvMove-style screen handling, and settings persistence require separate runtime tests.
 
-**Current verification status:** latest 1.19.0 container-tracker build — passed in CI (run 49318162118, commit 0a0bbed; later safety refinements are being rebuilt). Runtime launch, Freecam behavior, container classification, InvMove behavior, settings persistence, and OptiFine/OptiFabric integration — not yet verified.
+**Current verification status:** latest 1.19.0 build — passed in CI (run 49320379407, commit a5f7faf; artifact SHA-256 `4b47949bcae881868bc2603fd17e51e0ad9d77f4fcd15b76b5386fc5068d8d2a`). Runtime launch, Freecam behavior, container classification, InvMove behavior, settings persistence, and OptiFine/OptiFabric integration — not yet verified. Runtime checklists: [Freecam](docs/FREECAM_119_TEST_PLAN.md) · [Container tracker](docs/CONTAINER_TRACKER_119_TEST_PLAN.md).
 
 ## Roadmap
 
