@@ -92,6 +92,7 @@ public final class FreecamModule extends ClientModule {
                 && !player.isSpectator()
                 && !player.isPassenger()
                 && !player.isInWater()
+                && !player.isInLava()
                 && !player.isFallFlying()
                 && !player.isUsingItem();
     }
