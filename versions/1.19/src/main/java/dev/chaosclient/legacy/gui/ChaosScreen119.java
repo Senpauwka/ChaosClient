@@ -14,6 +14,7 @@ public final class ChaosScreen119 extends Screen {
     private ButtonWidget coordinatesButton;
     private ButtonWidget directionButton;
     private ButtonWidget inventoryMovementButton;
+    private ButtonWidget sneakModeButton;
 
     public ChaosScreen119() {
         super(Text.literal("Chaos Client"));
@@ -22,24 +23,29 @@ public final class ChaosScreen119 extends Screen {
     @Override
     protected void init() {
         int left = width / 2 - 100;
-        int top = height / 2 - 66;
+        int top = height / 2 - 78;
 
         sprintButton = addDrawableChild(new ButtonWidget(left, top, 200, 20,
                 label("AutoSprint"), button -> toggle("AutoSprint")));
-        jumpButton = addDrawableChild(new ButtonWidget(left, top + 24, 200, 20,
+        jumpButton = addDrawableChild(new ButtonWidget(left, top + 23, 200, 20,
                 label("AutoJump"), button -> toggle("AutoJump")));
-        coordinatesButton = addDrawableChild(new ButtonWidget(left, top + 48, 200, 20,
+        coordinatesButton = addDrawableChild(new ButtonWidget(left, top + 46, 200, 20,
                 label("Coordinates"), button -> toggle("Coordinates")));
-        directionButton = addDrawableChild(new ButtonWidget(left, top + 72, 200, 20,
+        directionButton = addDrawableChild(new ButtonWidget(left, top + 69, 200, 20,
                 label("Direction"), button -> toggle("Direction")));
-        inventoryMovementButton = addDrawableChild(new ButtonWidget(left, top + 96, 200, 20,
+        inventoryMovementButton = addDrawableChild(new ButtonWidget(left, top + 92, 200, 20,
                 inventoryMovementLabel(), button -> {
                     LegacyConfig119.setInventoryMovementEnabled(
                             !LegacyConfig119.isInventoryMovementEnabled(), ChaosClient119.MODULES);
                     refreshLabels();
                 }));
+        sneakModeButton = addDrawableChild(new ButtonWidget(left, top + 115, 200, 20,
+                sneakModeLabel(), button -> {
+                    LegacyConfig119.cycleInventoryMovementSneakMode(ChaosClient119.MODULES);
+                    refreshLabels();
+                }));
 
-        addDrawableChild(new ButtonWidget(left, top + 128, 200, 20,
+        addDrawableChild(new ButtonWidget(left, top + 146, 200, 20,
                 Text.literal("Done"), button -> close()));
     }
 
@@ -59,21 +65,27 @@ public final class ChaosScreen119 extends Screen {
                 + (LegacyConfig119.isInventoryMovementEnabled() ? "ON" : "OFF"));
     }
 
+    private Text sneakModeLabel() {
+        return Text.literal("Inventory Sneak: "
+                + LegacyConfig119.getInventoryMovementSneakMode().name());
+    }
+
     private void refreshLabels() {
         sprintButton.setMessage(label("AutoSprint"));
         jumpButton.setMessage(label("AutoJump"));
         coordinatesButton.setMessage(label("Coordinates"));
         directionButton.setMessage(label("Direction"));
         inventoryMovementButton.setMessage(inventoryMovementLabel());
+        sneakModeButton.setMessage(sneakModeLabel());
     }
 
     @Override
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         renderBackground(matrices);
         drawCenteredTextWithShadow(matrices, textRenderer,
-                Text.literal("CHAOS CLIENT").asOrderedText(), width / 2, height / 2 - 100, 0xFFFF4655);
+                Text.literal("CHAOS CLIENT").asOrderedText(), width / 2, height / 2 - 112, 0xFFFF4655);
         drawCenteredTextWithShadow(matrices, textRenderer,
-                Text.literal("Minecraft 1.19.0  |  Right Shift").asOrderedText(), width / 2, height / 2 - 84, 0xFFB8B8B8);
+                Text.literal("Minecraft 1.19.0  |  Right Shift").asOrderedText(), width / 2, height / 2 - 96, 0xFFB8B8B8);
         super.render(matrices, mouseX, mouseY, delta);
     }
 
