@@ -6,7 +6,7 @@ Chaos Client is a Fabric-based client-side project focused on modular gameplay t
 
 > The project is expanding into an isolated multi-version codebase. Each Minecraft target has its own build and compatibility boundary. A feature is not considered delivered until its target artifact builds and the relevant in-game behavior is tested.
 
-**Documentation:** [Русская версия](README_RU.md) · [Compatibility matrix](docs/MULTIVERSION_COMPATIBILITY.md) · [Feature requirements](docs/FEATURE_REQUIREMENTS.md) · [Seed analysis requirements](docs/SEED_ANALYSIS_REQUIREMENTS.md) · [Freecam 1.19 test plan](docs/FREECAM_119_TEST_PLAN.md) · [Container tracker test plan](docs/CONTAINER_TRACKER_119_TEST_PLAN.md) · [Minimap 1.19 test plan](docs/MINIMAP_119_TEST_PLAN.md) · [Minimap 26.1.2 test plan](docs/MINIMAP_2612_TEST_PLAN.md) · [Freecam 26.1.2 test plan](docs/FREECAM_2612_TEST_PLAN.md) · [InvMove 26.1.2 test plan](docs/INVMOVE_2612_TEST_PLAN.md) · [Container tracker 26.1.2 test plan](docs/CONTAINER_TRACKER_2612_TEST_PLAN.md)
+**Documentation:** [Русская версия](README_RU.md) · [Compatibility matrix](docs/MULTIVERSION_COMPATIBILITY.md) · [Feature requirements](docs/FEATURE_REQUIREMENTS.md) · [Seed analysis requirements](docs/SEED_ANALYSIS_REQUIREMENTS.md) · [26.4 porting plan](docs/26.4_PORTING_PLAN.md) · [Freecam 1.19 test plan](docs/FREECAM_119_TEST_PLAN.md) · [Container tracker test plan](docs/CONTAINER_TRACKER_119_TEST_PLAN.md) · [Minimap 1.19 test plan](docs/MINIMAP_119_TEST_PLAN.md) · [Minimap 26.1.2 test plan](docs/MINIMAP_2612_TEST_PLAN.md) · [Freecam 26.1.2 test plan](docs/FREECAM_2612_TEST_PLAN.md) · [InvMove 1.19 test plan](docs/INVMOVE_119_TEST_PLAN.md) · [InvMove 26.1.2 test plan](docs/INVMOVE_2612_TEST_PLAN.md) · [Shulker Access 1.19 test plan](docs/SHULKER_ACCESS_119_TEST_PLAN.md) · [Container tracker 26.1.2 test plan](docs/CONTAINER_TRACKER_2612_TEST_PLAN.md)
 
 ## Project direction
 
@@ -14,9 +14,9 @@ Chaos Client is a Fabric-based client-side project focused on modular gameplay t
 |---|---|---|
 | **Minecraft 26.1.2** | Existing baseline | Mainline remains untouched; Freecam, minimap/fullscreen map, InvMove-style movement, and container tracker are implemented on the isolated work branch and pass CI, runtime validation remains |
 | **Minecraft 1.19.0** | Legacy Launcher + OptiFine | Isolated Fabric project; modules/menu, Freecam, InvMove-style movement, persistent settings, container tracker, and first minimap/fullscreen map prototype are implemented; latest CI passed, runtime validation remains |
-| **Minecraft 26.4** | New-generation target | Planned separate target; compatibility and implementation are not yet validated |
+| **Minecraft 26.4** | New-generation target | Isolated Fabric bootstrap and dedicated CI workflow created; feature ports have not started |
 
-The existing 26.1.2 project is not being replaced. The 1.19.0 work is isolated under versions/1.19/. The 26.4 target will also be separate rather than forcing incompatible game APIs into one source set.
+The existing 26.1.2 project is not being replaced. The 1.19.0 work is isolated under versions/1.19/. The 26.4 target is also separate rather than forcing incompatible game APIs into one source set.
 
 ## What exists today
 
@@ -27,9 +27,9 @@ The 26.1.2 codebase contains a modular client foundation and these registered mo
 - **Player:** Chat Macro, Freecam.
 - **World:** Coordinates, Direction, Scaffold, Auto Tool, Shulker Peek, Minimap, Container Tracker.
 
-InvMove-style inventory movement is integrated into Movement settings (enabled by default, with screen/text-field safeguards). The repository also contains the client GUI, settings screens, RU/EN language resources, and shulker interaction UI.
+InvMove-style inventory movement is integrated into Movement settings (enabled by default, with screen/text-field safeguards). The repository also contains the client GUI, settings screens, RU/EN language resources, and Shulker Access UI for viewing/transferring items from shulkers.
 
-The 1.19.0 branch now includes its own module manager and menu, ported modules, Freecam, InvMove-style movement, persistent configuration, a color-coded container tracker with per-world observation history, and a first minimap/fullscreen map with zoom and panning. On the isolated work branch, 26.1.2 now also has the minimap/fullscreen map, detached Freecam, InvMove-style inventory movement, and a color-coded container tracker with per-world/per-dimension history. The latest full CI build and artifact upload passed; runtime validation remains open.
+The 1.19.0 branch now includes its own module manager and menu, all 17 matching module classes, Freecam, InvMove-style movement, persistent configuration, a color-coded container tracker, a first minimap/fullscreen map, and a version-specific Shulker Access screen with Creative transfers and Survival read-only behavior. On the isolated work branch, 26.1.2 now also has the minimap/fullscreen map, detached Freecam, InvMove-style inventory movement, and a color-coded container tracker with per-world/per-dimension history. The latest full CI build and artifact upload passed; runtime validation remains open.
 
 ## What we are building toward
 
@@ -43,7 +43,7 @@ The 1.19.0 branch now includes its own module manager and menu, ported modules, 
 
 Feature parity is the goal—not a promise that incompatible Minecraft internals can be made identical. Any unavoidable differences will be documented.
 
-## Minecraft 1.19.0: exact target, exact dependencies
+## Minecraft 26.4: isolated bootstrap created\n\nMinecraft 26.4 was released on December 8, 2026. A separate project now exists under `versions/26.4/`, with its own Fabric entrypoint and `build-264.yml` workflow. This is only a build foundation; feature ports are not yet implemented. The pinned toolchain is Java 25, Fabric Loader 0.20.1, Fabric API 0.169.4+26.4, Loom 1.19-SNAPSHOT and Gradle 9.8.0. Rendering, client registries, commands, fluids and sound APIs changed in 26.4, so the 26.1.2 source must be audited rather than copied blindly. See [the 26.4 porting plan](docs/26.4_PORTING_PLAN.md).\n\n## Minecraft 1.19.0: exact target, exact dependencies
 
 The legacy target means **Minecraft 1.19.0**. It does not mean 1.19.1 or 1.19.2.
 
@@ -76,7 +76,7 @@ The feature is based on the publicly documented behavior of [InvMove](https://gi
 - 1.19.0: CI passed in run 49322409489, commit 05a74fa; artifact SHA-256 `9ef61094b4a85ef1e2cd312ce76d3b5f294d45ebd3830a7cc83a140178307e28`.
 - 26.1.2: latest full CI compile/test and artifact upload passed in run 49334663990, commit `c0d581f50defc33faed06b68a793c53770f10203`; artifact ID `16780736348`. [Open build and download artifact](https://github.com/Senpauwka/ChaosClient/actions/runs/49334663990).
 - Runtime launch, Freecam behavior on both targets, container classification, InvMove behavior, map rendering/performance, settings persistence after relaunch, and OptiFine/OptiFabric integration — not yet verified.
-Runtime checklists: [Freecam 1.19](docs/FREECAM_119_TEST_PLAN.md) · [Freecam 26.1.2](docs/FREECAM_2612_TEST_PLAN.md) · [Container tracker 1.19](docs/CONTAINER_TRACKER_119_TEST_PLAN.md) · [Container tracker 26.1.2](docs/CONTAINER_TRACKER_2612_TEST_PLAN.md) · [InvMove 26.1.2](docs/INVMOVE_2612_TEST_PLAN.md) · [Minimap 1.19](docs/MINIMAP_119_TEST_PLAN.md) · [Minimap 26.1.2](docs/MINIMAP_2612_TEST_PLAN.md).
+Runtime checklists: [Freecam 1.19](docs/FREECAM_119_TEST_PLAN.md) · [Freecam 26.1.2](docs/FREECAM_2612_TEST_PLAN.md) · [Container tracker 1.19](docs/CONTAINER_TRACKER_119_TEST_PLAN.md) · [Container tracker 26.1.2](docs/CONTAINER_TRACKER_2612_TEST_PLAN.md) · [InvMove 1.19](docs/INVMOVE_119_TEST_PLAN.md) · [InvMove 26.1.2](docs/INVMOVE_2612_TEST_PLAN.md) · [Shulker Access 1.19](docs/SHULKER_ACCESS_119_TEST_PLAN.md) · [Minimap 1.19](docs/MINIMAP_119_TEST_PLAN.md) · [Minimap 26.1.2](docs/MINIMAP_2612_TEST_PLAN.md).
 
 ## Roadmap
 
@@ -85,7 +85,7 @@ Runtime checklists: [Freecam 1.19](docs/FREECAM_119_TEST_PLAN.md) · [Freecam 26
 3. **Inventory movement:** implemented on both targets; complete the runtime test matrix and address any compatibility findings.
 4. **Legacy integration:** validate a separate Fabric + OptiFabric + OptiFine 1.19.0 profile in Legacy Launcher.
 5. **Feature expansion:** runtime-test Freecam on both targets, both container trackers, InvMove and both minimap prototypes; then expand the map with waypoints/persistent exploration and continue seed analysis on each target.
-6. **Third target:** create the isolated 26.4 build after confirming its official toolchain and dependency compatibility.
+6. **Third target:** port and validate the full feature set in the isolated 26.4 project using `docs/26.4_PORTING_PLAN.md`.
 7. **Release discipline:** publish separately named artifacts only after target-specific build and runtime checks.
 
 ## Repository layout
@@ -93,14 +93,14 @@ Runtime checklists: [Freecam 1.19](docs/FREECAM_119_TEST_PLAN.md) · [Freecam 26
     .
     ├── src/                         # Existing 26.1.2 client
     ├── versions/
-    │   └── 1.19/                    # Isolated Minecraft 1.19.0 project
+    │   ├── 1.19/                    # Isolated Minecraft 1.19.0 project\n    │   └── 26.4/                   # Isolated Minecraft 26.4 project
     ├── docs/
     │   ├── MULTIVERSION_COMPATIBILITY.md
     │   └── FEATURE_REQUIREMENTS.md
     └── .github/workflows/
         ├── build.yml
         ├── ci.yml
-        └── build-119.yml
+        ├── build-119.yml\n        └── build-264.yml
 
 ## Development principle
 
