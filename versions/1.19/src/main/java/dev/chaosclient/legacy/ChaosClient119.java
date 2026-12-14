@@ -12,6 +12,7 @@ import dev.chaosclient.legacy.modules.WaterWalk119;
 import dev.chaosclient.legacy.modules.Coordinates119;
 import dev.chaosclient.legacy.modules.Direction119;
 import dev.chaosclient.legacy.modules.ShulkerPeek119;
+import dev.chaosclient.legacy.modules.WallCling119;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -36,6 +37,7 @@ public final class ChaosClient119 implements ClientModInitializer {
     private static KeyBinding toggleAutoTool;
     private static KeyBinding toggleWaterWalk;
     private static KeyBinding toggleShulkerPeek;
+    private static KeyBinding toggleWallCling;
     private static KeyBinding sendChatMacro;
 
     @Override
@@ -48,6 +50,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         MODULES.register(new WaterWalk119());
         MODULES.register(new ShulkerPeek119());
         MODULES.register(new ChatMacro119());
+        MODULES.register(new WallCling119());
         LegacyConfig119.load(MODULES);
 
         openMenu = registerKey("key.chaosclient.open_gui", GLFW.GLFW_KEY_RIGHT_SHIFT);
@@ -58,6 +61,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         toggleAutoTool = registerKey("key.chaosclient.toggle_autotool", GLFW.GLFW_KEY_O);
         toggleWaterWalk = registerKey("key.chaosclient.toggle_waterwalk", GLFW.GLFW_KEY_U);
         toggleShulkerPeek = registerKey("key.chaosclient.toggle_shulkerpeek", GLFW.GLFW_KEY_P);
+        toggleWallCling = registerKey("key.chaosclient.toggle_wallcling", GLFW.GLFW_KEY_C);
         sendChatMacro = registerKey("key.chaosclient.send_chatmacro", GLFW.GLFW_KEY_H);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -72,6 +76,7 @@ public final class ChaosClient119 implements ClientModInitializer {
             while (toggleAutoTool.wasPressed()) toggleModule("AutoTool");
             while (toggleWaterWalk.wasPressed()) toggleModule("WaterWalk");
             while (toggleShulkerPeek.wasPressed()) toggleModule("ShulkerPeek");
+            while (toggleWallCling.wasPressed()) toggleModule("WallCling");
             while (sendChatMacro.wasPressed()) {
                 LegacyModule macro = MODULES.get("ChatMacro");
                 if (macro instanceof ChatMacro119 chatMacro) {
