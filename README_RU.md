@@ -6,7 +6,7 @@ Chaos Client — клиентский Fabric-проект с модульным�
 
 > Проект переходит к изолированной мультиверсии. Для каждой версии игры предусмотрены собственная сборка и отдельная граница совместимости. Функция считается реализованной не тогда, когда появился код, а когда целевой артефакт собран и его поведение проверено в игре.
 
-**Документация:** [English README](README.md) · [Матрица совместимости](docs/MULTIVERSION_COMPATIBILITY.md) · [Требования к функциям](docs/FEATURE_REQUIREMENTS.md) · [Тест Freecam 1.19](docs/FREECAM_119_TEST_PLAN.md) · [Тест трекера контейнеров](docs/CONTAINER_TRACKER_119_TEST_PLAN.md)
+**Документация:** [English README](README.md) · [Матрица совместимости](docs/MULTIVERSION_COMPATIBILITY.md) · [Требования к функциям](docs/FEATURE_REQUIREMENTS.md) · [Тест Freecam 1.19](docs/FREECAM_119_TEST_PLAN.md) · [Тест трекера контейнеров](docs/CONTAINER_TRACKER_119_TEST_PLAN.md) · [Тест мини-карты](docs/MINIMAP_119_TEST_PLAN.md)
 
 ## Куда движется проект
 
