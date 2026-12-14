@@ -11,9 +11,9 @@
 |---|---|---|
 | Minecraft **1.19.0** (not 1.19.1 or 1.19.2) | Isolated project under versions/1.19; Freecam, InvMove-style movement, persistence, container tracker, and first minimap/fullscreen map prototype implemented; latest CI build passed, runtime tests pending | Java 17, Fabric Loader, Fabric API |
 | Minecraft 26.1.2 | Freecam, minimap/fullscreen map, InvMove-style movement, and container tracker implemented on the isolated work branch; latest full CI compile/test and artifact upload passed; runtime tests pending | Java 25, Fabric |
-| Minecraft 26.4 | Separate future target | Java 25, Fabric |
+| Minecraft 26.4 | Isolated bootstrap created under versions/26.4 with its own CI workflow; feature ports not started yet | Java 25, Fabric |
 
-## 1.19.0 + OptiFine compatibility
+## Minecraft 26.4 bootstrap\n\nA separate project now exists under `versions/26.4/` with Java 25, Fabric Loader 0.20.1, Fabric API 0.169.4+26.4, Loom 1.19-SNAPSHOT and Gradle 9.8.0. The entrypoint is intentionally minimal. Its CI workflow is `.github/workflows/build-264.yml`. This is a build foundation only; none of the 26.1.2 feature ports are claimed complete for 26.4. See `docs/26.4_PORTING_PLAN.md` for the verified API migration risks and port order.\n\n## 1.19.0 + OptiFine compatibility
 The user's Legacy Launcher profile is specifically Minecraft 1.19.0 with OptiFine. Do not substitute any 1.19.1/1.19.2 dependency or artifact.
 
 Verified exact-version starting points:
@@ -53,7 +53,7 @@ The current root project is pinned to 26.1.2:
 - Seed analysis inspired by SeedCrackerX; use a native, version-specific implementation and review any library licenses before use. Processing and storage must remain local/offline; no external seed uploads. See `docs/SEED_ANALYSIS_REQUIREMENTS.md`.
 - Same user-facing behavior across all three targets where technically possible; document any version-specific limitation.
 
-## SeedCrackerX reference
+## Module parity audit\n\nThe current root 26.1.2 module inventory contains 17 modules. The isolated 1.19.0 project has a matching version-specific class for each of those 17 modules: AutoShield, ProjectileAim, TriggerBot, AutoJump, AutoSprint, MomentumRoll, WallCling, WaterWalk, ChatMacro, Freecam, AutoTool, ContainerTracker, Coordinates, Direction, Minimap, Scaffold and ShulkerPeek. This confirms source-level inventory parity only; it does not prove behavioral parity. Each target still needs its own build/runtime and regression tests.\n\n## SeedCrackerX reference
 The project's version table lists SeedCrackerX 2.13 for Minecraft 1.19–1.19.2, which includes 1.19.0. This is a compatibility reference, not a reason to target 1.19.2. The exact 26.4 entry is not confirmed.
 
 ## Implementation order
