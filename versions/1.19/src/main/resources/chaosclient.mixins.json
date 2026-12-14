@@ -11,7 +11,8 @@
     "FreecamInteractionMixin119",
     "FreecamDisconnectMixin119",
     "ContainerTrackerNetworkMixin119",
-    "ContainerTrackerInteractionMixin119"
+    "ContainerTrackerInteractionMixin119",
+    "HandledScreenMixin119"
   ],
   "injectors": {
     "defaultRequire": 1

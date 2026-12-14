@@ -10,6 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtElement;
 import net.minecraft.nbt.NbtList;
+import net.minecraft.util.collection.DefaultedList;
 
 public final class ShulkerPeek119 extends LegacyModule {
     private static final int PANEL_WIDTH = 170;
@@ -26,31 +27,47 @@ public final class ShulkerPeek119 extends LegacyModule {
                 || client.currentScreen != null) {
             return;
         }
-
         ItemStack shulker = client.player.getMainHandStack();
-        if (shulker.isEmpty()
-                || !(Block.getBlockFromItem(shulker.getItem()) instanceof ShulkerBoxBlock)) {
-            return;
-        }
-
-        NbtCompound blockEntityTag = shulker.getSubNbt("BlockEntityTag");
-        if (blockEntityTag == null) {
-            return;
-        }
-
-        NbtList contents = blockEntityTag.getList("Items", NbtElement.COMPOUND_TYPE);
-        int filled = 0;
-        for (int i = 0; i < contents.size(); i++) {
-            if (!ItemStack.fromNbt(contents.getCompound(i)).isEmpty()) {
-                filled++;
-            }
-        }
+        if (!isShulker(shulker)) return;
 
         int x = client.getWindow().getScaledWidth() - PANEL_WIDTH - 8;
-        int y = 8;
+        renderPreview(client, matrices, shulker, x, 8, -1, -1);
+    }
+
+    public void renderHovered(
+            MinecraftClient client,
+            MatrixStack matrices,
+            ItemStack shulker,
+            int mouseX,
+            int mouseY,
+            int screenWidth,
+            int screenHeight
+    ) {
+        if (!isEnabled() || !isShulker(shulker)) return;
+        int x = mouseX + 14;
+        int y = mouseY + 14;
+        if (x + PANEL_WIDTH > screenWidth - 4) x = mouseX - PANEL_WIDTH - 10;
+        if (y + PANEL_HEIGHT > screenHeight - 4) y = screenHeight - PANEL_HEIGHT - 4;
+        x = Math.max(4, x);
+        y = Math.max(4, y);
+        renderPreview(client, matrices, shulker, x, y, mouseX, mouseY);
+    }
+
+    private void renderPreview(
+            MinecraftClient client,
+            MatrixStack matrices,
+            ItemStack shulker,
+            int x,
+            int y,
+            int mouseX,
+            int mouseY
+    ) {
+        DefaultedList<ItemStack> contents = readContents(shulker);
+        int filled = 0;
+        for (ItemStack item : contents) if (!item.isEmpty()) filled++;
+
         DrawableHelper.fill(matrices, x, y, x + PANEL_WIDTH, y + PANEL_HEIGHT, 0xE8101016);
         DrawableHelper.fill(matrices, x, y, x + PANEL_WIDTH, y + 2, 0xFFFF4655);
-
         String title = shulker.getName().getString() + "  " + filled + "/27";
         client.textRenderer.drawWithShadow(matrices,
                 client.textRenderer.trimToWidth(title, PANEL_WIDTH - 10),
@@ -64,14 +81,34 @@ public final class ShulkerPeek119 extends LegacyModule {
             DrawableHelper.fill(matrices, slotX, slotY,
                     slotX + SLOT_SIZE, slotY + 1, 0xFF55555F);
 
-            if (slot < contents.size()) {
-                ItemStack item = ItemStack.fromNbt(contents.getCompound(slot));
-                if (!item.isEmpty()) {
-                    client.getItemRenderer().renderInGui(item, slotX, slotY);
-                    client.getItemRenderer().renderGuiItemOverlay(
-                            client.textRenderer, item, slotX, slotY);
+            ItemStack item = contents.get(slot);
+            if (!item.isEmpty()) {
+                client.getItemRenderer().renderInGui(item, slotX, slotY);
+                client.getItemRenderer().renderGuiItemOverlay(client.textRenderer, item, slotX, slotY);
+                if (mouseX >= slotX && mouseX < slotX + SLOT_SIZE
+                        && mouseY >= slotY && mouseY < slotY + SLOT_SIZE
+                        && client.currentScreen != null) {
+                    client.currentScreen.renderTooltip(matrices, item, mouseX, mouseY);
                 }
             }
         }
+    }
+
+    private DefaultedList<ItemStack> readContents(ItemStack shulker) {
+        DefaultedList<ItemStack> result = DefaultedList.ofSize(27, ItemStack.EMPTY);
+        NbtCompound blockEntityTag = shulker.getSubNbt("BlockEntityTag");
+        if (blockEntityTag == null) return result;
+        NbtList items = blockEntityTag.getList("Items", NbtElement.COMPOUND_TYPE);
+        for (int i = 0; i < items.size(); i++) {
+            NbtCompound itemTag = items.getCompound(i);
+            int slot = itemTag.contains("Slot") ? itemTag.getByte("Slot") & 0xFF : i;
+            if (slot < result.size()) result.set(slot, ItemStack.fromNbt(itemTag));
+        }
+        return result;
+    }
+
+    private static boolean isShulker(ItemStack stack) {
+        return !stack.isEmpty()
+                && Block.getBlockFromItem(stack.getItem()) instanceof ShulkerBoxBlock;
     }
 }
