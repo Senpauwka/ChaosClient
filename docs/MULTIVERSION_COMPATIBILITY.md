@@ -13,7 +13,7 @@
 | Minecraft 26.1.2 | Freecam, minimap/fullscreen map, InvMove-style movement, and container tracker implemented on the isolated work branch; latest full CI compile/test and artifact upload passed; runtime tests pending | Java 25, Fabric |
 | Minecraft 26.4 | Isolated bootstrap created under versions/26.4 with its own CI workflow; feature ports not started yet | Java 25, Fabric |
 
-## Minecraft 26.4 bootstrap\n\nA separate project now exists under `versions/26.4/` with Java 25, Fabric Loader 0.20.1, Fabric API 0.169.4+26.4, Loom 1.19-SNAPSHOT and Gradle 9.8.0. The entrypoint is intentionally minimal. Its CI workflow is `.github/workflows/build-264.yml`. This is a build foundation only; none of the 26.1.2 feature ports are claimed complete for 26.4. See `docs/26.4_PORTING_PLAN.md` for the verified API migration risks and port order.\n\n## 1.19.0 + OptiFine compatibility
+## Minecraft 26.4 bootstrap\n\nA separate project now exists under `versions/26.4/` with Java 25, Fabric Loader 0.20.1, Fabric API 0.169.4+26.4, Loom 1.19-SNAPSHOT and Gradle 9.8.0. The entrypoint is intentionally minimal. Its CI workflow `.github/workflows/build-264.yml` passed on run 49370980097 and uploaded artifact 16798903496. This is a build foundation only; none of the 26.1.2 feature ports are claimed complete for 26.4. See `docs/26.4_PORTING_PLAN.md` for the verified API migration risks and port order.\n\n## 1.19.0 + OptiFine compatibility
 The user's Legacy Launcher profile is specifically Minecraft 1.19.0 with OptiFine. Do not substitute any 1.19.1/1.19.2 dependency or artifact.
 
 Verified exact-version starting points:
