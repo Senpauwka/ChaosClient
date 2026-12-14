@@ -20,6 +20,7 @@ import dev.chaosclient.modules.player.ChatMacroModule;
 import dev.chaosclient.modules.player.FreecamModule;
 import dev.chaosclient.modules.world.AutoToolModule;
 import dev.chaosclient.modules.world.CoordinatesModule;
+import dev.chaosclient.modules.world.ContainerTrackerModule;
 import dev.chaosclient.modules.world.DirectionModule;
 import dev.chaosclient.modules.world.MinimapModule;
 import dev.chaosclient.modules.world.ScaffoldModule;
@@ -93,6 +94,9 @@ public final class ChaosClient implements ClientModInitializer {
         MinimapModule minimapInstance = new MinimapModule();
         minimapInstance.setEnabled(ClientPreferences.isMinimapEnabled());
         MODULES.register(minimapInstance);
+        ContainerTrackerModule containerTracker = new ContainerTrackerModule();
+        containerTracker.setEnabled(ClientPreferences.isContainerTrackerEnabled());
+        MODULES.register(containerTracker);
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main")
