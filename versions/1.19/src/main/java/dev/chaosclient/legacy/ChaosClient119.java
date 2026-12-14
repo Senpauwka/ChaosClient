@@ -7,6 +7,7 @@ import dev.chaosclient.legacy.gui.ChaosScreen119;
 import dev.chaosclient.legacy.modules.AutoJump119;
 import dev.chaosclient.legacy.modules.AutoSprint119;
 import dev.chaosclient.legacy.modules.AutoTool119;
+import dev.chaosclient.legacy.modules.WaterWalk119;
 import dev.chaosclient.legacy.modules.Coordinates119;
 import dev.chaosclient.legacy.modules.Direction119;
 import net.fabricmc.api.ClientModInitializer;
@@ -31,6 +32,7 @@ public final class ChaosClient119 implements ClientModInitializer {
     private static KeyBinding toggleCoordinates;
     private static KeyBinding toggleDirection;
     private static KeyBinding toggleAutoTool;
+    private static KeyBinding toggleWaterWalk;
 
     @Override
     public void onInitializeClient() {
@@ -39,6 +41,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         MODULES.register(new Coordinates119());
         MODULES.register(new Direction119());
         MODULES.register(new AutoTool119());
+        MODULES.register(new WaterWalk119());
         LegacyConfig119.load(MODULES);
 
         openMenu = registerKey("key.chaosclient.open_gui", GLFW.GLFW_KEY_RIGHT_SHIFT);
@@ -47,6 +50,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         toggleCoordinates = registerKey("key.chaosclient.toggle_coordinates", GLFW.GLFW_KEY_N);
         toggleDirection = registerKey("key.chaosclient.toggle_direction", GLFW.GLFW_KEY_M);
         toggleAutoTool = registerKey("key.chaosclient.toggle_autotool", GLFW.GLFW_KEY_O);
+        toggleWaterWalk = registerKey("key.chaosclient.toggle_waterwalk", GLFW.GLFW_KEY_U);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.wasPressed()) {
@@ -58,6 +62,7 @@ public final class ChaosClient119 implements ClientModInitializer {
             while (toggleCoordinates.wasPressed()) toggleModule("Coordinates");
             while (toggleDirection.wasPressed()) toggleModule("Direction");
             while (toggleAutoTool.wasPressed()) toggleModule("AutoTool");
+            while (toggleWaterWalk.wasPressed()) toggleModule("WaterWalk");
             MODULES.tick(client);
         });
 
