@@ -322,6 +322,74 @@ public final class MinimapModule extends ClientModule {
     }
 
 
+
+    private void loadExploration() {
+        explorationDirty = false;
+        explorationReadOnly = false;
+        explorationSaveTicks = 0;
+        Path file = explorationFile();
+        if (!Files.isRegularFile(file)) return;
+        try (DataInputStream input = new DataInputStream(new GZIPInputStream(Files.newInputStream(file)))) {
+            if (input.readInt() != EXPLORATION_MAGIC) throw new IOException("Invalid explored map signature");
+            int schema = input.readInt();
+            String storedWorld = input.readUTF();
+            if (schema != EXPLORATION_SCHEMA || !activeWorldKey.equals(storedWorld)) {
+                explorationReadOnly = true;
+                ChaosClient.LOGGER.warn("Unsupported or mismatched explored map; preserving {}", file);
+                return;
+            }
+            int count = input.readInt();
+            if (count < 0 || count > MAX_EXPLORED_PIXELS) throw new IOException("Invalid explored pixel count");
+            for (int i = 0; i < count; i++) exploredPixels.put(input.readLong(), input.readLong());
+        } catch (Exception exception) {
+            exploredPixels.clear();
+            explorationReadOnly = true;
+            ChaosClient.LOGGER.warn("Could not read explored map; preserving {}", file, exception);
+        }
+    }
+
+    private void saveExploration() {
+        if (activeWorldKey.isEmpty() || !explorationDirty || explorationReadOnly) return;
+        Path file = explorationFile();
+        Path temp = file.resolveSibling(file.getFileName() + ".tmp");
+        try {
+            Files.createDirectories(file.getParent());
+            try (DataOutputStream output = new DataOutputStream(new GZIPOutputStream(Files.newOutputStream(temp)))) {
+                output.writeInt(EXPLORATION_MAGIC);
+                output.writeInt(EXPLORATION_SCHEMA);
+                output.writeUTF(activeWorldKey);
+                output.writeInt(exploredPixels.size());
+                for (Map.Entry<Long, Long> entry : exploredPixels.entrySet()) {
+                    output.writeLong(entry.getKey());
+                    output.writeLong(entry.getValue());
+                }
+            }
+            try {
+                Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (IOException unsupportedAtomicMove) {
+                Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+            explorationDirty = false;
+            explorationSaveTicks = 0;
+        } catch (IOException exception) {
+            ChaosClient.LOGGER.warn("Could not save explored map", exception);
+        }
+    }
+
+    private Path explorationFile() {
+        String id;
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(activeWorldKey.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder();
+            for (byte value : digest) hex.append(String.format(Locale.ROOT, "%02x", value));
+            id = hex.toString();
+        } catch (Exception impossible) {
+            id = Integer.toHexString(activeWorldKey.hashCode());
+        }
+        return FabricLoader.getInstance().getConfigDir().resolve("chaosclient/map-exploration")
+                .resolve(id + ".dat.gz");
+    }
+
     public List<Waypoint> getWaypoints() { return List.copyOf(waypoints); }
 
     public void addWaypoint(Minecraft client) {
