@@ -10,6 +10,7 @@ import dev.chaosclient.legacy.modules.AutoTool119;
 import dev.chaosclient.legacy.modules.WaterWalk119;
 import dev.chaosclient.legacy.modules.Coordinates119;
 import dev.chaosclient.legacy.modules.Direction119;
+import dev.chaosclient.legacy.modules.ShulkerPeek119;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -42,6 +43,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         MODULES.register(new Direction119());
         MODULES.register(new AutoTool119());
         MODULES.register(new WaterWalk119());
+        MODULES.register(new ShulkerPeek119());
         LegacyConfig119.load(MODULES);
 
         openMenu = registerKey("key.chaosclient.open_gui", GLFW.GLFW_KEY_RIGHT_SHIFT);
@@ -81,6 +83,11 @@ public final class ChaosClient119 implements ClientModInitializer {
 
             if (direction instanceof Direction119 module && module.isEnabled()) {
                 client.textRenderer.drawWithShadow(matrices, module.value(client), 8, y, 0xFFFF4655);
+            }
+
+            LegacyModule shulkerPeek = MODULES.get("ShulkerPeek");
+            if (shulkerPeek instanceof ShulkerPeek119 module) {
+                module.render(client, matrices);
             }
         });
 
