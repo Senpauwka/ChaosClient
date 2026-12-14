@@ -50,7 +50,7 @@ The current root project is pinned to 26.1.2:
 - InvMove-style inventory movement.
 - Color-coded container tracker with conservative unknown-state handling.
 - Coordinates and compass/direction HUD.
-- Seed analysis inspired by SeedCrackerX; review algorithm and license before reimplementation. Do not silently enable external seed uploads.
+- Seed analysis inspired by SeedCrackerX; use a native, version-specific implementation and review any library licenses before use. Processing and storage must remain local/offline; no external seed uploads. See `docs/SEED_ANALYSIS_REQUIREMENTS.md`.
 - Same user-facing behavior across all three targets where technically possible; document any version-specific limitation.
 
 ## SeedCrackerX reference
