@@ -11,7 +11,7 @@ public final class AutoSprint119 extends LegacyModule {
     @Override
     protected void onTick(MinecraftClient client) {
         if (client.player == null || client.player.input == null) return;
-        if (client.player.input.pressingForward && !client.player.input.pressingSneak) {
+        if (client.player.input.pressingForward && !client.options.keySneak.isPressed()) {
             client.player.setSprinting(true);
         }
     }
