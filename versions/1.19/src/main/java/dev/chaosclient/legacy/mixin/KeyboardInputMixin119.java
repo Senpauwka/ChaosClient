@@ -3,7 +3,6 @@ package dev.chaosclient.legacy.mixin;
 import dev.chaosclient.legacy.config.LegacyConfig119;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.input.Input;
 import net.minecraft.client.input.KeyboardInput;
@@ -34,8 +33,7 @@ public abstract class KeyboardInputMixin119 {
         if (!LegacyConfig119.isInventoryMovementEnabled()
                 || client.player == null
                 || client.world == null
-                || !(screen instanceof HandledScreen<?>)
-                || screen.shouldPause()
+                || !LegacyConfig119.isInventoryMovementAllowedOn(screen)
                 || screen.getFocused() instanceof TextFieldWidget) {
             chaos$lastScreen = null;
             return;
