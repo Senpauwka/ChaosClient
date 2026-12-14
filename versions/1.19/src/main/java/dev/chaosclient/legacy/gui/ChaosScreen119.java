@@ -29,6 +29,7 @@ public final class ChaosScreen119 extends Screen {
     private ButtonWidget moddedScreensButton;
     private ButtonWidget hideBackgroundButton;
     private ButtonWidget textFieldMovementButton;
+    private ButtonWidget containerTrackerButton;
 
     public ChaosScreen119() {
         super(Text.literal("Chaos Client"));
@@ -61,6 +62,9 @@ public final class ChaosScreen119 extends Screen {
                 label("ChatMacro"), button -> toggle("ChatMacro")));
         freecamButton = addDrawableChild(new ButtonWidget(left, top + row * 8, buttonWidth, buttonHeight,
                 label("Freecam"), button -> toggle("Freecam")));
+
+        containerTrackerButton = addDrawableChild(new ButtonWidget(left, top + row * 9, buttonWidth, buttonHeight,
+                label("ContainerTracker"), button -> toggle("ContainerTracker")));
 
         wallClingButton = addDrawableChild(new ButtonWidget(right, top, buttonWidth, buttonHeight,
                 label("WallCling"), button -> toggle("WallCling")));
@@ -125,6 +129,7 @@ public final class ChaosScreen119 extends Screen {
             case "MomentumRoll" -> "Roll";
             case "AutoShield" -> "Shield";
             case "ProjectileAim" -> "ProjAim";
+            case "ContainerTracker" -> "Containers";
             default -> name;
         };
         String state = module != null && module.isEnabled() ? "ON" : "OFF";
@@ -166,6 +171,7 @@ public final class ChaosScreen119 extends Screen {
         shulkerPeekButton.setMessage(label("ShulkerPeek"));
         chatMacroButton.setMessage(label("ChatMacro"));
         freecamButton.setMessage(label("Freecam"));
+        containerTrackerButton.setMessage(label("ContainerTracker"));
         wallClingButton.setMessage(label("WallCling"));
         momentumRollButton.setMessage(label("MomentumRoll"));
         scaffoldButton.setMessage(label("Scaffold"));
