@@ -14,7 +14,7 @@ Chaos Client is a Fabric-based client-side project focused on modular gameplay t
 |---|---|---|
 | **Minecraft 26.1.2** | Existing baseline | Mainline remains untouched; Freecam, minimap/fullscreen map, InvMove-style movement, and container tracker are implemented on the isolated work branch and pass CI, runtime validation remains |
 | **Minecraft 1.19.0** | Legacy Launcher + OptiFine | Isolated Fabric project; modules/menu, Freecam, InvMove-style movement, persistent settings, container tracker, and first minimap/fullscreen map prototype are implemented; latest CI passed, runtime validation remains |
-| **Minecraft 26.4** | New-generation target | Isolated Fabric bootstrap and dedicated CI workflow created; feature ports have not started |
+| **Minecraft 26.4** | New-generation target | Isolated Fabric bootstrap passed CI (run 49370980097, artifact 16798903496); feature ports have not started |
 
 The existing 26.1.2 project is not being replaced. The 1.19.0 work is isolated under versions/1.19/. The 26.4 target is also separate rather than forcing incompatible game APIs into one source set.
 
