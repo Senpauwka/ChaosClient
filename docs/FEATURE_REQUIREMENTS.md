@@ -97,7 +97,8 @@ A client cannot recover historical events that happened while it was disconnecte
 - Mark unavailable/unloaded areas as unknown rather than inventing terrain.
 - Throttle texture refreshes and cache loaded-chunk checks to avoid per-frame world scans.
 - Do not pause single-player while the map is open.
-- Future extensions: persistent explored tiles, waypoints, player/entity markers, cave layers, and dimension-aware saved map data.
+- Persist user waypoints by world/server and dimension, with atomic writes and schema validation. B adds a waypoint at the player's current block; Delete removes the nearest waypoint within 64 blocks. Waypoints render in both minimap and fullscreen map.
+- Future extensions: persistent explored terrain tiles, player/entity markers, cave layers, and dimension-aware saved map data.
 
 ### Runtime acceptance
 1. Confirm minimap appears and can be disabled/re-enabled from the client menu.

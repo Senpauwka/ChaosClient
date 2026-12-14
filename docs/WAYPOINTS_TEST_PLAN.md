@@ -1,6 +1,6 @@
 # Persistent world waypoints — runtime test plan
 
-Targets: Minecraft 26.1.2 first; port independently to 1.19.0 and 26.4.
+Targets: Minecraft 26.1.2 and 1.19.0. Minecraft 26.4 receives an independent port and checklist after its client foundation is implemented.
 
 ## Add, display, and remove
 1. Join a single-player world and open the fullscreen map with F8.
