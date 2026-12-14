@@ -1,6 +1,7 @@
 package dev.chaosclient.legacy.mixin;
 
 import dev.chaosclient.legacy.config.LegacyConfig119;
+import dev.chaosclient.legacy.modules.Freecam119;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.TextFieldWidget;
@@ -27,9 +28,23 @@ public abstract class KeyboardInputMixin119 {
     @Inject(method = "tick", at = @At("TAIL"))
     private void chaos$allowMovementInContainers(boolean slowDown, float slowDownFactor,
                                                   CallbackInfo callbackInfo) {
+        Input input = (Input) (Object) this;
         MinecraftClient client = MinecraftClient.getInstance();
-        Screen screen = client.currentScreen;
 
+        if (Freecam119.isActive()) {
+            input.pressingForward = false;
+            input.pressingBack = false;
+            input.pressingLeft = false;
+            input.pressingRight = false;
+            input.jumping = false;
+            input.sneaking = false;
+            input.movementForward = 0.0F;
+            input.movementSideways = 0.0F;
+            chaos$lastScreen = null;
+            return;
+        }
+
+        Screen screen = client.currentScreen;
         if (!LegacyConfig119.isInventoryMovementEnabled()
                 || client.player == null
                 || client.world == null
@@ -46,7 +61,6 @@ public abstract class KeyboardInputMixin119 {
             chaos$sneakingWhenScreenOpened = client.player.isSneaking();
         }
 
-        Input input = (Input) (Object) this;
         input.pressingForward = settings.forwardKey.isPressed();
         input.pressingBack = settings.backKey.isPressed();
         input.pressingLeft = settings.leftKey.isPressed();
