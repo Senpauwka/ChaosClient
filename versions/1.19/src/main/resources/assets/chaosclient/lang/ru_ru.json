@@ -9,5 +9,6 @@
   "key.chaosclient.toggle_waterwalk": "Переключить WaterWalk",
   "key.chaosclient.toggle_shulkerpeek": "Переключить ShulkerPeek",
   "key.chaosclient.toggle_wallcling": "Переключить WallCling",
+  "key.chaosclient.momentum_roll": "Выполнить Momentum Roll",
   "key.chaosclient.send_chatmacro": "Отправить следующую фразу ChatMacro"
 }
