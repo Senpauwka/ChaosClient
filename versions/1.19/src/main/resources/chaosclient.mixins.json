@@ -7,7 +7,8 @@
     "KeyboardInputMixin119",
     "ScreenBackgroundMixin119",
     "EntityLookMixin119",
-    "FreecamPlayerMixin119"
+    "FreecamPlayerMixin119",
+    "FreecamInteractionMixin119"
   ],
   "injectors": {
     "defaultRequire": 1
