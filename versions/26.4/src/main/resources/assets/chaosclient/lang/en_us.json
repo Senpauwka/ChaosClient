@@ -2,5 +2,7 @@
   "key.category.chaosclient.main": "Chaos Client",
   "key.chaosclient.open_gui": "Open ClickGUI",
   "key.chaosclient.toggle_coordinates": "Toggle Coordinates HUD",
-  "key.chaosclient.toggle_direction": "Toggle Direction HUD"
+  "key.chaosclient.toggle_direction": "Toggle Direction HUD",
+  "key.chaosclient.toggle_minimap": "Toggle Minimap",
+  "key.chaosclient.open_map": "Open Fullscreen World Map"
 }
