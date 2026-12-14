@@ -13,7 +13,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import com.mojang.blaze3d.platform.InputConstants;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,11 +33,11 @@ public final class ChaosClient264 implements ClientModInitializer {
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         coordinatesKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.chaosclient.toggle_coordinates", InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_N, category));
+                "key.chaosclient.toggle_coordinates", InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_N, category));
         directionKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.chaosclient.toggle_direction", InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_M, category));
+                "key.chaosclient.toggle_direction", InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_M, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (coordinatesKey.consumeClick()) toggle("Coordinates");
@@ -47,7 +46,7 @@ public final class ChaosClient264 implements ClientModInitializer {
         });
 
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "world_info"),
-                (graphics, deltaTracker) -> {
+                graphics -> {
                     Minecraft client = Minecraft.getInstance();
                     if (client.player == null) return;
                     ClientModule264 coordinates = MODULES.get("Coordinates");
