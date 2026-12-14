@@ -9,6 +9,7 @@ import net.minecraft.util.hit.BlockHitResult;
 public final class AutoTool119 extends LegacyModule {
     private int previousSlot = -1;
     private int automaticSlot = -1;
+    private boolean manualOverride;
 
     public AutoTool119() {
         super("AutoTool", false);
@@ -51,9 +52,10 @@ public final class AutoTool119 extends LegacyModule {
         if (automaticSlot >= 0 && selectedSlot != automaticSlot) {
             previousSlot = -1;
             automaticSlot = -1;
+            manualOverride = true;
         }
 
-        if (bestSlot == selectedSlot) {
+        if (manualOverride || bestSlot == selectedSlot) {
             return;
         }
 
@@ -88,6 +90,7 @@ public final class AutoTool119 extends LegacyModule {
 
         previousSlot = -1;
         automaticSlot = -1;
+        manualOverride = false;
     }
 
     @Override
