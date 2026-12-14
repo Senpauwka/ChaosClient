@@ -1,6 +1,7 @@
 package dev.chaosclient.legacy.modules;
 
 import dev.chaosclient.legacy.core.LegacyModule;
+import dev.chaosclient.legacy.mixin.ScreenInvoker119;
 import net.minecraft.block.Block;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.client.MinecraftClient;
@@ -88,7 +89,8 @@ public final class ShulkerPeek119 extends LegacyModule {
                 if (mouseX >= slotX && mouseX < slotX + SLOT_SIZE
                         && mouseY >= slotY && mouseY < slotY + SLOT_SIZE
                         && client.currentScreen != null) {
-                    client.currentScreen.renderTooltip(matrices, item, mouseX, mouseY);
+                    ((ScreenInvoker119) client.currentScreen)
+                            .chaos$renderTooltip(matrices, item, mouseX, mouseY);
                 }
             }
         }
