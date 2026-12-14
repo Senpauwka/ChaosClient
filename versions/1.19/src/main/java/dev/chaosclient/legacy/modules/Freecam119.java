@@ -5,7 +5,7 @@ import dev.chaosclient.legacy.config.LegacyConfig119;
 import dev.chaosclient.legacy.core.LegacyModule;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.network.OtherClientPlayerEntity;
+import net.minecraft.entity.decoration.ArmorStandEntity;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.util.math.Vec3d;
 
@@ -16,7 +16,7 @@ public final class Freecam119 extends LegacyModule {
     private static Freecam119 instance;
     private static boolean active;
 
-    private OtherClientPlayerEntity camera;
+    private ArmorStandEntity camera;
     private ClientPlayerEntity anchorPlayer;
     private ClientWorld anchorWorld;
 
@@ -101,8 +101,8 @@ public final class Freecam119 extends LegacyModule {
             return;
         }
 
-        OtherClientPlayerEntity cameraEntity =
-                new OtherClientPlayerEntity(client.world, player.getGameProfile(), null);
+        ArmorStandEntity cameraEntity =
+                new ArmorStandEntity(client.world, player.getX(), player.getY(), player.getZ());
         cameraEntity.copyPositionAndRotation(player);
         cameraEntity.setPose(player.getPose());
         cameraEntity.setPosition(player.getX(), player.getY(), player.getZ());
