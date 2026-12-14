@@ -38,9 +38,9 @@ public abstract class KeyboardInputMixin {
 
         boolean supported = client.player != null && client.level != null
                 && ClientPreferences.isInventoryMovementEnabled()
-                && (screen instanceof AbstractContainerScreen<?>
-                    || (ClientPreferences.isInventoryMovementAllowModdedScreens()
-                        && screen.getClass().getPackageName().startsWith("net.minecraft.client.gui.screens.inventory")))
+                && screen instanceof AbstractContainerScreen<?>
+                && (screen.getClass().getPackageName().startsWith("net.minecraft.client.gui.screens.inventory")
+                    || ClientPreferences.isInventoryMovementAllowModdedScreens())
                 && !screen.isPauseScreen();
 
         boolean textFocused = ClientPreferences.isInventoryMovementTextFieldDisablesMovement()
