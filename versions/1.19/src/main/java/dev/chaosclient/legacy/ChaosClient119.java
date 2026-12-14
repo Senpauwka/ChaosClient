@@ -6,6 +6,7 @@ import dev.chaosclient.legacy.core.LegacyModuleManager;
 import dev.chaosclient.legacy.gui.ChaosScreen119;
 import dev.chaosclient.legacy.modules.AutoJump119;
 import dev.chaosclient.legacy.modules.AutoSprint119;
+import dev.chaosclient.legacy.modules.AutoTool119;
 import dev.chaosclient.legacy.modules.Coordinates119;
 import dev.chaosclient.legacy.modules.Direction119;
 import net.fabricmc.api.ClientModInitializer;
@@ -29,6 +30,7 @@ public final class ChaosClient119 implements ClientModInitializer {
     private static KeyBinding toggleJump;
     private static KeyBinding toggleCoordinates;
     private static KeyBinding toggleDirection;
+    private static KeyBinding toggleAutoTool;
 
     @Override
     public void onInitializeClient() {
@@ -36,6 +38,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         MODULES.register(new AutoJump119());
         MODULES.register(new Coordinates119());
         MODULES.register(new Direction119());
+        MODULES.register(new AutoTool119());
         LegacyConfig119.load(MODULES);
 
         openMenu = registerKey("key.chaosclient.open_gui", GLFW.GLFW_KEY_RIGHT_SHIFT);
@@ -43,6 +46,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         toggleJump = registerKey("key.chaosclient.toggle_autojump", GLFW.GLFW_KEY_B);
         toggleCoordinates = registerKey("key.chaosclient.toggle_coordinates", GLFW.GLFW_KEY_N);
         toggleDirection = registerKey("key.chaosclient.toggle_direction", GLFW.GLFW_KEY_M);
+        toggleAutoTool = registerKey("key.chaosclient.toggle_autotool", GLFW.GLFW_KEY_O);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.wasPressed()) {
@@ -53,6 +57,7 @@ public final class ChaosClient119 implements ClientModInitializer {
             while (toggleJump.wasPressed()) toggleModule("AutoJump");
             while (toggleCoordinates.wasPressed()) toggleModule("Coordinates");
             while (toggleDirection.wasPressed()) toggleModule("Direction");
+            while (toggleAutoTool.wasPressed()) toggleModule("AutoTool");
             MODULES.tick(client);
         });
 
