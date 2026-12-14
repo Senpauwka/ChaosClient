@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "chaosclient",
+  "version": "${version}",
+  "name": "Chaos Client",
+  "description": "Chaos Client for Minecraft 1.19.0",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.chaosclient.legacy.ChaosClient119"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.14.6",
+    "minecraft": "1.19",
+    "java": ">=17",
+    "fabric-api": "*"
+  }
+}
