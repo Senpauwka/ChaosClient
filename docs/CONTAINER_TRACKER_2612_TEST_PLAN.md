@@ -19,11 +19,11 @@ The tracker only records events observed by this client. It cannot know whether 
 ## Runtime checks
 
 1. Launch a new world and confirm the ContainerTracker module is ON by default in ClickGUI → World.
-2. Place an ordinary chest and confirm a green outline appears.
+2. Place an ordinary chest while its chunk is loaded; because the placement update is observed, confirm a green outline appears. A chest first encountered during chunk loading must instead be gray until opened or observed being placed.
 3. Open it, close it, and confirm the outline changes to yellow.
 4. Repeat with a trapped chest and Ender chest; Ender chest remains black.
 5. Place a double chest. Confirm both halves are marked consistently when either half is opened.
-6. Place a shulker box. Confirm purple before opening and blue after opening.
+6. Place a shulker box while its chunk is loaded. Confirm purple before opening and blue after opening. A shulker first discovered in a loaded chunk must be gray until its history becomes known.
 7. Break an unopened shulker while the chunk remains loaded; confirm the white replacement marker.
 8. Open and then break a shulker while the chunk remains loaded; confirm the red replacement marker.
 9. Replace a tracked container with a different container at the same coordinate. Confirm its observed history is carried forward only when the replacement transition was seen.
