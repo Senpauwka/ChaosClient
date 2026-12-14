@@ -9,7 +9,6 @@ import net.minecraft.util.hit.EntityHitResult;
 
 public final class TriggerBot119 extends LegacyModule {
     private static final double RANGE = 4.4;
-    private static final double AIM_CONE_DEGREES = 18.0;
     private static final float READY_PROGRESS = 0.98F;
 
     public TriggerBot119() {
