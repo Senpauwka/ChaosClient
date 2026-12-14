@@ -1,0 +1,46 @@
+name: Build Chaos Client — Minecraft 1.19.0
+
+on:
+  push:
+    branches:
+      - work/multiversion-foundation
+    paths:
+      - "versions/1.19/**"
+      - ".github/workflows/build-119.yml"
+  pull_request:
+    paths:
+      - "versions/1.19/**"
+      - ".github/workflows/build-119.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-119:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: versions/1.19
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: gradle
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "7.5.1"
+      - name: Build Minecraft 1.19.0 artifact
+        run: gradle --no-daemon clean build
+      - name: Upload 1.19.0 JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: chaos-client-minecraft-1.19.0
+          path: versions/1.19/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30
