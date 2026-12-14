@@ -10,6 +10,7 @@ Use the latest successful `chaos-client-minecraft-1.19.0` artifact from the [1.1
 - Menu → `Minimap: ON/OFF` — show or hide the HUD minimap.
 - F8 — open/close the fullscreen map.
 - Fullscreen map: mouse wheel or `+` / `-` — zoom.
+- Fullscreen map: arrow keys — pan; Home — reset to player.
 
 ## Runtime checks
 
@@ -20,12 +21,13 @@ Use the latest successful `chaos-client-minecraft-1.19.0` artifact from the [1.1
 5. Walk in each cardinal direction. The map should recenter on the player and update without a large frame hitch.
 6. Open the fullscreen map with F8. It must not pause the game; the player should remain safe and stationary while the screen is open.
 7. Zoom with the mouse wheel and with plus/minus. Verify the four scales: 1, 2, 4, and 8 blocks per pixel.
-8. Close with F8 and with Escape. Verify the HUD map remains visible while the module is enabled.
-9. Disable Minimap from the Chaos Client menu. The HUD map should disappear and F8 should not open the fullscreen map.
-10. Re-enable it. The map should recover after its next refresh.
-11. Walk to the edge of loaded chunks. Unloaded areas should be neutral/dark, not fabricated terrain; the map must not force-load chunks.
-12. Change dimension, disconnect, and reconnect. Verify the map updates to the current world and does not retain the old world's terrain.
+8. Pan in all four directions with the arrow keys. Confirm the player marker moves relative to the terrain; press Home to center the map on the player again. Close the map and verify the HUD minimap recenters.
+9. Close with F8 and with Escape. Verify the HUD map remains visible while the module is enabled.
+10. Disable Minimap from the Chaos Client menu. The HUD map should disappear and F8 should not open the fullscreen map.
+11. Re-enable it. The map should recover after its next refresh.
+12. Walk to the edge of loaded chunks. Unloaded areas should be neutral/dark, not fabricated terrain; the map must not force-load chunks.
+13. Change dimension, disconnect, and reconnect. Verify the map updates to the current world and does not retain the old world's terrain.
 
 ## Current scope and limits
 
-This is the first terrain-map implementation. It samples vanilla block map colors and a surface heightmap from chunks already loaded by the game. It does not yet include waypoints, player/entity markers, map panning, cave layers, or persistent explored-world tiles. At high zoom levels, areas outside the server/client's loaded chunk range intentionally appear unknown.
+This is the first terrain-map implementation. It samples vanilla block map colors and a surface heightmap from chunks already loaded by the game. It does not yet include waypoints, player/entity markers, cave layers, or persistent explored-world tiles. At high zoom levels, areas outside the server/client's loaded chunk range intentionally appear unknown.
