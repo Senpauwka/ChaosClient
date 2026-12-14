@@ -170,10 +170,6 @@ public final class ContainerTrackerModule extends ClientModule {
             return;
         }
 
-        boolean sameObservedBlock = oldKind == newKind && previous != null
-                && newId.equals(previous.blockId);
-        if (sameObservedBlock) return;
-
         boolean opened = previous != null && previous.status != Status.UNKNOWN && previous.everOpened;
         Entry next = new Entry(pos, newKind, opened ? Status.OPENED : Status.UNOPENED, opened, newId);
         entries.put(new BlockPos(pos.getX(), pos.getY(), pos.getZ()), next);
