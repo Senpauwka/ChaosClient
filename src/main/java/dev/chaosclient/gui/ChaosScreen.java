@@ -35,7 +35,11 @@ public final class ChaosScreen extends Screen {
         int rowY=top+122;
         for(ClientModule module:modules){
             addRenderableWidget(Button.builder(Component.literal(module.getName()+"  "+(module.isEnabled()?"ON":"OFF")),b->{
-                module.toggle();b.setMessage(Component.literal(module.getName()+"  "+(module.isEnabled()?"ON":"OFF")));
+                module.toggle();
+                if (module.getName().equals("Minimap")) {
+                    ClientPreferences.setMinimapEnabled(module.isEnabled());
+                }
+                b.setMessage(Component.literal(module.getName()+"  "+(module.isEnabled()?"ON":"OFF")));
             }).bounds(left+14,rowY,158,Math.min(26,rowStep-3)).build());
             rowY+=rowStep;
         }
