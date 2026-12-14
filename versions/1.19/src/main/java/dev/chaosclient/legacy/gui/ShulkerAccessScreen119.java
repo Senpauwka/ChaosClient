@@ -82,7 +82,7 @@ public final class ShulkerAccessScreen119 extends Screen {
         DrawableHelper.fill(matrices, x, y, x + SLOT_SIZE, y + 1, 0xFF55555F);
         if (!stack.isEmpty()) {
             MinecraftClient client = MinecraftClient.getInstance();
-            client.getItemRenderer().renderInGuiWithOverrides(stack, x, y);
+            client.getItemRenderer().renderInGui(stack, x, y);
             client.getItemRenderer().renderGuiItemOverlay(textRenderer, stack, x, y);
             if (mouseX >= x && mouseX < x + SLOT_SIZE && mouseY >= y && mouseY < y + SLOT_SIZE) {
                 renderTooltip(matrices, stack, mouseX, mouseY);
