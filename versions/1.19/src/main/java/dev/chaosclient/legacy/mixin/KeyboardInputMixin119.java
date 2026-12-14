@@ -45,12 +45,19 @@ public abstract class KeyboardInputMixin119 {
         }
 
         Screen screen = client.currentScreen;
-        if (!LegacyConfig119.isInventoryMovementEnabled()
-                || client.player == null
-                || client.world == null
-                || !LegacyConfig119.isInventoryMovementAllowedOn(screen)
-                || (LegacyConfig119.isInventoryMovementTextFieldDisablesMovement()
-                    && screen.getFocused() instanceof TextFieldWidget)) {
+        if (screen == null) {
+            chaos$lastScreen = null;
+            return;
+        }
+
+        boolean playerReady = client.player != null && client.world != null;
+        boolean screenAllowed = playerReady
+                && LegacyConfig119.isInventoryMovementEnabled()
+                && LegacyConfig119.isInventoryMovementAllowedOn(screen);
+        boolean textFieldFocused = LegacyConfig119.isInventoryMovementTextFieldDisablesMovement()
+                && screen.getFocused() instanceof TextFieldWidget;
+        if (!screenAllowed || textFieldFocused) {
+            chaos$clearMovement(input);
             chaos$lastScreen = null;
             return;
         }
@@ -77,6 +84,18 @@ public abstract class KeyboardInputMixin119 {
 
         input.sneaking = LegacyConfig119.getInventoryMovementSneakMode()
                 == LegacyConfig119.SneakMode.MAINTAIN && chaos$sneakingWhenScreenOpened;
+    }
+
+    @Unique
+    private static void chaos$clearMovement(Input input) {
+        input.pressingForward = false;
+        input.pressingBack = false;
+        input.pressingLeft = false;
+        input.pressingRight = false;
+        input.jumping = false;
+        input.sneaking = false;
+        input.movementForward = 0.0F;
+        input.movementSideways = 0.0F;
     }
 
     private static float axis(boolean positive, boolean negative) {
