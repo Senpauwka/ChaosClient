@@ -1,0 +1,31 @@
+# Minimap — Minecraft 1.19.0 runtime test plan
+
+## Build under test
+
+Use the latest successful `chaos-client-minecraft-1.19.0` artifact from the [1.19.0 workflow](https://github.com/Senpauwka/ChaosClient/actions/workflows/build-119.yml). CI compilation does not prove that the map renders correctly in-game.
+
+## Controls
+
+- Right Shift — open Chaos Client menu.
+- Menu → `Minimap: ON/OFF` — show or hide the HUD minimap.
+- F8 — open/close the fullscreen map.
+- Fullscreen map: mouse wheel or `+` / `-` — zoom.
+
+## Runtime checks
+
+1. Enable Minimap and enter an overworld with several nearby loaded chunks.
+2. Confirm a square terrain map appears in the upper-right HUD, with the player marker centered.
+3. Confirm water, grass, sand, stone, and other surfaces use recognizable vanilla map colors.
+4. Confirm terrain elevation changes produce visible but restrained shading.
+5. Walk in each cardinal direction. The map should recenter on the player and update without a large frame hitch.
+6. Open the fullscreen map with F8. It must not pause the game; the player should remain safe and stationary while the screen is open.
+7. Zoom with the mouse wheel and with plus/minus. Verify the four scales: 1, 2, 4, and 8 blocks per pixel.
+8. Close with F8 and with Escape. Verify the HUD map remains visible while the module is enabled.
+9. Disable Minimap from the Chaos Client menu. The HUD map should disappear and F8 should not open the fullscreen map.
+10. Re-enable it. The map should recover after its next refresh.
+11. Walk to the edge of loaded chunks. Unloaded areas should be neutral/dark, not fabricated terrain; the map must not force-load chunks.
+12. Change dimension, disconnect, and reconnect. Verify the map updates to the current world and does not retain the old world's terrain.
+
+## Current scope and limits
+
+This is the first terrain-map implementation. It samples vanilla block map colors and a surface heightmap from chunks already loaded by the game. It does not yet include waypoints, player/entity markers, map panning, cave layers, or persistent explored-world tiles. At high zoom levels, areas outside the server/client's loaded chunk range intentionally appear unknown.
