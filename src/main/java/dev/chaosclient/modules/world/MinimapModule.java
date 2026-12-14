@@ -165,35 +165,58 @@ public final class MinimapModule extends ClientModule {
                 boolean loaded = loadedChunks.computeIfAbsent(chunkKey,
                         ignored -> level.hasChunkAt(new BlockPos(worldX, level.getMinY(), worldZ)));
 
-                if (!loaded) {
+                long coordinateKey = ((long) worldX << 32) | (worldZ & 0xFFFFFFFFL);
+                Long stored = exploredPixels.get(coordinateKey);
+                if (loaded) {
+                    int surfaceY = level.getHeight(Heightmap.Types.WORLD_SURFACE, worldX, worldZ) - 1;
+                    int color = 0xFF20252B;
+                    if (surfaceY >= level.getMinY()) {
+                        BlockPos surfacePosition = new BlockPos(worldX, surfaceY, worldZ);
+                        color = level.getBlockState(surfacePosition).getMapColor(level, surfacePosition)
+                                .calculateARGBColor(MapColor.Brightness.NORMAL);
+                    } else {
+                        surfaceY = level.getMinY() - 1;
+                    }
+                    long sample = ((long) surfaceY << 32) | (color & 0xFFFFFFFFL);
+                    if (stored == null || stored.longValue() != sample) {
+                        exploredPixels.put(coordinateKey, sample);
+                        while (exploredPixels.size() > MAX_EXPLORED_PIXELS) {
+                            exploredPixels.remove(exploredPixels.keySet().iterator().next());
+                        }
+                        explorationDirty = true;
+                    }
+                    stored = sample;
+                }
+
+                if (stored == null) {
                     image.setPixelABGR(pixelX, pixelZ, toAbgr(UNKNOWN_COLOR));
                     previousHeight = Integer.MIN_VALUE;
                     continue;
                 }
 
-                int surfaceY = level.getHeight(Heightmap.Types.WORLD_SURFACE, worldX, worldZ) - 1;
+                int surfaceY = (int) (stored >> 32);
+                int color = (int) (long) stored;
                 if (surfaceY < level.getMinY()) {
-                    image.setPixelABGR(pixelX, pixelZ, toAbgr(0xFF20252B));
+                    image.setPixelABGR(pixelX, pixelZ, toAbgr(color));
                     previousHeight = Integer.MIN_VALUE;
                     continue;
                 }
 
-                BlockPos surfacePosition = new BlockPos(worldX, surfaceY, worldZ);
-                BlockState state = level.getBlockState(surfacePosition);
-                MapColor mapColor = state.getMapColor(level, surfacePosition);
-
                 MapColor.Brightness brightness = MapColor.Brightness.NORMAL;
                 if (previousHeight != Integer.MIN_VALUE) {
                     int heightDelta = surfaceY - previousHeight;
-                    if (heightDelta > 1) {
-                        brightness = MapColor.Brightness.HIGH;
-                    } else if (heightDelta < -1) {
-                        brightness = MapColor.Brightness.LOW;
-                    }
+                    if (heightDelta > 1) brightness = MapColor.Brightness.HIGH;
+                    else if (heightDelta < -1) brightness = MapColor.Brightness.LOW;
                 }
-
-                image.setPixelABGR(pixelX, pixelZ,
-                        toAbgr(mapColor.calculateARGBColor(brightness)));
+                int red = (color >>> 16) & 255;
+                int green = (color >>> 8) & 255;
+                int blue = color & 255;
+                float shade = brightness == MapColor.Brightness.HIGH ? 1.15F
+                        : brightness == MapColor.Brightness.LOW ? 0.85F : 1.0F;
+                color = (color & 0xFF000000) | (Math.min(255, Math.round(red * shade)) << 16)
+                        | (Math.min(255, Math.round(green * shade)) << 8)
+                        | Math.min(255, Math.round(blue * shade));
+                image.setPixelABGR(pixelX, pixelZ, toAbgr(color));
                 previousHeight = surfaceY;
             }
         }
