@@ -5,5 +5,9 @@
   "key.chaosclient.toggle_direction": "Toggle Direction HUD",
   "key.chaosclient.toggle_minimap": "Toggle Minimap",
   "key.chaosclient.open_map": "Open Fullscreen World Map",
-  "key.chaosclient.toggle_freecam": "Toggle Freecam"
+  "key.chaosclient.toggle_freecam": "Toggle Freecam",
+  "key.chaosclient.toggle_invmove": "Toggle Inventory Movement",
+  "key.chaosclient.invmove_sneak_mode": "Cycle Inventory Sneak Mode",
+  "key.chaosclient.invmove_modded_screens": "Toggle Modded Inventory Screens",
+  "key.chaosclient.invmove_text_guard": "Toggle Inventory Text Field Guard"
 }
