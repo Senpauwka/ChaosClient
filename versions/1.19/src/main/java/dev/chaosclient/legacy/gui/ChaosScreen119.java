@@ -11,6 +11,7 @@ import net.minecraft.text.Text;
 public final class ChaosScreen119 extends Screen {
     private ButtonWidget sprintButton;
     private ButtonWidget jumpButton;
+    private ButtonWidget waterWalkButton;
     private ButtonWidget coordinatesButton;
     private ButtonWidget directionButton;
     private ButtonWidget toolButton;
@@ -30,25 +31,27 @@ public final class ChaosScreen119 extends Screen {
                 label("AutoSprint"), button -> toggle("AutoSprint")));
         jumpButton = addDrawableChild(new ButtonWidget(left, top + 23, 200, 20,
                 label("AutoJump"), button -> toggle("AutoJump")));
-        coordinatesButton = addDrawableChild(new ButtonWidget(left, top + 46, 200, 20,
+        waterWalkButton = addDrawableChild(new ButtonWidget(left, top + 46, 200, 20,
+                label("WaterWalk"), button -> toggle("WaterWalk")));
+        coordinatesButton = addDrawableChild(new ButtonWidget(left, top + 69, 200, 20,
                 label("Coordinates"), button -> toggle("Coordinates")));
-        directionButton = addDrawableChild(new ButtonWidget(left, top + 69, 200, 20,
+        directionButton = addDrawableChild(new ButtonWidget(left, top + 92, 200, 20,
                 label("Direction"), button -> toggle("Direction")));
-        toolButton = addDrawableChild(new ButtonWidget(left, top + 92, 200, 20,
+        toolButton = addDrawableChild(new ButtonWidget(left, top + 115, 200, 20,
                 label("AutoTool"), button -> toggle("AutoTool")));
-        inventoryMovementButton = addDrawableChild(new ButtonWidget(left, top + 115, 200, 20,
+        inventoryMovementButton = addDrawableChild(new ButtonWidget(left, top + 138, 200, 20,
                 inventoryMovementLabel(), button -> {
                     LegacyConfig119.setInventoryMovementEnabled(
                             !LegacyConfig119.isInventoryMovementEnabled(), ChaosClient119.MODULES);
                     refreshLabels();
                 }));
-        sneakModeButton = addDrawableChild(new ButtonWidget(left, top + 138, 200, 20,
+        sneakModeButton = addDrawableChild(new ButtonWidget(left, top + 161, 200, 20,
                 sneakModeLabel(), button -> {
                     LegacyConfig119.cycleInventoryMovementSneakMode(ChaosClient119.MODULES);
                     refreshLabels();
                 }));
 
-        addDrawableChild(new ButtonWidget(left, top + 169, 200, 20,
+        addDrawableChild(new ButtonWidget(left, top + 192, 200, 20,
                 Text.literal("Done"), button -> close()));
     }
 
@@ -76,6 +79,7 @@ public final class ChaosScreen119 extends Screen {
     private void refreshLabels() {
         sprintButton.setMessage(label("AutoSprint"));
         jumpButton.setMessage(label("AutoJump"));
+        waterWalkButton.setMessage(label("WaterWalk"));
         coordinatesButton.setMessage(label("Coordinates"));
         directionButton.setMessage(label("Direction"));
         toolButton.setMessage(label("AutoTool"));
