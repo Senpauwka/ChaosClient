@@ -6,6 +6,7 @@ import dev.chaosclient.v264.core.ModuleManager264;
 import dev.chaosclient.v264.modules.Coordinates264;
 import dev.chaosclient.v264.modules.Direction264;
 import dev.chaosclient.v264.modules.Minimap264;
+import dev.chaosclient.v264.modules.Freecam264;
 import dev.chaosclient.v264.gui.MapScreen264;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -27,11 +28,13 @@ public final class ChaosClient264 implements ClientModInitializer {
     private static KeyMapping directionKey;
     private static KeyMapping toggleMinimapKey;
     private static KeyMapping openMapKey;
+    private static KeyMapping freecamKey;
 
     @Override
     public void onInitializeClient() {
         MODULES.register(new Coordinates264());
         MODULES.register(new Direction264());
+        MODULES.register(new Freecam264());
         Minimap264 minimap = new Minimap264();
         minimap.setEnabled(true);
         MODULES.register(minimap);
@@ -51,10 +54,14 @@ public final class ChaosClient264 implements ClientModInitializer {
         openMapKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.open_map", InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_F8, category));
+        freecamKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.toggle_freecam", InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_F4, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (coordinatesKey.consumeClick()) toggle("Coordinates");
             while (directionKey.consumeClick()) toggle("Direction");
+            while (freecamKey.consumeClick()) toggle("Freecam");
             while (toggleMinimapKey.consumeClick()) toggle("Minimap");
             while (openMapKey.consumeClick()) {
                 ClientModule264 module = MODULES.get("Minimap");
@@ -91,7 +98,7 @@ public final class ChaosClient264 implements ClientModInitializer {
                     }
                 });
 
-        LOGGER.info("Chaos Client 26.4 foundation initialized with Coordinates, Direction and Minimap modules");
+        LOGGER.info("Chaos Client 26.4 foundation initialized with Coordinates, Direction, Minimap and Freecam modules");
     }
 
     private static void toggle(String name) {
