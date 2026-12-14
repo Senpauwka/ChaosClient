@@ -9,9 +9,9 @@ import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.input.Input;
-import net.minecraft.client.input.KeyboardInput;
-import net.minecraft.util.PlayerInput;
+import net.minecraft.client.player.ClientInput;
+import net.minecraft.client.player.KeyboardInput;
+import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec2;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -30,7 +30,7 @@ public abstract class KeyboardInputMixin264 {
     @Inject(method = "tick", at = @At("TAIL"))
     private void chaos$applyInventoryMovement(CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
-        Input input = (Input) (Object) this;
+        ClientInput input = (ClientInput) (Object) this;
         Screen screen = client.gui.screen();
 
         if (Freecam264.isActive()) {
@@ -73,7 +73,7 @@ public abstract class KeyboardInputMixin264 {
         boolean sneak = ClientConfig264.invMoveSneakMode() == ClientConfig264.SneakMode.MAINTAIN
                 && chaos$sneakingWhenOpened;
 
-        input.keyPresses = new PlayerInput(forward, backward, left, right, jump, sneak, sprint);
+        input.keyPresses = new Input(forward, backward, left, right, jump, sneak, sprint);
         float forwardAxis = axis(forward, backward);
         float sidewaysAxis = axis(right, left);
         Vec2 movement = new Vec2(sidewaysAxis, forwardAxis);
@@ -82,8 +82,8 @@ public abstract class KeyboardInputMixin264 {
     }
 
     @Unique
-    private static void chaos$clear(Input input) {
-        input.keyPresses = PlayerInput.EMPTY;
+    private static void chaos$clear(ClientInput input) {
+        input.keyPresses = Input.EMPTY;
         ((InputAccessor264) input).chaos$setMoveVector(Vec2.ZERO);
     }
 

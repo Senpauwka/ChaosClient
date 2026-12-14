@@ -31,7 +31,7 @@ import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.texture.Texture;
+import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
@@ -49,7 +49,7 @@ public final class Minimap264 extends ClientModule264 {
     private static final int[] ZOOM_LEVELS = {1, 2, 4, 8};
     private static final int UNKNOWN_COLOR = 0xFF30343A;
 
-    private Texture texture;
+    private TextureResources texture;
     private ClientLevel lastLevel;
     private BlockPos lastCenter;
     private int updateTicks;
@@ -218,7 +218,7 @@ public final class Minimap264 extends ClientModule264 {
 
         if (texture != null) texture.close();
         try {
-            texture = Texture.from2dImage(() -> "chaosclient:minimap", image);
+            texture = TextureResources.from2dImage(() -> "chaosclient:minimap", image);
         } finally {
             image.close();
         }

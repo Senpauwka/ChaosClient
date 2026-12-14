@@ -7,12 +7,12 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.LivingEntity;
 
 public final class Freecam264 extends ClientModule264 {
     private static Freecam264 instance;
 
-    private ArmorStand camera;
+    private LivingEntity camera;
     private LocalPlayer anchorPlayer;
     private Object anchorLevel;
 
@@ -30,7 +30,7 @@ public final class Freecam264 extends ClientModule264 {
         }
 
         LocalPlayer player = client.player;
-        ArmorStand detachedCamera = EntityType.ARMOR_STAND.create(
+        LivingEntity detachedCamera = EntityType.MANNEQUIN.create(
                 client.level, EntitySpawnReason.LOAD);
         if (detachedCamera == null) {
             setEnabled(false);
@@ -39,7 +39,6 @@ public final class Freecam264 extends ClientModule264 {
 
         detachedCamera.setNoGravity(true);
         detachedCamera.setInvisible(true);
-        detachedCamera.setInvulnerable(true);
         detachedCamera.setPos(player.getX(),
                 player.getEyeY() - detachedCamera.getEyeHeight(), player.getZ());
         detachedCamera.setYRot(player.getYRot());
