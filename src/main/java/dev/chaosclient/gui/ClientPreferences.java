@@ -18,6 +18,7 @@ public final class ClientPreferences {
     private static String language = "en";
     private static int accent = 0xFFFF304F;
     private static int pendingAccent = accent;
+    private static boolean minimapEnabled = true;
 
     static { load(); }
     private ClientPreferences() {}
@@ -48,6 +49,8 @@ public final class ClientPreferences {
         pendingAccent=TEMPLATES.get(index);accent=pendingAccent;save();
     }
     public static List<Integer> getTemplates() { return List.copyOf(TEMPLATES); }
+    public static boolean isMinimapEnabled() { return minimapEnabled; }
+    public static void setMinimapEnabled(boolean enabled) { minimapEnabled = enabled; save(); }
 
     public static String category(String key) {
         return switch(key) {
@@ -76,6 +79,7 @@ public final class ClientPreferences {
             case "AutoTool" -> "Выбирает лучший инструмент для добычи блока";
             case "ShulkerPeek" -> "Показывает содержимое шалкера без установки";
             case "ChatMacro" -> "Отправляет цветные реплики в игровой чат";
+            case "Minimap" -> "Мини-карта местности и полноэкранный режим карты";
             default -> module.getDescription();
         };
     }
@@ -85,6 +89,7 @@ public final class ClientPreferences {
         try {
             if(Files.exists(FILE))try(InputStream in=Files.newInputStream(FILE)){DATA.load(in);}
             language=DATA.getProperty("language","en");
+            minimapEnabled=Boolean.parseBoolean(DATA.getProperty("minimap.enabled","true"));
             accent=(int)Long.parseLong(DATA.getProperty("accent","FFFF304F"),16);
             pendingAccent=accent;
             int count=Integer.parseInt(DATA.getProperty("template.count","0"));
@@ -93,6 +98,7 @@ public final class ClientPreferences {
     }
     private static void save() {
         DATA.setProperty("language",language);
+        DATA.setProperty("minimap.enabled",Boolean.toString(minimapEnabled));
         DATA.setProperty("accent",String.format("%08X",accent));
         DATA.setProperty("template.count",Integer.toString(TEMPLATES.size()));
         for(int i=0;i<TEMPLATES.size();i++)DATA.setProperty("template."+i,String.format("%08X",TEMPLATES.get(i)));
