@@ -8,7 +8,6 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.client.input.Input;
 import net.minecraft.client.input.KeyboardInput;
 import net.minecraft.client.option.GameOptions;
-import net.minecraft.client.util.InputUtil;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -35,21 +34,26 @@ public abstract class KeyboardInputMixin119 {
             return;
         }
 
-        long window = client.getWindow().getHandle();
         Input input = (Input) (Object) this;
+        input.pressingForward = settings.forwardKey.isPressed();
+        input.pressingBack = settings.backKey.isPressed();
+        input.pressingLeft = settings.leftKey.isPressed();
+        input.pressingRight = settings.rightKey.isPressed();
+        input.jumping = settings.jumpKey.isPressed();
 
-        input.pressingForward = isDown(window, settings.forwardKey);
-        input.pressingBack = isDown(window, settings.backKey);
-        input.pressingLeft = isDown(window, settings.leftKey);
-        input.pressingRight = isDown(window, settings.rightKey);
-        input.jumping = isDown(window, settings.jumpKey);
+        // Rebuild movement axes after vanilla has zeroed input for an open screen.
+        input.movementForward = axis(input.pressingForward, input.pressingBack);
+        input.movementSideways = axis(input.pressingLeft, input.pressingRight);
+        if (slowDown) {
+            input.movementForward *= slowDownFactor;
+            input.movementSideways *= slowDownFactor;
+        }
 
         // Sneak is intentionally not forwarded: Shift-clicking must remain safe by default.
         input.sneaking = false;
     }
 
-    private static boolean isDown(long window, net.minecraft.client.option.KeyBinding binding) {
-        int code = binding.getBoundKey().getCode();
-        return code >= 0 && InputUtil.isKeyPressed(window, code);
+    private static float axis(boolean positive, boolean negative) {
+        return positive == negative ? 0.0F : positive ? 1.0F : -1.0F;
     }
 }
