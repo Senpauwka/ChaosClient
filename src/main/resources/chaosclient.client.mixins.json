@@ -6,7 +6,8 @@
     "AbstractContainerScreenMixin",
     "AbstractContainerScreenAccessor",
     "ClientInputAccessor",
-    "KeyboardInputMixin"
+    "KeyboardInputMixin",
+    "ContainerBackgroundMixin"
   ],
   "injectors": {
     "defaultRequire": 1
