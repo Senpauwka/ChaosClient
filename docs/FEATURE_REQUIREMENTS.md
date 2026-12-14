@@ -98,7 +98,8 @@ A client cannot recover historical events that happened while it was disconnecte
 - Throttle texture refreshes and cache loaded-chunk checks to avoid per-frame world scans.
 - Do not pause single-player while the map is open.
 - Persist user waypoints by world/server and dimension, with atomic writes and schema validation. B adds a waypoint at the player's current block; Delete removes the nearest waypoint within 64 blocks. Waypoints render in both minimap and fullscreen map.
-- Future extensions: persistent explored terrain tiles, player/entity markers, cave layers, and dimension-aware saved map data.
+- Persist explored terrain samples locally by world/server and dimension. Samples include surface height and map color, are restored for unloaded areas, and are refreshed from loaded chunks only. Data is gzip-compressed, schema-versioned, atomically replaced, and capped at 262,144 sampled block columns per world/dimension. Sampling density follows the active map zoom; zoom 1 gives the densest exploration record.
+- Future extensions: entity/player markers, cave layers, and richer map navigation/editing.
 
 ### Runtime acceptance
 1. Confirm minimap appears and can be disabled/re-enabled from the client menu.
