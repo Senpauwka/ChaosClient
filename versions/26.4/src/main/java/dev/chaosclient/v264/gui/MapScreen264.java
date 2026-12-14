@@ -17,8 +17,8 @@ public final class MapScreen264 extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics) {
-        super.extractRenderState(graphics);
+    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(graphics, mouseX, mouseY, delta);
         int width = graphics.guiWidth();
         int height = graphics.guiHeight();
         graphics.fill(0, 0, width, height, 0xF0101016);
