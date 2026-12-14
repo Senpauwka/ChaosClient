@@ -10,6 +10,9 @@
       "dev.chaosclient.legacy.ChaosClient119"
     ]
   },
+  "mixins": [
+    "chaosclient.mixins.json"
+  ],
   "depends": {
     "fabricloader": ">=0.14.6",
     "minecraft": "1.19",
