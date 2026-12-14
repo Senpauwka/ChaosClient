@@ -1,21 +1,87 @@
 package dev.chaosclient.legacy;
 
+import dev.chaosclient.legacy.core.LegacyModule;
+import dev.chaosclient.legacy.core.LegacyModuleManager;
+import dev.chaosclient.legacy.modules.AutoJump119;
+import dev.chaosclient.legacy.modules.AutoSprint119;
+import dev.chaosclient.legacy.modules.Coordinates119;
+import dev.chaosclient.legacy.modules.Direction119;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Minecraft 1.19.0 entrypoint.
- *
- * Keep this adapter isolated from the 26.1.2 entrypoint: Minecraft and Fabric
- * APIs differ substantially between these releases.
- */
 public final class ChaosClient119 implements ClientModInitializer {
     public static final String MOD_ID = "chaosclient";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    public static final LegacyModuleManager MODULES = new LegacyModuleManager();
+
+    private static KeyBinding toggleSprint;
+    private static KeyBinding toggleJump;
+    private static KeyBinding toggleCoordinates;
+    private static KeyBinding toggleDirection;
 
     @Override
     public void onInitializeClient() {
+        MODULES.register(new AutoSprint119());
+        MODULES.register(new AutoJump119());
+        MODULES.register(new Coordinates119());
+        MODULES.register(new Direction119());
+
+        toggleSprint = registerKey("key.chaosclient.toggle_autosprint", GLFW.GLFW_KEY_V);
+        toggleJump = registerKey("key.chaosclient.toggle_autojump", GLFW.GLFW_KEY_B);
+        toggleCoordinates = registerKey("key.chaosclient.toggle_coordinates", GLFW.GLFW_KEY_N);
+        toggleDirection = registerKey("key.chaosclient.toggle_direction", GLFW.GLFW_KEY_M);
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (toggleSprint.wasPressed()) toggle("AutoSprint");
+            while (toggleJump.wasPressed()) toggle("AutoJump");
+            while (toggleCoordinates.wasPressed()) toggle("Coordinates");
+            while (toggleDirection.wasPressed()) toggle("Direction");
+            MODULES.tick(client);
+        });
+
+        HudRenderCallback.EVENT.register((matrices, tickDelta) -> {
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client.player == null) return;
+
+            LegacyModule coordinates = MODULES.get("Coordinates");
+            LegacyModule direction = MODULES.get("Direction");
+            int y = 8;
+
+            if (coordinates instanceof Coordinates119 module && module.isEnabled()) {
+                client.textRenderer.drawWithShadow(matrices, module.value(client), 8, y, 0xFFE6E6E6);
+                y += 12;
+            }
+
+            if (direction instanceof Direction119 module && module.isEnabled()) {
+                client.textRenderer.drawWithShadow(matrices, module.value(client), 8, y, 0xFFFF4655);
+            }
+        });
+
         LOGGER.info("Chaos Client 2.3.0 for Minecraft 1.19.0 initialized");
+    }
+
+    private static KeyBinding registerKey(String translationKey, int keyCode) {
+        return KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                translationKey,
+                InputUtil.Type.KEYSYM,
+                keyCode,
+                "category.chaosclient.main"
+        ));
+    }
+
+    private static void toggle(String name) {
+        LegacyModule module = MODULES.get(name);
+        if (module != null) {
+            module.toggle();
+            LOGGER.info("{}: {}", name, module.isEnabled() ? "enabled" : "disabled");
+        }
     }
 }
