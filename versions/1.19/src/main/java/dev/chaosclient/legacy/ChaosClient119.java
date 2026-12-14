@@ -7,6 +7,7 @@ import dev.chaosclient.legacy.gui.ChaosScreen119;
 import dev.chaosclient.legacy.modules.AutoJump119;
 import dev.chaosclient.legacy.modules.AutoSprint119;
 import dev.chaosclient.legacy.modules.AutoTool119;
+import dev.chaosclient.legacy.modules.AutoShield119;
 import dev.chaosclient.legacy.modules.ChatMacro119;
 import dev.chaosclient.legacy.modules.WaterWalk119;
 import dev.chaosclient.legacy.modules.Coordinates119;
@@ -42,6 +43,7 @@ public final class ChaosClient119 implements ClientModInitializer {
     private static KeyBinding toggleWallCling;
     private static KeyBinding performMomentumRoll;
     private static KeyBinding toggleScaffold;
+    private static KeyBinding toggleAutoShield;
     private static KeyBinding sendChatMacro;
 
     @Override
@@ -57,6 +59,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         MODULES.register(new WallCling119());
         MODULES.register(new MomentumRoll119());
         MODULES.register(new Scaffold119());
+        MODULES.register(new AutoShield119());
         LegacyConfig119.load(MODULES);
 
         openMenu = registerKey("key.chaosclient.open_gui", GLFW.GLFW_KEY_RIGHT_SHIFT);
@@ -70,6 +73,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         toggleWallCling = registerKey("key.chaosclient.toggle_wallcling", GLFW.GLFW_KEY_C);
         performMomentumRoll = registerKey("key.chaosclient.momentum_roll", GLFW.GLFW_KEY_R);
         toggleScaffold = registerKey("key.chaosclient.toggle_scaffold", GLFW.GLFW_KEY_G);
+        toggleAutoShield = registerKey("key.chaosclient.toggle_autoshield", GLFW.GLFW_KEY_J);
         sendChatMacro = registerKey("key.chaosclient.send_chatmacro", GLFW.GLFW_KEY_H);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -86,6 +90,7 @@ public final class ChaosClient119 implements ClientModInitializer {
             while (toggleShulkerPeek.wasPressed()) toggleModule("ShulkerPeek");
             while (toggleWallCling.wasPressed()) toggleModule("WallCling");
             while (toggleScaffold.wasPressed()) toggleModule("Scaffold");
+            while (toggleAutoShield.wasPressed()) toggleModule("AutoShield");
             while (performMomentumRoll.wasPressed()) {
                 LegacyModule roll = MODULES.get("MomentumRoll");
                 if (roll instanceof MomentumRoll119 momentumRoll) {
