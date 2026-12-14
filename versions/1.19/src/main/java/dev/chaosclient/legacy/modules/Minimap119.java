@@ -23,6 +23,7 @@ public final class Minimap119 extends LegacyModule {
     private static final int UPDATE_INTERVAL_TICKS = 10;
     private static final int UNKNOWN_CHUNK_COLOR = 0x30343A;
 
+    private static final int[] ZOOM_LEVELS = {1, 2, 4, 8};
     private static Minimap119 instance;
 
     private NativeImageBackedTexture texture;
@@ -30,6 +31,7 @@ public final class Minimap119 extends LegacyModule {
     private ClientWorld lastWorld;
     private BlockPos lastCenter;
     private int updateTicks;
+    private int zoomIndex;
 
     public Minimap119() {
         super("Minimap", true);
@@ -57,6 +59,24 @@ public final class Minimap119 extends LegacyModule {
         }
     }
 
+    public static void zoomIn() {
+        if (instance != null && instance.zoomIndex < ZOOM_LEVELS.length - 1) {
+            instance.zoomIndex++;
+            instance.updateTicks = UPDATE_INTERVAL_TICKS;
+        }
+    }
+
+    public static void zoomOut() {
+        if (instance != null && instance.zoomIndex > 0) {
+            instance.zoomIndex--;
+            instance.updateTicks = UPDATE_INTERVAL_TICKS;
+        }
+    }
+
+    public static int getBlocksPerPixel() {
+        return instance == null ? 1 : ZOOM_LEVELS[instance.zoomIndex];
+    }
+
     private void updateMap(MinecraftClient client) {
         ClientWorld world = client.world;
         if (world == null || client.player == null) {
@@ -72,14 +92,15 @@ public final class Minimap119 extends LegacyModule {
         BlockPos playerPosition = client.player.getBlockPos();
         int centerX = playerPosition.getX();
         int centerZ = playerPosition.getZ();
+        int blocksPerPixel = ZOOM_LEVELS[zoomIndex];
 
         Map<Long, Boolean> loadedChunks = new HashMap<>();
         for (int pixelZ = 0; pixelZ < MAP_SIZE; pixelZ++) {
-            int worldZ = centerZ + pixelZ - MAP_RADIUS;
+            int worldZ = centerZ + (pixelZ - MAP_RADIUS) * blocksPerPixel;
             int previousHeight = Integer.MIN_VALUE;
 
             for (int pixelX = 0; pixelX < MAP_SIZE; pixelX++) {
-                int worldX = centerX + pixelX - MAP_RADIUS;
+                int worldX = centerX + (pixelX - MAP_RADIUS) * blocksPerPixel;
                 int chunkX = worldX >> 4;
                 int chunkZ = worldZ >> 4;
                 long chunkKey = ((long) chunkX << 32) ^ (chunkZ & 0xFFFFFFFFL);
