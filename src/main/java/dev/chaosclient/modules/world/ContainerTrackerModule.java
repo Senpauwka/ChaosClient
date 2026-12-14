@@ -1,0 +1,464 @@
+package dev.chaosclient.modules.world;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.chaosclient.core.ClientModule;
+import dev.chaosclient.core.ModuleCategory;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.ShapeRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.ChestType;
+import net.minecraft.world.level.block.chunk.LevelChunk;
+import net.minecraft.world.level.storage.LevelResource;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.level.block.entity.BlockEntity;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+
+public final class ContainerTrackerModule extends ClientModule {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final long PENDING_OPEN_NANOS = 2_000_000_000L;
+    private static final double RENDER_DISTANCE_SQUARED = 64.0D * 64.0D;
+    private static ContainerTrackerModule instance;
+
+    private enum Kind { CHEST, ENDER_CHEST, SHULKER }
+    private enum Status { UNOPENED, OPENED, UNKNOWN, REPLACED_OPENED, REPLACED_UNOPENED }
+
+    private static final class Entry {
+        private final BlockPos pos;
+        private Kind kind;
+        private Status status;
+        private boolean everOpened;
+        private String blockId;
+
+        private Entry(BlockPos pos, Kind kind, Status status, boolean everOpened, String blockId) {
+            this.pos = new BlockPos(pos.getX(), pos.getY(), pos.getZ());
+            this.kind = kind;
+            this.status = status;
+            this.everOpened = everOpened;
+            this.blockId = blockId;
+        }
+    }
+
+    private record Marker(BlockPos pos, int color) {}
+
+    private final Map<BlockPos, Entry> entries = new HashMap<>();
+    private List<Marker> renderMarkers = List.of();
+    private ClientLevel activeLevel;
+    private String activeWorldKey = "";
+    private BlockPos pendingOpenPos;
+    private Kind pendingOpenKind;
+    private ClientLevel pendingOpenLevel;
+    private long pendingOpenExpires;
+    private boolean dirty;
+    private int saveTicks;
+
+    public ContainerTrackerModule() {
+        super("ContainerTracker", "Track observed chest and shulker history", ModuleCategory.WORLD);
+        instance = this;
+        ClientChunkEvents.CHUNK_LOAD.register(this::onChunkLoad);
+        ClientChunkEvents.CHUNK_UNLOAD.register(this::onChunkUnload);
+        ClientTickEvents.END_CLIENT_TICK.register(this::tickTracking);
+        LevelRenderEvents.AFTER_SOLID_FEATURES.register(this::renderMarkers);
+    }
+
+    public static ContainerTrackerModule getInstance() {
+        return instance;
+    }
+
+    @Override
+    protected void onDisable() {
+        save();
+        renderMarkers = List.of();
+    }
+
+    @Override
+    protected void onEnable() {
+        rebuildRenderMarkers(Minecraft.getInstance());
+    }
+
+    public void capturePendingOpen(ClientLevel level, BlockPos pos) {
+        if (level == null || pos == null) return;
+        Kind kind = kindOf(level.getBlockState(pos));
+        if (kind == null) return;
+
+        pendingOpenPos = new BlockPos(pos.getX(), pos.getY(), pos.getZ());
+        pendingOpenKind = kind;
+        pendingOpenLevel = level;
+        pendingOpenExpires = System.nanoTime() + PENDING_OPEN_NANOS;
+    }
+
+    public void confirmOpenScreen(Minecraft client) {
+        if (pendingOpenPos == null || pendingOpenLevel == null
+                || System.nanoTime() > pendingOpenExpires
+                || client.level != pendingOpenLevel
+                || !(client.screen instanceof AbstractContainerScreen<?>)) {
+            clearPendingOpen();
+            return;
+        }
+
+        boolean matchingScreen = pendingOpenKind == Kind.SHULKER
+                ? client.screen instanceof ShulkerBoxScreen
+                : !(client.screen instanceof ShulkerBoxScreen);
+        if (matchingScreen) {
+            markOpened(pendingOpenLevel, pendingOpenPos);
+        }
+        clearPendingOpen();
+    }
+
+    public void observeBlockUpdate(ClientLevel level, BlockPos pos,
+                                   BlockState oldState, BlockState newState) {
+        if (level == null || pos == null || level != activeLevel) return;
+
+        Kind oldKind = kindOf(oldState);
+        Kind newKind = kindOf(newState);
+        Entry previous = entries.get(pos);
+
+        if (oldKind != null && newKind == null) {
+            if (previous == null) {
+                previous = new Entry(pos, oldKind, Status.UNKNOWN, false, blockId(oldState));
+                entries.put(new BlockPos(pos.getX(), pos.getY(), pos.getZ()), previous);
+            }
+            previous.status = previous.everOpened ? Status.REPLACED_OPENED : Status.REPLACED_UNOPENED;
+            dirty = true;
+            return;
+        }
+
+        if (newKind == null) return;
+
+        String newId = blockId(newState);
+        if (oldKind == newKind && previous != null && newId.equals(previous.blockId)) {
+            return;
+        }
+
+        boolean opened = previous != null && previous.everOpened;
+        Entry next = new Entry(pos, newKind, opened ? Status.OPENED : Status.UNOPENED, opened, newId);
+        entries.put(new BlockPos(pos.getX(), pos.getY(), pos.getZ()), next);
+        dirty = true;
+    }
+
+    private void tickTracking(Minecraft client) {
+        if (client.level == null || client.player == null) {
+            if (activeLevel != null) save();
+            activeLevel = null;
+            activeWorldKey = "";
+            entries.clear();
+            renderMarkers = List.of();
+            clearPendingOpen();
+            return;
+        }
+
+        String worldKey = worldKey(client);
+        if (activeLevel != client.level || !worldKey.equals(activeWorldKey)) {
+            save();
+            entries.clear();
+            activeLevel = client.level;
+            activeWorldKey = worldKey;
+            load();
+            clearPendingOpen();
+        }
+
+        if (pendingOpenPos != null && System.nanoTime() > pendingOpenExpires) {
+            clearPendingOpen();
+        }
+
+        if (dirty && ++saveTicks >= 40) {
+            save();
+        }
+        rebuildRenderMarkers(client);
+    }
+
+    private void onChunkLoad(ClientLevel world, LevelChunk chunk) {
+        Minecraft client = Minecraft.getInstance();
+        if (world != client.level || world != activeLevel) return;
+
+        int chunkX = chunk.getPos().x;
+        int chunkZ = chunk.getPos().z;
+        for (Entry entry : entries.values()) {
+            if ((entry.pos.getX() >> 4) == chunkX && (entry.pos.getZ() >> 4) == chunkZ) {
+                entry.status = Status.UNKNOWN;
+            }
+        }
+
+        for (Map.Entry<BlockPos, BlockEntity> blockEntityEntry : chunk.getBlockEntities().entrySet()) {
+            BlockPos originalPos = blockEntityEntry.getKey();
+            BlockPos pos = new BlockPos(originalPos.getX(), originalPos.getY(), originalPos.getZ());
+            BlockState state = chunk.getBlockState(pos);
+            Kind kind = kindOf(state);
+            if (kind == null) continue;
+
+            String id = blockId(state);
+            Entry old = entries.get(pos);
+            boolean opened = old != null && old.everOpened;
+            Entry refreshed = new Entry(pos, kind, opened ? Status.OPENED : Status.UNOPENED, opened, id);
+            entries.put(new BlockPos(pos.getX(), pos.getY(), pos.getZ()), refreshed);
+        }
+
+        dirty = true;
+        rebuildRenderMarkers(client);
+    }
+
+    private void onChunkUnload(ClientLevel world, LevelChunk chunk) {
+        Minecraft client = Minecraft.getInstance();
+        if (world != client.level || world != activeLevel) return;
+
+        int chunkX = chunk.getPos().x;
+        int chunkZ = chunk.getPos().z;
+        for (Entry entry : entries.values()) {
+            if ((entry.pos.getX() >> 4) == chunkX && (entry.pos.getZ() >> 4) == chunkZ) {
+                entry.status = Status.UNKNOWN;
+                dirty = true;
+            }
+        }
+        rebuildRenderMarkers(client);
+    }
+
+    private void markOpened(ClientLevel world, BlockPos pos) {
+        markOpenedSingle(world, pos);
+        BlockState state = world.getBlockState(pos);
+        if (state.getBlock() instanceof ChestBlock
+                && state.hasProperty(ChestBlock.TYPE)
+                && state.getValue(ChestBlock.TYPE) != ChestType.SINGLE) {
+            Direction partnerDirection = ChestBlock.getConnectedDirection(state);
+            BlockPos partner = pos.relative(partnerDirection);
+            if (world.hasChunkAt(partner)
+                    && world.getBlockState(partner).getBlock() instanceof ChestBlock) {
+                markOpenedSingle(world, partner);
+            }
+        }
+        dirty = true;
+    }
+
+    private void markOpenedSingle(ClientLevel world, BlockPos pos) {
+        BlockState state = world.getBlockState(pos);
+        Kind kind = kindOf(state);
+        if (kind == null) return;
+
+        Entry entry = entries.get(pos);
+        if (entry == null) {
+            entry = new Entry(pos, kind, Status.OPENED, true, blockId(state));
+            entries.put(new BlockPos(pos.getX(), pos.getY(), pos.getZ()), entry);
+        } else {
+            entry.kind = kind;
+            entry.status = Status.OPENED;
+            entry.everOpened = true;
+            entry.blockId = blockId(state);
+        }
+    }
+
+    private void rebuildRenderMarkers(Minecraft client) {
+        if (client.level == null || client.player == null) {
+            renderMarkers = List.of();
+            return;
+        }
+
+        List<Marker> next = new ArrayList<>();
+        LocalPlayer player = client.player;
+        for (Entry entry : entries.values()) {
+            if (!client.level.hasChunkAt(entry.pos)) continue;
+
+            BlockState current = client.level.getBlockState(entry.pos);
+            Kind currentKind = kindOf(current);
+            if (currentKind == null && entry.status != Status.REPLACED_OPENED
+                    && entry.status != Status.REPLACED_UNOPENED) {
+                continue;
+            }
+            if (currentKind != null && entry.status == Status.REPLACED_OPENED) {
+                entry.status = Status.OPENED;
+            } else if (currentKind != null && entry.status == Status.REPLACED_UNOPENED) {
+                entry.status = Status.UNOPENED;
+            }
+
+            double dx = entry.pos.getX() + 0.5D - player.getX();
+            double dy = entry.pos.getY() + 0.5D - player.getY();
+            double dz = entry.pos.getZ() + 0.5D - player.getZ();
+            if (dx * dx + dy * dy + dz * dz > RENDER_DISTANCE_SQUARED) continue;
+
+            next.add(new Marker(entry.pos, colorFor(entry)));
+        }
+        renderMarkers = List.copyOf(next);
+    }
+
+    private void renderMarkers(LevelRenderContext context) {
+        if (!isEnabled() || renderMarkers.isEmpty()) return;
+
+        Vec3 camera = context.levelState().cameraRenderState.pos;
+        PoseStack poseStack = context.poseStack();
+        MultiBufferSource bufferSource = context.bufferSource();
+        VertexConsumer lines = bufferSource.getBuffer(RenderTypes.lines());
+
+        poseStack.pushPose();
+        poseStack.translate(-camera.x, -camera.y, -camera.z);
+        for (Marker marker : renderMarkers) {
+            BlockPos pos = marker.pos();
+            ShapeRenderer.renderShape(poseStack, lines, Shapes.block(),
+                    pos.getX(), pos.getY(), pos.getZ(), marker.color(), 2.0F);
+        }
+        poseStack.popPose();
+    }
+
+    private static int colorFor(Entry entry) {
+        if (entry.kind == Kind.ENDER_CHEST) return 0xFF171717;
+        if (entry.status == Status.UNKNOWN) return 0xFF8E8E93;
+        if (entry.status == Status.REPLACED_OPENED) return 0xFFFF453A;
+        if (entry.status == Status.REPLACED_UNOPENED) return 0xFFFFFFFF;
+        if (entry.kind == Kind.SHULKER) {
+            return entry.everOpened ? 0xFF0A84FF : 0xFFBF5AF2;
+        }
+        return entry.everOpened ? 0xFFFFD60A : 0xFF32D74B;
+    }
+
+    private static Kind kindOf(BlockState state) {
+        if (state == null) return null;
+        if (state.is(Blocks.ENDER_CHEST)) return Kind.ENDER_CHEST;
+        if (state.getBlock() instanceof ShulkerBoxBlock) return Kind.SHULKER;
+        if (state.getBlock() instanceof ChestBlock) return Kind.CHEST;
+        return null;
+    }
+
+    private static String blockId(BlockState state) {
+        return BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
+    }
+
+    private String worldKey(Minecraft client) {
+        String base;
+        if (client.isLocalServer()) {
+            MinecraftServer server = client.getSingleplayerServer();
+            base = server == null ? "singleplayer-unknown"
+                    : server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().toString();
+        } else if (client.getCurrentServer() != null) {
+            base = client.getCurrentServer().ip.toLowerCase(Locale.ROOT);
+        } else {
+            base = "unknown-server";
+        }
+        return base + "|" + client.level.dimension();
+    }
+
+    private Path dataFile() {
+        String id;
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                    .digest(activeWorldKey.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder();
+            for (byte value : digest) hex.append(String.format(Locale.ROOT, "%02x", value));
+            id = hex.toString();
+        } catch (NoSuchAlgorithmException impossible) {
+            id = UUID.nameUUIDFromBytes(activeWorldKey.getBytes(StandardCharsets.UTF_8)).toString();
+        }
+        return FabricLoader.getInstance().getConfigDir()
+                .resolve("chaosclient/container-tracker")
+                .resolve(id + ".json");
+    }
+
+    private void load() {
+        if (activeWorldKey.isEmpty()) return;
+        Path file = dataFile();
+        if (!Files.isRegularFile(file)) {
+            dirty = false;
+            saveTicks = 0;
+            return;
+        }
+
+        try {
+            JsonElement root = JsonParser.parseString(Files.readString(file));
+            if (!root.isJsonArray()) return;
+            for (JsonElement element : root.getAsJsonArray()) {
+                if (!element.isJsonObject()) continue;
+                JsonObject json = element.getAsJsonObject();
+                BlockPos pos = new BlockPos(json.get("x").getAsInt(),
+                        json.get("y").getAsInt(), json.get("z").getAsInt());
+                Kind kind = Kind.valueOf(json.get("kind").getAsString());
+                Status status = Status.valueOf(json.get("status").getAsString());
+                boolean opened = json.get("opened").getAsBoolean();
+                String blockId = json.get("block").getAsString();
+                entries.put(pos, new Entry(pos, kind, status, opened, blockId));
+            }
+        } catch (Exception exception) {
+            entries.clear();
+            Minecraft.getInstance().execute(() -> dev.chaosclient.ChaosClient.LOGGER.warn(
+                    "Could not load container tracker data for {}", activeWorldKey, exception));
+        }
+        dirty = false;
+        saveTicks = 0;
+    }
+
+    private void save() {
+        if (activeWorldKey.isEmpty() || !dirty) return;
+        Path file = dataFile();
+        Path temp = file.resolveSibling(file.getFileName() + ".tmp");
+        JsonArray array = new JsonArray();
+
+        for (Entry entry : entries.values()) {
+            JsonObject json = new JsonObject();
+            json.addProperty("x", entry.pos.getX());
+            json.addProperty("y", entry.pos.getY());
+            json.addProperty("z", entry.pos.getZ());
+            json.addProperty("kind", entry.kind.name());
+            json.addProperty("status", entry.status.name());
+            json.addProperty("opened", entry.everOpened);
+            json.addProperty("block", entry.blockId);
+            array.add(json);
+        }
+
+        try {
+            Files.createDirectories(file.getParent());
+            Files.writeString(temp, GSON.toJson(array), StandardCharsets.UTF_8);
+            try {
+                Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (IOException ignored) {
+                Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+            dirty = false;
+            saveTicks = 0;
+        } catch (IOException exception) {
+            Minecraft.getInstance().execute(() -> dev.chaosclient.ChaosClient.LOGGER.warn(
+                    "Could not save container tracker data for {}", activeWorldKey, exception));
+        }
+    }
+
+    private void clearPendingOpen() {
+        pendingOpenPos = null;
+        pendingOpenKind = null;
+        pendingOpenLevel = null;
+        pendingOpenExpires = 0L;
+    }
+}
