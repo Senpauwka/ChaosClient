@@ -4,6 +4,7 @@ import dev.chaosclient.legacy.modules.ContainerTracker119;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayNetworkHandler;
 import net.minecraft.network.packet.s2c.play.BlockUpdateS2CPacket;
+import net.minecraft.network.packet.s2c.play.ChunkDeltaUpdateS2CPacket;
 import net.minecraft.network.packet.s2c.play.OpenScreenS2CPacket;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.block.BlockState;
@@ -25,6 +26,20 @@ public abstract class ContainerTrackerNetworkMixin119 {
         BlockState previousState = client.world.getBlockState(position);
         ContainerTracker119.onServerBlockUpdate(
                 client, position, previousState, packet.getState());
+    }
+
+    @Inject(method = "onChunkDeltaUpdate", at = @At("HEAD"))
+    private void chaos$captureServerChunkDelta(ChunkDeltaUpdateS2CPacket packet, CallbackInfo callbackInfo) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.world == null) {
+            return;
+        }
+
+        packet.visitUpdates((position, newState) -> {
+            BlockState previousState = client.world.getBlockState(position);
+            ContainerTracker119.onServerBlockUpdate(
+                    client, position, previousState, newState);
+        });
     }
 
     @Inject(method = "onOpenScreen", at = @At("HEAD"))
