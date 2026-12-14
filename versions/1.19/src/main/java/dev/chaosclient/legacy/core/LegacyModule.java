@@ -19,6 +19,10 @@ public abstract class LegacyModule {
         return enabled;
     }
 
+    public final void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
+
     public final void toggle() {
         enabled = !enabled;
     }
