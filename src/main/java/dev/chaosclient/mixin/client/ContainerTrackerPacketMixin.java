@@ -19,9 +19,10 @@ public abstract class ContainerTrackerPacketMixin {
     @Inject(method = "handleBlockUpdate", at = @At("HEAD"))
     private void chaos$observeBlockUpdate(ClientboundBlockUpdatePacket packet, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
+        if (!client.isSameThread()) return;
         ClientLevel level = client.level;
         ContainerTrackerModule tracker = ContainerTrackerModule.getInstance();
-        if (!client.isSameThread() || level == null || tracker == null) return;
+        if (level == null || tracker == null) return;
 
         BlockPos pos = packet.getPos();
         BlockState oldState = level.getBlockState(pos);
@@ -31,6 +32,7 @@ public abstract class ContainerTrackerPacketMixin {
     @Inject(method = "handleChunkBlocksUpdate", at = @At("HEAD"))
     private void chaos$observeSectionUpdates(ClientboundSectionBlocksUpdatePacket packet, CallbackInfo ci) {
         Minecraft client = Minecraft.getInstance();
+        if (!client.isSameThread()) return;
         ClientLevel level = client.level;
         ContainerTrackerModule tracker = ContainerTrackerModule.getInstance();
         if (level == null || tracker == null) return;
@@ -43,7 +45,9 @@ public abstract class ContainerTrackerPacketMixin {
 
     @Inject(method = "handleOpenScreen", at = @At("TAIL"))
     private void chaos$confirmContainerOpen(ClientboundOpenScreenPacket packet, CallbackInfo ci) {
+        Minecraft client = Minecraft.getInstance();
+        if (!client.isSameThread()) return;
         ContainerTrackerModule tracker = ContainerTrackerModule.getInstance();
-        if (tracker != null) tracker.confirmOpenScreen(Minecraft.getInstance());
+        if (tracker != null) tracker.confirmOpenScreen(client);
     }
 }
