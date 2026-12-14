@@ -268,7 +268,7 @@ public final class ShulkerAccessScreen119 extends Screen {
     }
 
     @Override
-    public void onClose() {
+    public void close() {
         MinecraftClient.getInstance().setScreen(returnScreen);
     }
 
