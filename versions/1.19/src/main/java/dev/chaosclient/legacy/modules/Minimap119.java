@@ -32,6 +32,9 @@ public final class Minimap119 extends LegacyModule {
     private BlockPos lastCenter;
     private int updateTicks;
     private int zoomIndex;
+    private int panX;
+    private int panZ;
+    private boolean forceUpdate = true;
 
     public Minimap119() {
         super("Minimap", true);
@@ -49,12 +52,19 @@ public final class Minimap119 extends LegacyModule {
             lastWorld = null;
             lastCenter = null;
             updateTicks = 0;
+            forceUpdate = true;
             return;
         }
 
-        if (texture == null || client.world != lastWorld
-                || ++updateTicks >= UPDATE_INTERVAL_TICKS) {
+        BlockPos playerPosition = client.player.getBlockPos();
+        boolean playerMoved = lastCenter == null || !lastCenter.equals(playerPosition);
+        boolean worldChanged = client.world != lastWorld;
+        updateTicks++;
+        if (texture == null || worldChanged || forceUpdate
+                || (playerMoved && updateTicks >= UPDATE_INTERVAL_TICKS)
+                || updateTicks >= 40) {
             updateTicks = 0;
+            forceUpdate = false;
             updateMap(client);
         }
     }
@@ -62,19 +72,37 @@ public final class Minimap119 extends LegacyModule {
     public static void zoomIn() {
         if (instance != null && instance.zoomIndex < ZOOM_LEVELS.length - 1) {
             instance.zoomIndex++;
-            instance.updateTicks = UPDATE_INTERVAL_TICKS;
+            instance.forceUpdate = true;
         }
     }
 
     public static void zoomOut() {
         if (instance != null && instance.zoomIndex > 0) {
             instance.zoomIndex--;
-            instance.updateTicks = UPDATE_INTERVAL_TICKS;
+            instance.forceUpdate = true;
         }
     }
 
     public static int getBlocksPerPixel() {
         return instance == null ? 1 : ZOOM_LEVELS[instance.zoomIndex];
+    }
+
+    public static void pan(int horizontal, int vertical) {
+        if (instance == null) {
+            return;
+        }
+        int step = MAP_RADIUS / 2 * ZOOM_LEVELS[instance.zoomIndex];
+        instance.panX += horizontal * step;
+        instance.panZ += vertical * step;
+        instance.forceUpdate = true;
+    }
+
+    public static void resetPan() {
+        if (instance != null && (instance.panX != 0 || instance.panZ != 0)) {
+            instance.panX = 0;
+            instance.panZ = 0;
+            instance.forceUpdate = true;
+        }
     }
 
     private void updateMap(MinecraftClient client) {
@@ -90,8 +118,8 @@ public final class Minimap119 extends LegacyModule {
         }
 
         BlockPos playerPosition = client.player.getBlockPos();
-        int centerX = playerPosition.getX();
-        int centerZ = playerPosition.getZ();
+        int centerX = playerPosition.getX() + panX;
+        int centerZ = playerPosition.getZ() + panZ;
         int blocksPerPixel = ZOOM_LEVELS[zoomIndex];
 
         Map<Long, Boolean> loadedChunks = new HashMap<>();
@@ -202,11 +230,15 @@ public final class Minimap119 extends LegacyModule {
         DrawableHelper.drawTexture(matrices, x, y, size, size,
                 0.0F, 0.0F, MAP_SIZE, MAP_SIZE, MAP_SIZE, MAP_SIZE);
 
-        int center = size / 2;
-        DrawableHelper.fill(matrices, x + center - 2, y + center - 2,
-                x + center + 3, y + center + 3, 0xFFFF4655);
-        DrawableHelper.fill(matrices, x + center - 1, y + center - 5,
-                x + center + 2, y + center - 2, 0xFFFF4655);
+        int scale = ZOOM_LEVELS[instance.zoomIndex];
+        int markerX = x + size / 2 - (instance.panX / scale) * size / MAP_SIZE;
+        int markerY = y + size / 2 - (instance.panZ / scale) * size / MAP_SIZE;
+        if (markerX >= x && markerX < x + size && markerY >= y && markerY < y + size) {
+            DrawableHelper.fill(matrices, markerX - 2, markerY - 2,
+                    markerX + 3, markerY + 3, 0xFFFF4655);
+            DrawableHelper.fill(matrices, markerX - 1, markerY - 5,
+                    markerX + 2, markerY - 2, 0xFFFF4655);
+        }
     }
 
     private static int toAbgr(int rgb) {
