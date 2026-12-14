@@ -1,5 +1,7 @@
 package dev.chaosclient.core;
 
+import dev.chaosclient.modules.player.FreecamModule;
+
 import net.minecraft.client.Minecraft;
 
 import java.util.ArrayList;
@@ -43,6 +45,9 @@ public final class ModuleManager {
 
     public void tick(Minecraft client) {
         for (ClientModule module : modules) {
+            if (FreecamModule.isActive() && !(module instanceof FreecamModule)) {
+                continue;
+            }
             module.tick(client);
         }
     }
