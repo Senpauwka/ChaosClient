@@ -1,6 +1,7 @@
 package dev.chaosclient.mixin.client;
 
 import dev.chaosclient.gui.ClientPreferences;
+import dev.chaosclient.core.InventoryMovementState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.EditBox;
@@ -22,8 +23,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class KeyboardInputMixin {
     @Shadow @Final private Options options;
 
-    @Unique private static Screen chaos$lastScreen;
-    @Unique private static boolean chaos$sneakingWhenOpened;
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void chaos$applyInventoryMovement(CallbackInfo ci) {
@@ -32,7 +31,6 @@ public abstract class KeyboardInputMixin {
         Screen screen = client.screen;
 
         if (screen == null) {
-            chaos$lastScreen = null;
             return;
         }
 
@@ -51,13 +49,6 @@ public abstract class KeyboardInputMixin {
             return;
         }
 
-        if (screen != chaos$lastScreen) {
-            chaos$lastScreen = screen;
-            chaos$sneakingWhenOpened = client.player.input != null
-                    && client.player.input.keyPresses != null
-                    && client.player.input.keyPresses.shift();
-        }
-
         boolean forward = options.keyUp.isDown();
         boolean backward = options.keyDown.isDown();
         boolean left = options.keyLeft.isDown();
@@ -65,7 +56,8 @@ public abstract class KeyboardInputMixin {
         boolean jump = options.keyJump.isDown();
         boolean sprint = options.keySprint.isDown();
         boolean shift = ClientPreferences.getInventoryMovementSneakMode()
-                == ClientPreferences.InventorySneakMode.MAINTAIN && chaos$sneakingWhenOpened;
+                == ClientPreferences.InventorySneakMode.MAINTAIN
+                && InventoryMovementState.wasSneakingWhenInventoryOpened();
 
         input.keyPresses = new Input(forward, backward, left, right, jump, shift, sprint);
 
