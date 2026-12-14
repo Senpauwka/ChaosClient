@@ -14,6 +14,9 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.Heightmap;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public final class Minimap119 extends LegacyModule {
     private static final int MAP_SIZE = 128;
     private static final int MAP_RADIUS = MAP_SIZE / 2;
@@ -70,6 +73,7 @@ public final class Minimap119 extends LegacyModule {
         int centerX = playerPosition.getX();
         int centerZ = playerPosition.getZ();
 
+        Map<Long, Boolean> loadedChunks = new HashMap<>();
         for (int pixelZ = 0; pixelZ < MAP_SIZE; pixelZ++) {
             int worldZ = centerZ + pixelZ - MAP_RADIUS;
             int previousHeight = Integer.MIN_VALUE;
@@ -78,8 +82,11 @@ public final class Minimap119 extends LegacyModule {
                 int worldX = centerX + pixelX - MAP_RADIUS;
                 int chunkX = worldX >> 4;
                 int chunkZ = worldZ >> 4;
+                long chunkKey = ((long) chunkX << 32) ^ (chunkZ & 0xFFFFFFFFL);
+                boolean chunkLoaded = loadedChunks.computeIfAbsent(
+                        chunkKey, ignored -> world.isChunkLoaded(chunkX, chunkZ));
 
-                if (!world.isChunkLoaded(chunkX, chunkZ)) {
+                if (!chunkLoaded) {
                     image.setColor(pixelX, pixelZ, toAbgr(UNKNOWN_CHUNK_COLOR));
                     previousHeight = Integer.MIN_VALUE;
                     continue;
