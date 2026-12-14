@@ -13,7 +13,7 @@ public final class AutoJump119 extends LegacyModule {
         if (client.player == null || client.player.input == null) return;
         if (client.player.isOnGround()
                 && client.player.input.pressingForward
-                && !client.player.input.pressingSneak) {
+                && !client.options.keySneak.isPressed()) {
             client.player.jump();
         }
     }
