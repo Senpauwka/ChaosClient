@@ -34,6 +34,7 @@ public final class ChaosClient119 implements ClientModInitializer {
     private static KeyBinding toggleDirection;
     private static KeyBinding toggleAutoTool;
     private static KeyBinding toggleWaterWalk;
+    private static KeyBinding toggleShulkerPeek;
 
     @Override
     public void onInitializeClient() {
@@ -53,6 +54,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         toggleDirection = registerKey("key.chaosclient.toggle_direction", GLFW.GLFW_KEY_M);
         toggleAutoTool = registerKey("key.chaosclient.toggle_autotool", GLFW.GLFW_KEY_O);
         toggleWaterWalk = registerKey("key.chaosclient.toggle_waterwalk", GLFW.GLFW_KEY_U);
+        toggleShulkerPeek = registerKey("key.chaosclient.toggle_shulkerpeek", GLFW.GLFW_KEY_P);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.wasPressed()) {
@@ -65,6 +67,7 @@ public final class ChaosClient119 implements ClientModInitializer {
             while (toggleDirection.wasPressed()) toggleModule("Direction");
             while (toggleAutoTool.wasPressed()) toggleModule("AutoTool");
             while (toggleWaterWalk.wasPressed()) toggleModule("WaterWalk");
+            while (toggleShulkerPeek.wasPressed()) toggleModule("ShulkerPeek");
             MODULES.tick(client);
         });
 
