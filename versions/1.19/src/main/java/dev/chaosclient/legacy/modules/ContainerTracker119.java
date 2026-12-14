@@ -15,12 +15,14 @@ import net.minecraft.block.BlockState;
 import net.minecraft.block.ChestBlock;
 import net.minecraft.block.ShulkerBoxBlock;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.enums.ChestType;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ServerInfo;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
+import net.minecraft.util.math.Direction;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
 import net.minecraft.server.MinecraftServer;
@@ -36,7 +38,9 @@ import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
@@ -67,6 +71,9 @@ public final class ContainerTracker119 extends LegacyModule {
 
     private final Map<BlockPos, ContainerRecord> records = new HashMap<>();
     private final Map<BlockPos, Tombstone> tombstones = new HashMap<>();
+    private final List<BlockPos> renderPositions = new ArrayList<>();
+    private int renderRefreshTicks;
+    private boolean activeSingleplayer;
 
     private String activeWorldKey;
     private Path activeFile;
@@ -93,7 +100,11 @@ public final class ContainerTracker119 extends LegacyModule {
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             if (instance != null) {
-                instance.markAllUncertainAndSave();
+                if (instance.activeSingleplayer) {
+                    instance.save();
+                } else {
+                    instance.markAllUncertainAndSave();
+                }
             }
         });
         WorldRenderEvents.AFTER_ENTITIES.register(context -> {
@@ -106,6 +117,7 @@ public final class ContainerTracker119 extends LegacyModule {
                 .register(client -> {
                     if (instance != null) {
                         instance.ensureWorldLoaded(client);
+                        instance.refreshRenderPositions(client);
                     }
                 });
     }
@@ -150,7 +162,7 @@ public final class ContainerTracker119 extends LegacyModule {
         BlockState state = client.world.getBlockState(position);
         Kind kind = kindOf(state);
         if (kind != null) {
-            instance.markOpened(position, kind, state);
+            instance.markOpened(client.world, position, kind, state);
         }
     }
 
@@ -169,11 +181,16 @@ public final class ContainerTracker119 extends LegacyModule {
     private void ensureWorldLoaded(MinecraftClient client) {
         if (client == null || client.world == null) {
             if (activeWorldKey != null) {
-                markAllUncertainAndSave();
+                if (activeSingleplayer) {
+                    save();
+                } else {
+                    markAllUncertainAndSave();
+                }
                 activeWorldKey = null;
                 activeFile = null;
                 records.clear();
                 tombstones.clear();
+                renderPositions.clear();
                 pendingOpenPosition = null;
             }
             return;
@@ -182,11 +199,16 @@ public final class ContainerTracker119 extends LegacyModule {
         String worldKey = createWorldKey(client);
         if (worldKey == null) {
             if (activeWorldKey != null) {
-                markAllUncertainAndSave();
+                if (activeSingleplayer) {
+                    save();
+                } else {
+                    markAllUncertainAndSave();
+                }
                 activeWorldKey = null;
                 activeFile = null;
                 records.clear();
                 tombstones.clear();
+                renderPositions.clear();
                 pendingOpenPosition = null;
             }
             return;
@@ -196,13 +218,20 @@ public final class ContainerTracker119 extends LegacyModule {
         }
 
         if (activeWorldKey != null) {
-            markAllUncertainAndSave();
+            if (activeSingleplayer) {
+                save();
+            } else {
+                markAllUncertainAndSave();
+            }
         }
 
         activeWorldKey = worldKey;
+        activeSingleplayer = client.isInSingleplayer();
         activeFile = fileFor(worldKey);
         records.clear();
         tombstones.clear();
+        renderPositions.clear();
+        renderRefreshTicks = 5;
         pendingOpenPosition = null;
         preserveExistingFile = false;
         load();
@@ -311,7 +340,7 @@ public final class ContainerTracker119 extends LegacyModule {
     }
 
     private void onChunkUnloaded(WorldChunk chunk) {
-        if (activeWorldKey == null) {
+        if (activeWorldKey == null || MinecraftClient.getInstance().isInSingleplayer()) {
             return;
         }
         int chunkX = chunk.getPos().x;
@@ -398,7 +427,32 @@ public final class ContainerTracker119 extends LegacyModule {
         save();
     }
 
-    private void markOpened(BlockPos position, Kind kind, BlockState state) {
+    private void markOpened(ClientWorld world, BlockPos position, Kind kind, BlockState state) {
+        markOpenedSingle(position, kind, state);
+        if (kind != Kind.CHEST || !(state.getBlock() instanceof ChestBlock)) {
+            return;
+        }
+
+        ChestType chestType = state.get(ChestBlock.CHEST_TYPE);
+        if (chestType == ChestType.SINGLE) {
+            return;
+        }
+
+        for (Direction direction : new Direction[]{
+                Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST}) {
+            BlockPos neighborPosition = position.offset(direction);
+            BlockState neighborState = world.getBlockState(neighborPosition);
+            if (neighborState.getBlock() == state.getBlock()
+                    && neighborState.get(ChestBlock.CHEST_TYPE) != ChestType.SINGLE
+                    && neighborState.get(ChestBlock.CHEST_TYPE) != chestType
+                    && neighborState.get(ChestBlock.FACING) == state.get(ChestBlock.FACING)) {
+                markOpenedSingle(neighborPosition, Kind.CHEST, neighborState);
+                break;
+            }
+        }
+    }
+
+    private void markOpenedSingle(BlockPos position, Kind kind, BlockState state) {
         String blockId = blockId(state);
         ContainerRecord record = records.get(position);
         if (record == null || record.kind != kind || !record.blockId.equals(blockId)
@@ -539,6 +593,30 @@ public final class ContainerTracker119 extends LegacyModule {
         }
     }
 
+    private void refreshRenderPositions(MinecraftClient client) {
+        if (client.world == null || client.player == null) {
+            renderPositions.clear();
+            renderRefreshTicks = 0;
+            return;
+        }
+        if (++renderRefreshTicks < 5) {
+            return;
+        }
+        renderRefreshTicks = 0;
+        renderPositions.clear();
+
+        Vec3d playerPosition = client.player.getPos();
+        double maxDistanceSquared = RENDER_DISTANCE * RENDER_DISTANCE;
+        for (BlockPos position : records.keySet()) {
+            double dx = position.getX() + 0.5 - playerPosition.x;
+            double dy = position.getY() + 0.5 - playerPosition.y;
+            double dz = position.getZ() + 0.5 - playerPosition.z;
+            if (dx * dx + dy * dy + dz * dz <= maxDistanceSquared) {
+                renderPositions.add(position);
+            }
+        }
+    }
+
     private void render(MatrixStack matrices, VertexConsumerProvider consumers,
                         Vec3d cameraPosition, ClientWorld world) {
         if (!isEnabled() || matrices == null || consumers == null
@@ -550,8 +628,11 @@ public final class ContainerTracker119 extends LegacyModule {
         matrices.push();
         matrices.translate(-cameraPosition.x, -cameraPosition.y, -cameraPosition.z);
 
-        for (Map.Entry<BlockPos, ContainerRecord> entry : records.entrySet()) {
-            BlockPos position = entry.getKey();
+        for (BlockPos position : renderPositions) {
+            ContainerRecord record = records.get(position);
+            if (record == null) {
+                continue;
+            }
             double dx = position.getX() + 0.5 - cameraPosition.x;
             double dy = position.getY() + 0.5 - cameraPosition.y;
             double dz = position.getZ() + 0.5 - cameraPosition.z;
@@ -559,7 +640,6 @@ public final class ContainerTracker119 extends LegacyModule {
                 continue;
             }
 
-            ContainerRecord record = entry.getValue();
             if (kindOf(world.getBlockState(position)) != record.kind) {
                 continue;
             }
