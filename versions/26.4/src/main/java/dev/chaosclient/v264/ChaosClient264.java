@@ -5,6 +5,8 @@ import dev.chaosclient.v264.core.ClientModule264;
 import dev.chaosclient.v264.core.ModuleManager264;
 import dev.chaosclient.v264.modules.Coordinates264;
 import dev.chaosclient.v264.modules.Direction264;
+import dev.chaosclient.v264.modules.Minimap264;
+import dev.chaosclient.v264.gui.MapScreen264;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -23,11 +25,16 @@ public final class ChaosClient264 implements ClientModInitializer {
 
     private static KeyMapping coordinatesKey;
     private static KeyMapping directionKey;
+    private static KeyMapping toggleMinimapKey;
+    private static KeyMapping openMapKey;
 
     @Override
     public void onInitializeClient() {
         MODULES.register(new Coordinates264());
         MODULES.register(new Direction264());
+        Minimap264 minimap = new Minimap264();
+        minimap.setEnabled(true);
+        MODULES.register(minimap);
         ClientConfig264.load(MODULES);
 
         KeyMapping.Category category = KeyMapping.Category.register(
@@ -38,10 +45,25 @@ public final class ChaosClient264 implements ClientModInitializer {
         directionKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.toggle_direction", InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_M, category));
+        toggleMinimapKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.toggle_minimap", InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_F7, category));
+        openMapKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.open_map", InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_F8, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (coordinatesKey.consumeClick()) toggle("Coordinates");
             while (directionKey.consumeClick()) toggle("Direction");
+            while (toggleMinimapKey.consumeClick()) toggle("Minimap");
+            while (openMapKey.consumeClick()) {
+                ClientModule264 module = MODULES.get("Minimap");
+                if (client.screen == null && module instanceof Minimap264 enabled && enabled.isEnabled()) {
+                    client.setScreenAndShow(new MapScreen264(enabled));
+                } else if (client.screen instanceof MapScreen264) {
+                    client.setScreenAndShow(null);
+                }
+            }
             MODULES.tick(client);
         });
 
@@ -62,6 +84,10 @@ public final class ChaosClient264 implements ClientModInitializer {
                     if (direction instanceof Direction264 module && module.isEnabled()) {
                         String value = module.value(client);
                         if (!value.isEmpty()) graphics.text(client.font, value, 6, y, 0xFFFF4655, true);
+                    }
+                    ClientModule264 minimapModule = MODULES.get("Minimap");
+                    if (minimapModule instanceof Minimap264 minimap && minimap.isEnabled()) {
+                        minimap.renderHud(graphics, client);
                     }
                 });
 
