@@ -1,5 +1,6 @@
 package dev.chaosclient.legacy.modules;
 
+import dev.chaosclient.legacy.ChaosClient119;
 import dev.chaosclient.legacy.core.LegacyModule;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
