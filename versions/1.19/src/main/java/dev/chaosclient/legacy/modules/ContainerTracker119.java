@@ -22,7 +22,8 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
+import net.minecraft.client.gui.screen.ingame.ShulkerBoxScreen;
 import net.minecraft.util.math.Direction;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
@@ -80,6 +81,7 @@ public final class ContainerTracker119 extends LegacyModule {
     private Path activeFile;
     private boolean preserveExistingFile;
     private BlockPos pendingOpenPosition;
+    private Kind pendingOpenKind;
     private long pendingOpenAt;
 
     public ContainerTracker119() {
@@ -135,10 +137,13 @@ public final class ContainerTracker119 extends LegacyModule {
         }
         instance.ensureWorldLoaded(client);
         instance.pendingOpenPosition = null;
-        if (instance.activeWorldKey == null || kindOf(state) == null) {
+        instance.pendingOpenKind = null;
+        Kind clickedKind = kindOf(state);
+        if (instance.activeWorldKey == null || clickedKind == null) {
             return;
         }
         instance.pendingOpenPosition = position.toImmutable();
+        instance.pendingOpenKind = clickedKind;
         instance.pendingOpenAt = System.nanoTime();
     }
 
@@ -155,9 +160,13 @@ public final class ContainerTracker119 extends LegacyModule {
 
         long age = System.nanoTime() - instance.pendingOpenAt;
         BlockPos position = instance.pendingOpenPosition;
+        Kind expectedKind = instance.pendingOpenKind;
         instance.pendingOpenPosition = null;
-        if (age < 0L || age > PENDING_OPEN_TIMEOUT_NANOS
-                || !(client.currentScreen instanceof HandledScreen<?>)) {
+        instance.pendingOpenKind = null;
+        boolean matchingScreen = expectedKind == Kind.SHULKER
+                ? client.currentScreen instanceof ShulkerBoxScreen
+                : client.currentScreen instanceof GenericContainerScreen;
+        if (age < 0L || age > PENDING_OPEN_TIMEOUT_NANOS || !matchingScreen) {
             return;
         }
 
@@ -194,6 +203,7 @@ public final class ContainerTracker119 extends LegacyModule {
                 tombstones.clear();
                 renderPositions.clear();
                 pendingOpenPosition = null;
+                pendingOpenKind = null;
             }
             return;
         }
@@ -235,6 +245,7 @@ public final class ContainerTracker119 extends LegacyModule {
         renderPositions.clear();
         renderRefreshTicks = 5;
         pendingOpenPosition = null;
+        pendingOpenKind = null;
         preserveExistingFile = false;
         load();
     }
