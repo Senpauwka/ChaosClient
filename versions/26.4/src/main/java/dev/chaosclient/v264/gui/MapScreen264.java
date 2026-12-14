@@ -1,0 +1,125 @@
+package dev.chaosclient.v264.gui;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import dev.chaosclient.v264.modules.Minimap264;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.network.chat.Component;
+
+public final class MapScreen264 extends Screen {
+    private final Minimap264 minimap;
+
+    public MapScreen264(Minimap264 minimap) {
+        super(Component.literal("Chaos Client Map"));
+        this.minimap = minimap;
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
+        int width = graphics.guiWidth();
+        int height = graphics.guiHeight();
+        graphics.fill(0, 0, width, height, 0xF0101016);
+
+        int mapSize = Math.max(64, Math.min(width - 48, height - 144));
+        int mapX = (width - mapSize) / 2;
+        int mapY = (height - mapSize) / 2;
+        String title = "CHAOS CLIENT — WORLD MAP";
+        graphics.text(font, title, width / 2 - font.width(title) / 2,
+                18, 0xFFFF4655, true);
+
+        Minecraft client = Minecraft.getInstance();
+        minimap.renderFullMap(graphics, client, mapX, mapY, mapSize);
+
+        if (client.player != null) {
+            String position = "X " + client.player.getBlockX()
+                    + "   Y " + client.player.getBlockY()
+                    + "   Z " + client.player.getBlockZ();
+            graphics.text(font, position, width / 2 - font.width(position) / 2,
+                    mapY + mapSize + 8, 0xFFE6E6E6, true);
+        }
+
+        String zoom = "Zoom: " + minimap.getBlocksPerPixel()
+                + " blocks/pixel — scroll / +/- • arrows pan • Home reset";
+        graphics.text(font, zoom, width / 2 - font.width(zoom) / 2,
+                mapY + mapSize + 20, 0xFFAAAAAA, false);
+
+        String controls = "B — add waypoint • Delete — remove nearest (within 64 blocks) • Waypoints: "
+                + minimap.getWaypoints().size();
+        graphics.text(font, controls, width / 2 - font.width(controls) / 2,
+                mapY + mapSize + 34, 0xFFFFD60A, false);
+
+        String close = "F8 / ESC — close";
+        graphics.text(font, close, width / 2 - font.width(close) / 2,
+                height - 18, 0xFFAAAAAA, false);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (scrollY > 0.0D) {
+            minimap.zoomIn();
+            return true;
+        }
+        if (scrollY < 0.0D) {
+            minimap.zoomOut();
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        int keyCode = event.key();
+        Minecraft client = Minecraft.getInstance();
+        if (keyCode == InputConstants.KEY_B) {
+            minimap.addWaypoint(client);
+            return true;
+        }
+        if (keyCode == InputConstants.KEY_DELETE || keyCode == InputConstants.KEY_BACKSPACE) {
+            minimap.removeNearestWaypoint(client);
+            return true;
+        }
+        if (keyCode == InputConstants.KEY_EQUAL || keyCode == InputConstants.KEY_KP_ADD) {
+            minimap.zoomIn();
+            return true;
+        }
+        if (keyCode == InputConstants.KEY_MINUS || keyCode == InputConstants.KEY_KP_SUBTRACT) {
+            minimap.zoomOut();
+            return true;
+        }
+        if (keyCode == InputConstants.KEY_LEFT) {
+            minimap.pan(-1, 0);
+            return true;
+        }
+        if (keyCode == InputConstants.KEY_RIGHT) {
+            minimap.pan(1, 0);
+            return true;
+        }
+        if (keyCode == InputConstants.KEY_UP) {
+            minimap.pan(0, -1);
+            return true;
+        }
+        if (keyCode == InputConstants.KEY_DOWN) {
+            minimap.pan(0, 1);
+            return true;
+        }
+        if (keyCode == InputConstants.KEY_HOME) {
+            minimap.resetPan();
+            return true;
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
+    public void onClose() {
+        minimap.resetPan();
+        super.onClose();
+    }
+
+    @Override
+    public boolean isPauseScreen() {
+        return false;
+    }
+}
