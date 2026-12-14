@@ -13,6 +13,7 @@ import dev.chaosclient.legacy.modules.Coordinates119;
 import dev.chaosclient.legacy.modules.Direction119;
 import dev.chaosclient.legacy.modules.ShulkerPeek119;
 import dev.chaosclient.legacy.modules.WallCling119;
+import dev.chaosclient.legacy.modules.MomentumRoll119;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -38,6 +39,7 @@ public final class ChaosClient119 implements ClientModInitializer {
     private static KeyBinding toggleWaterWalk;
     private static KeyBinding toggleShulkerPeek;
     private static KeyBinding toggleWallCling;
+    private static KeyBinding performMomentumRoll;
     private static KeyBinding sendChatMacro;
 
     @Override
@@ -51,6 +53,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         MODULES.register(new ShulkerPeek119());
         MODULES.register(new ChatMacro119());
         MODULES.register(new WallCling119());
+        MODULES.register(new MomentumRoll119());
         LegacyConfig119.load(MODULES);
 
         openMenu = registerKey("key.chaosclient.open_gui", GLFW.GLFW_KEY_RIGHT_SHIFT);
@@ -62,6 +65,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         toggleWaterWalk = registerKey("key.chaosclient.toggle_waterwalk", GLFW.GLFW_KEY_U);
         toggleShulkerPeek = registerKey("key.chaosclient.toggle_shulkerpeek", GLFW.GLFW_KEY_P);
         toggleWallCling = registerKey("key.chaosclient.toggle_wallcling", GLFW.GLFW_KEY_C);
+        performMomentumRoll = registerKey("key.chaosclient.momentum_roll", GLFW.GLFW_KEY_R);
         sendChatMacro = registerKey("key.chaosclient.send_chatmacro", GLFW.GLFW_KEY_H);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -77,6 +81,12 @@ public final class ChaosClient119 implements ClientModInitializer {
             while (toggleWaterWalk.wasPressed()) toggleModule("WaterWalk");
             while (toggleShulkerPeek.wasPressed()) toggleModule("ShulkerPeek");
             while (toggleWallCling.wasPressed()) toggleModule("WallCling");
+            while (performMomentumRoll.wasPressed()) {
+                LegacyModule roll = MODULES.get("MomentumRoll");
+                if (roll instanceof MomentumRoll119 momentumRoll) {
+                    momentumRoll.performRoll(client);
+                }
+            }
             while (sendChatMacro.wasPressed()) {
                 LegacyModule macro = MODULES.get("ChatMacro");
                 if (macro instanceof ChatMacro119 chatMacro) {
