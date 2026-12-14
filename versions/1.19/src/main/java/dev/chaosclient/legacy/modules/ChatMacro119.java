@@ -43,7 +43,7 @@ public final class ChatMacro119 extends LegacyModule {
             return;
         }
 
-        client.getNetworkHandler().sendChatMessage(MESSAGES[index]);
+        client.player.sendChatMessage(MESSAGES[index]);
         index = (index + 1) % MESSAGES.length;
         cooldown = 40;
     }
