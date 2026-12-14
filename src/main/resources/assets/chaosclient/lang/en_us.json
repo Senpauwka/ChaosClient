@@ -12,5 +12,7 @@
   "key.chaosclient.toggle_autoshield": "Toggle AutoShield",
   "key.chaosclient.toggle_autotool": "Toggle AutoTool",
   "key.chaosclient.toggle_shulkerpeek": "Toggle ShulkerPeek (shulker preview)",
-  "key.chaosclient.open_shulker": "Open held shulker through server-side support (O)"
+  "key.chaosclient.open_shulker": "Open held shulker through server-side support (O)",
+  "key.chaosclient.open_map": "Open fullscreen map",
+  "key.chaosclient.toggle_freecam": "Toggle Freecam"
 }
