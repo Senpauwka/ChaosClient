@@ -1,0 +1,60 @@
+package dev.chaosclient.v264.config;
+
+import dev.chaosclient.v264.core.ClientModule264;
+import dev.chaosclient.v264.core.ModuleManager264;
+import net.fabricmc.loader.api.FabricLoader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
+
+public final class ClientConfig264 {
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir()
+            .resolve("chaosclient").resolve("26.4.properties");
+    private static final Properties DATA = new Properties();
+
+    private ClientConfig264() {}
+
+    public static void load(ModuleManager264 modules) {
+        if (!Files.isRegularFile(FILE)) return;
+        try (InputStream input = Files.newInputStream(FILE)) {
+            DATA.load(input);
+            int schema = Integer.parseInt(DATA.getProperty("schema", "1"));
+            if (schema > 1) {
+                ChaosClient264Log.warn("Config schema {} is newer than supported; leaving it untouched", schema);
+                return;
+            }
+            for (ClientModule264 module : modules.all()) {
+                String value = DATA.getProperty("module." + module.getName());
+                if (value != null) module.setEnabled(Boolean.parseBoolean(value));
+            }
+        } catch (Exception exception) {
+            ChaosClient264Log.warn("Could not load client config; defaults remain active", exception);
+        }
+    }
+
+    public static void save(ModuleManager264 modules) {
+        Properties next = new Properties();
+        next.setProperty("schema", "1");
+        for (ClientModule264 module : modules.all()) {
+            next.setProperty("module." + module.getName(), Boolean.toString(module.isEnabled()));
+        }
+        Path temp = FILE.resolveSibling(FILE.getFileName() + ".tmp");
+        try {
+            Files.createDirectories(FILE.getParent());
+            try (OutputStream output = Files.newOutputStream(temp)) {
+                next.store(output, "Chaos Client 26.4");
+            }
+            try {
+                Files.move(temp, FILE, java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                        java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } catch (IOException unsupportedAtomicMove) {
+                Files.move(temp, FILE, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException exception) {
+            ChaosClient264Log.warn("Could not save client config", exception);
+        }
+    }
+}

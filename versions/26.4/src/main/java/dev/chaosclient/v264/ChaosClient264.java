@@ -1,21 +1,79 @@
 package dev.chaosclient.v264;
 
+import dev.chaosclient.v264.config.ClientConfig264;
+import dev.chaosclient.v264.core.ClientModule264;
+import dev.chaosclient.v264.core.ModuleManager264;
+import dev.chaosclient.v264.modules.Coordinates264;
+import dev.chaosclient.v264.modules.Direction264;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import com.mojang.blaze3d.platform.InputConstants;
+import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Independent Minecraft 26.4 entrypoint.
- *
- * Keep version-specific Minecraft/Fabric APIs inside this project.
- * Feature ports are added only after the 26.4 API behavior is verified.
- */
 public final class ChaosClient264 implements ClientModInitializer {
     public static final String MOD_ID = "chaosclient";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+    public static final ModuleManager264 MODULES = new ModuleManager264();
+
+    private static KeyMapping coordinatesKey;
+    private static KeyMapping directionKey;
 
     @Override
     public void onInitializeClient() {
-        LOGGER.info("Chaos Client 26.4 foundation initialized");
+        MODULES.register(new Coordinates264());
+        MODULES.register(new Direction264());
+        ClientConfig264.load(MODULES);
+
+        KeyMapping.Category category = KeyMapping.Category.register(
+                Identifier.fromNamespaceAndPath(MOD_ID, "main"));
+        coordinatesKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.toggle_coordinates", InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_N, category));
+        directionKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.toggle_direction", InputConstants.Type.KEYSYM,
+                GLFW.GLFW_KEY_M, category));
+
+        ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (coordinatesKey.consumeClick()) toggle("Coordinates");
+            while (directionKey.consumeClick()) toggle("Direction");
+            MODULES.tick(client);
+        });
+
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "world_info"),
+                (graphics, deltaTracker) -> {
+                    Minecraft client = Minecraft.getInstance();
+                    if (client.player == null) return;
+                    ClientModule264 coordinates = MODULES.get("Coordinates");
+                    ClientModule264 direction = MODULES.get("Direction");
+                    int y = 6;
+                    if (coordinates instanceof Coordinates264 module && module.isEnabled()) {
+                        String value = module.value(client);
+                        if (!value.isEmpty()) {
+                            graphics.text(client.font, value, 6, y, 0xFFE6E6E6, true);
+                            y += 12;
+                        }
+                    }
+                    if (direction instanceof Direction264 module && module.isEnabled()) {
+                        String value = module.value(client);
+                        if (!value.isEmpty()) graphics.text(client.font, value, 6, y, 0xFFFF4655, true);
+                    }
+                });
+
+        LOGGER.info("Chaos Client 26.4 foundation initialized with Coordinates and Direction modules");
+    }
+
+    private static void toggle(String name) {
+        ClientModule264 module = MODULES.get(name);
+        if (module == null) return;
+        module.toggle();
+        ClientConfig264.save(MODULES);
+        LOGGER.info("{}: {}", name, module.isEnabled() ? "enabled" : "disabled");
     }
 }

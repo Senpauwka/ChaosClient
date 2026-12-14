@@ -1,0 +1,6 @@
+{
+  "key.category.chaosclient.main": "Chaos Client",
+  "key.chaosclient.open_gui": "Open ClickGUI",
+  "key.chaosclient.toggle_coordinates": "Toggle Coordinates HUD",
+  "key.chaosclient.toggle_direction": "Toggle Direction HUD"
+}
