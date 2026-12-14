@@ -18,6 +18,7 @@ public final class ClientConfig264 {
     public enum SneakMode { OFF, MAINTAIN }
     private static boolean invMoveAllowModdedScreens;
     private static boolean invMoveTextFieldGuard = true;
+    private static boolean invMoveHideBackgroundTint;
     private static SneakMode invMoveSneakMode = SneakMode.OFF;
 
     private ClientConfig264() {}
@@ -39,6 +40,7 @@ public final class ClientConfig264 {
             }
             invMoveAllowModdedScreens = Boolean.parseBoolean(DATA.getProperty("invMove.moddedScreens", "false"));
             invMoveTextFieldGuard = Boolean.parseBoolean(DATA.getProperty("invMove.textFieldGuard", "true"));
+            invMoveHideBackgroundTint = Boolean.parseBoolean(DATA.getProperty("invMove.hideBackgroundTint", "false"));
             try { invMoveSneakMode = SneakMode.valueOf(DATA.getProperty("invMove.sneakMode", "OFF")); }
             catch (IllegalArgumentException ignored) { invMoveSneakMode = SneakMode.OFF; }
         } catch (Exception exception) {
@@ -51,11 +53,15 @@ public final class ClientConfig264 {
     public static boolean invMoveAllowModdedScreens() { return invMoveAllowModdedScreens; }
     public static boolean invMoveTextFieldGuard() { return invMoveTextFieldGuard; }
     public static SneakMode invMoveSneakMode() { return invMoveSneakMode; }
+    public static boolean invMoveHideBackgroundTint() { return invMoveHideBackgroundTint; }
     public static void setInvMoveAllowModdedScreens(boolean value, ModuleManager264 modules) {
         invMoveAllowModdedScreens = value; save(modules);
     }
     public static void setInvMoveTextFieldGuard(boolean value, ModuleManager264 modules) {
         invMoveTextFieldGuard = value; save(modules);
+    }
+    public static void setInvMoveHideBackgroundTint(boolean value, ModuleManager264 modules) {
+        invMoveHideBackgroundTint = value; save(modules);
     }
     public static void cycleInvMoveSneakMode(ModuleManager264 modules) {
         invMoveSneakMode = invMoveSneakMode == SneakMode.OFF ? SneakMode.MAINTAIN : SneakMode.OFF;
@@ -71,6 +77,7 @@ public final class ClientConfig264 {
         }
         next.setProperty("invMove.moddedScreens", Boolean.toString(invMoveAllowModdedScreens));
         next.setProperty("invMove.textFieldGuard", Boolean.toString(invMoveTextFieldGuard));
+        next.setProperty("invMove.hideBackgroundTint", Boolean.toString(invMoveHideBackgroundTint));
         next.setProperty("invMove.sneakMode", invMoveSneakMode.name());
         Path temp = FILE.resolveSibling(FILE.getFileName() + ".tmp");
         try {

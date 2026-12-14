@@ -4,7 +4,8 @@
   "package": "dev.chaosclient.v264.mixin",
   "client": [
     "InputAccessor264",
-    "KeyboardInputMixin264"
+    "KeyboardInputMixin264",
+    "ContainerBackgroundMixin264"
   ],
   "injectors": {
     "defaultRequire": 1
