@@ -19,6 +19,13 @@ public final class ClientPreferences {
     private static int accent = 0xFFFF304F;
     private static int pendingAccent = accent;
     private static boolean minimapEnabled = true;
+    private static boolean inventoryMovementEnabled = true;
+    private static InventorySneakMode inventoryMovementSneakMode = InventorySneakMode.OFF;
+    private static boolean inventoryMovementAllowModdedScreens;
+    private static boolean inventoryMovementHideBackgroundTint;
+    private static boolean inventoryMovementTextFieldDisablesMovement = true;
+
+    public enum InventorySneakMode { OFF, MAINTAIN }
 
     static { load(); }
     private ClientPreferences() {}
@@ -51,6 +58,28 @@ public final class ClientPreferences {
     public static List<Integer> getTemplates() { return List.copyOf(TEMPLATES); }
     public static boolean isMinimapEnabled() { return minimapEnabled; }
     public static void setMinimapEnabled(boolean enabled) { minimapEnabled = enabled; save(); }
+    public static boolean isInventoryMovementEnabled() { return inventoryMovementEnabled; }
+    public static void setInventoryMovementEnabled(boolean enabled) { inventoryMovementEnabled = enabled; save(); }
+    public static InventorySneakMode getInventoryMovementSneakMode() { return inventoryMovementSneakMode; }
+    public static void cycleInventoryMovementSneakMode() {
+        inventoryMovementSneakMode = inventoryMovementSneakMode == InventorySneakMode.OFF
+                ? InventorySneakMode.MAINTAIN : InventorySneakMode.OFF;
+        save();
+    }
+    public static boolean isInventoryMovementAllowModdedScreens() { return inventoryMovementAllowModdedScreens; }
+    public static void setInventoryMovementAllowModdedScreens(boolean enabled) {
+        inventoryMovementAllowModdedScreens = enabled; save();
+    }
+    public static boolean isInventoryMovementHideBackgroundTint() { return inventoryMovementHideBackgroundTint; }
+    public static void setInventoryMovementHideBackgroundTint(boolean enabled) {
+        inventoryMovementHideBackgroundTint = enabled; save();
+    }
+    public static boolean isInventoryMovementTextFieldDisablesMovement() {
+        return inventoryMovementTextFieldDisablesMovement;
+    }
+    public static void setInventoryMovementTextFieldDisablesMovement(boolean enabled) {
+        inventoryMovementTextFieldDisablesMovement = enabled; save();
+    }
 
     public static String category(String key) {
         return switch(key) {
@@ -91,6 +120,15 @@ public final class ClientPreferences {
             if(Files.exists(FILE))try(InputStream in=Files.newInputStream(FILE)){DATA.load(in);}
             language=DATA.getProperty("language","en");
             minimapEnabled=Boolean.parseBoolean(DATA.getProperty("minimap.enabled","true"));
+            inventoryMovementEnabled=Boolean.parseBoolean(DATA.getProperty("inventoryMovement.enabled","true"));
+            try {
+                inventoryMovementSneakMode=InventorySneakMode.valueOf(DATA.getProperty("inventoryMovement.sneak","OFF"));
+            } catch (IllegalArgumentException ignored) {
+                inventoryMovementSneakMode=InventorySneakMode.OFF;
+            }
+            inventoryMovementAllowModdedScreens=Boolean.parseBoolean(DATA.getProperty("inventoryMovement.moddedScreens","false"));
+            inventoryMovementHideBackgroundTint=Boolean.parseBoolean(DATA.getProperty("inventoryMovement.hideBackground","false"));
+            inventoryMovementTextFieldDisablesMovement=Boolean.parseBoolean(DATA.getProperty("inventoryMovement.textFieldGuard","true"));
             accent=(int)Long.parseLong(DATA.getProperty("accent","FFFF304F"),16);
             pendingAccent=accent;
             int count=Integer.parseInt(DATA.getProperty("template.count","0"));
@@ -100,6 +138,11 @@ public final class ClientPreferences {
     private static void save() {
         DATA.setProperty("language",language);
         DATA.setProperty("minimap.enabled",Boolean.toString(minimapEnabled));
+        DATA.setProperty("inventoryMovement.enabled",Boolean.toString(inventoryMovementEnabled));
+        DATA.setProperty("inventoryMovement.sneak",inventoryMovementSneakMode.name());
+        DATA.setProperty("inventoryMovement.moddedScreens",Boolean.toString(inventoryMovementAllowModdedScreens));
+        DATA.setProperty("inventoryMovement.hideBackground",Boolean.toString(inventoryMovementHideBackgroundTint));
+        DATA.setProperty("inventoryMovement.textFieldGuard",Boolean.toString(inventoryMovementTextFieldDisablesMovement));
         DATA.setProperty("accent",String.format("%08X",accent));
         DATA.setProperty("template.count",Integer.toString(TEMPLATES.size()));
         for(int i=0;i<TEMPLATES.size();i++)DATA.setProperty("template."+i,String.format("%08X",TEMPLATES.get(i)));
