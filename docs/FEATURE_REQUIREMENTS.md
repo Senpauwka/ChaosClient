@@ -85,7 +85,33 @@ A client cannot recover historical events that happened while it was disconnecte
 7. Repeat with chunk unload/reload, reconnect, dimension change, and full game restart; verify unknown cases remain neutral.
 8. Verify outlines disappear when the module is disabled and do not render stale positions.
 
-## 5. Acceptance policy
+## 5. Minimap and fullscreen world map
+
+### Required behavior
+- Render a compact HUD minimap and provide a fullscreen map view.
+- Use vanilla block map colors and terrain height shading as the initial surface renderer.
+- Keep north-up orientation and rotate the player marker to match the player's heading.
+- Support zoom levels of 1, 2, 4, and 8 blocks per pixel.
+- Fullscreen map supports keyboard panning and reset-to-player; closing the screen recenters the HUD minimap.
+- Sample only chunks already loaded by the game. Never force-load distant chunks for map rendering.
+- Mark unavailable/unloaded areas as unknown rather than inventing terrain.
+- Throttle texture refreshes and cache loaded-chunk checks to avoid per-frame world scans.
+- Do not pause single-player while the map is open.
+- Future extensions: persistent explored tiles, waypoints, player/entity markers, cave layers, and dimension-aware saved map data.
+
+### Runtime acceptance
+1. Confirm minimap appears and can be disabled/re-enabled from the client menu.
+2. Check recognizable terrain colors and height shading across plains, forests, water, deserts, and mountains.
+3. Walk in all cardinal directions and verify map recentering.
+4. Open fullscreen map with F8; verify it does not pause the game.
+5. Test all zoom levels with scroll and plus/minus.
+6. Pan with arrow keys, verify the player marker shifts correctly, and reset with Home.
+7. Close with F8 and Escape; verify the HUD minimap recenters.
+8. Verify unloaded chunks remain unknown and are not force-loaded.
+9. Switch dimensions, disconnect, and reconnect; verify no stale map is displayed after refresh.
+10. Verify no noticeable frame hitch or sustained performance loss during map refresh.
+
+## 6. Acceptance policy
 A feature is not complete because it compiles. Completion requires:
 1. target-specific CI build;
 2. launch in the exact target Minecraft version;
