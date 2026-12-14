@@ -3,6 +3,24 @@ package dev.chaosclient.modules.world;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.chaosclient.core.ClientModule;
 import dev.chaosclient.core.ModuleCategory;
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.level.storage.LevelResource;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+import java.security.MessageDigest;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -18,6 +36,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 public final class MinimapModule extends ClientModule {
+    private static final Gson WAYPOINT_GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final int WAYPOINT_SCHEMA = 1;
+    public record Waypoint(String name, int x, int y, int z) {}
     private static final int SIZE = 128;
     private static final int RADIUS = SIZE / 2;
     private static final int[] ZOOM_LEVELS = {1, 2, 4, 8};
@@ -32,6 +53,9 @@ public final class MinimapModule extends ClientModule {
     private int panX;
     private int panZ;
     private boolean forceUpdate = true;
+    private final List<Waypoint> waypoints = new ArrayList<>();
+    private String activeWorldKey = "";
+    private boolean waypointsReadOnly;
 
     public MinimapModule() {
         super("Minimap", "Terrain minimap and fullscreen world map", ModuleCategory.WORLD);
@@ -53,6 +77,13 @@ public final class MinimapModule extends ClientModule {
             return;
         }
 
+        String worldKey = worldKey(client);
+        if (!worldKey.equals(activeWorldKey)) {
+            if (!activeWorldKey.isEmpty()) saveWaypoints();
+            waypoints.clear();
+            activeWorldKey = worldKey;
+            loadWaypoints();
+        }
         BlockPos playerPosition = client.player.blockPosition();
         boolean playerMoved = lastCenter == null || !lastCenter.equals(playerPosition);
         boolean worldChanged = client.level != lastLevel;
@@ -178,15 +209,23 @@ public final class MinimapModule extends ClientModule {
         int scale = ZOOM_LEVELS[zoomIndex];
         int markerX = x + size / 2 - (panX / scale) * size / SIZE;
         int markerY = y + size / 2 - (panZ / scale) * size / SIZE;
-        if (markerX < x || markerX >= x + size || markerY < y || markerY >= y + size) {
-            return;
+        if (markerX >= x && markerX < x + size && markerY >= y && markerY < y + size) {
+            double angle = Math.toRadians(client.player.getYRot());
+            int tipX = markerX + (int) Math.round(-Math.sin(angle) * 6.0D);
+            int tipY = markerY + (int) Math.round(Math.cos(angle) * 6.0D);
+            graphics.fill(markerX - 2, markerY - 2, markerX + 3, markerY + 3, 0xFFFF4655);
+            graphics.fill(tipX - 2, tipY - 2, tipX + 2, tipY + 2, 0xFFFF4655);
         }
 
-        double angle = Math.toRadians(client.player.getYRot());
-        int tipX = markerX + (int) Math.round(-Math.sin(angle) * 6.0D);
-        int tipY = markerY + (int) Math.round(Math.cos(angle) * 6.0D);
-        graphics.fill(markerX - 2, markerY - 2, markerX + 3, markerY + 3, 0xFFFF4655);
-        graphics.fill(tipX - 2, tipY - 2, tipX + 2, tipY + 2, 0xFFFF4655);
+        int centerX = client.player.getBlockX() + panX;
+        int centerZ = client.player.getBlockZ() + panZ;
+        for (Waypoint waypoint : waypoints) {
+            int waypointX = x + size / 2 + (int) Math.round((waypoint.x() - centerX) * (double) size / SIZE / scale);
+            int waypointY = y + size / 2 + (int) Math.round((waypoint.z() - centerZ) * (double) size / SIZE / scale);
+            if (waypointX < x || waypointX >= x + size || waypointY < y || waypointY >= y + size) continue;
+            graphics.fill(waypointX - 3, waypointY - 3, waypointX + 4, waypointY + 4, 0xFFFFD60A);
+            graphics.text(client.font, waypoint.name(), waypointX + 5, waypointY - 4, 0xFFFFE7A3, true);
+        }
     }
 
     public void zoomIn() {
@@ -220,6 +259,123 @@ public final class MinimapModule extends ClientModule {
             panZ = 0;
             forceUpdate = true;
         }
+    }
+
+
+    public List<Waypoint> getWaypoints() { return List.copyOf(waypoints); }
+
+    public void addWaypoint(Minecraft client) {
+        if (client.player == null || client.level == null || activeWorldKey.isEmpty() || waypoints.size() >= 128) return;
+        int x = client.player.getBlockX(), y = client.player.getBlockY(), z = client.player.getBlockZ();
+        for (Waypoint waypoint : waypoints) {
+            if (waypoint.x() == x && waypoint.y() == y && waypoint.z() == z) return;
+        }
+        waypoints.add(new Waypoint("Waypoint " + (waypoints.size() + 1), x, y, z));
+        saveWaypoints();
+    }
+
+    public boolean removeNearestWaypoint(Minecraft client) {
+        if (client.player == null || waypoints.isEmpty()) return false;
+        Waypoint nearest = null;
+        double best = 64.0D * 64.0D;
+        for (Waypoint waypoint : waypoints) {
+            double dx = waypoint.x() - client.player.getBlockX();
+            double dy = waypoint.y() - client.player.getBlockY();
+            double dz = waypoint.z() - client.player.getBlockZ();
+            double distance = dx * dx + dy * dy + dz * dz;
+            if (distance < best) { best = distance; nearest = waypoint; }
+        }
+        if (nearest == null) return false;
+        waypoints.remove(nearest);
+        saveWaypoints();
+        return true;
+    }
+
+    private void loadWaypoints() {
+        waypointsReadOnly = false;
+        if (activeWorldKey.isEmpty()) return;
+        Path file = waypointFile();
+        if (!Files.isRegularFile(file)) return;
+        try {
+            JsonObject root = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
+            if (!root.has("schema") || root.get("schema").getAsInt() != WAYPOINT_SCHEMA
+                    || !root.has("worldKey") || !activeWorldKey.equals(root.get("worldKey").getAsString())
+                    || !root.has("waypoints") || !root.get("waypoints").isJsonArray()) {
+                waypointsReadOnly = true;
+                ChaosClient.LOGGER.warn("Unsupported or mismatched waypoint data; preserving {}", file);
+                return;
+            }
+            JsonArray array = root.getAsJsonArray("waypoints");
+            for (JsonElement element : array) {
+                if (!element.isJsonObject()) continue;
+                JsonObject item = element.getAsJsonObject();
+                if (!item.has("name") || !item.has("x") || !item.has("y") || !item.has("z")) continue;
+                waypoints.add(new Waypoint(item.get("name").getAsString(), item.get("x").getAsInt(),
+                        item.get("y").getAsInt(), item.get("z").getAsInt()));
+                if (waypoints.size() >= 128) break;
+            }
+        } catch (Exception exception) {
+            waypoints.clear();
+            waypointsReadOnly = true;
+            ChaosClient.LOGGER.warn("Could not read waypoint data; preserving {}", file, exception);
+        }
+    }
+
+    private void saveWaypoints() {
+        if (activeWorldKey.isEmpty() || waypointsReadOnly) return;
+        Path file = waypointFile();
+        Path temp = file.resolveSibling(file.getFileName() + ".tmp");
+        JsonObject root = new JsonObject();
+        root.addProperty("schema", WAYPOINT_SCHEMA);
+        root.addProperty("worldKey", activeWorldKey);
+        JsonArray array = new JsonArray();
+        for (Waypoint waypoint : waypoints) {
+            JsonObject item = new JsonObject();
+            item.addProperty("name", waypoint.name());
+            item.addProperty("x", waypoint.x());
+            item.addProperty("y", waypoint.y());
+            item.addProperty("z", waypoint.z());
+            array.add(item);
+        }
+        root.add("waypoints", array);
+        try {
+            Files.createDirectories(file.getParent());
+            Files.writeString(temp, WAYPOINT_GSON.toJson(root), StandardCharsets.UTF_8);
+            try {
+                Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (IOException unsupportedAtomicMove) {
+                Files.move(temp, file, StandardCopyOption.REPLACE_EXISTING);
+            }
+        } catch (IOException exception) {
+            ChaosClient.LOGGER.warn("Could not save waypoint data", exception);
+        }
+    }
+
+    private Path waypointFile() {
+        String id;
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(activeWorldKey.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder();
+            for (byte value : digest) hex.append(String.format(Locale.ROOT, "%02x", value));
+            id = hex.toString();
+        } catch (Exception impossible) {
+            id = Integer.toHexString(activeWorldKey.hashCode());
+        }
+        return FabricLoader.getInstance().getConfigDir().resolve("chaosclient/map-waypoints").resolve(id + ".json");
+    }
+
+    private static String worldKey(Minecraft client) {
+        String base;
+        if (client.isLocalServer()) {
+            MinecraftServer server = client.getSingleplayerServer();
+            base = server == null ? "singleplayer-unknown"
+                    : server.getWorldPath(LevelResource.ROOT).toAbsolutePath().normalize().toString();
+        } else if (client.getCurrentServer() != null) {
+            base = client.getCurrentServer().ip.toLowerCase(Locale.ROOT);
+        } else {
+            base = "unknown-server";
+        }
+        return base + "|" + client.level.dimension();
     }
 
     private static int toAbgr(int argb) {

@@ -44,6 +44,10 @@ public final class MapScreen extends Screen {
         graphics.text(font, zoom, width / 2 - font.width(zoom) / 2,
                 mapY + mapSize + 20, 0xFFAAAAAA, false);
 
+        String controls = "B — add waypoint • Delete — remove nearest (within 64 blocks) • Waypoints: " + minimap.getWaypoints().size();
+        graphics.text(font, controls, width / 2 - font.width(controls) / 2,
+                mapY + mapSize + 34, 0xFFFFD60A, false);
+
         String close = "F8 / ESC — close";
         graphics.text(font, close, width / 2 - font.width(close) / 2,
                 height - 18, 0xFFAAAAAA, false);
@@ -65,6 +69,15 @@ public final class MapScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         int keyCode = event.key();
+        Minecraft client = Minecraft.getInstance();
+        if (keyCode == GLFW.GLFW_KEY_B) {
+            minimap.addWaypoint(client);
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_DELETE || keyCode == GLFW.GLFW_KEY_BACKSPACE) {
+            minimap.removeNearestWaypoint(client);
+            return true;
+        }
         if (keyCode == GLFW.GLFW_KEY_EQUAL || keyCode == GLFW.GLFW_KEY_KP_ADD) {
             minimap.zoomIn();
             return true;
