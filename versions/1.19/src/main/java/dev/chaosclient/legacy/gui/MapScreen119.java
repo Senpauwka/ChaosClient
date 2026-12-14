@@ -16,9 +16,9 @@ public final class MapScreen119 extends Screen {
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         renderBackground(matrices);
 
-        int mapSize = Math.max(64, Math.min(width - 48, height - 92));
+        int mapSize = Math.max(64, Math.min(width - 48, height - 144));
         int mapX = (width - mapSize) / 2;
-        int mapY = (height - mapSize) / 2 + 8;
+        int mapY = (height - mapSize) / 2;
 
         drawCenteredTextWithShadow(matrices, textRenderer,
                 Text.literal("CHAOS CLIENT — WORLD MAP").asOrderedText(),
@@ -33,13 +33,13 @@ public final class MapScreen119 extends Screen {
                     + "   Z " + client.player.getBlockPos().getZ();
             drawCenteredTextWithShadow(matrices, textRenderer,
                     Text.literal(position).asOrderedText(),
-                    width / 2, mapY + mapSize + 12, 0xFFE6E6E6);
+                    width / 2, mapY + mapSize + 8, 0xFFE6E6E6);
         }
 
         drawCenteredTextWithShadow(matrices, textRenderer,
                 Text.literal("Zoom: " + Minimap119.getBlocksPerPixel()
-                        + " block(s)/pixel — scroll or +/-").asOrderedText(),
-                width / 2, mapY + mapSize + 26, 0xFFAAAAAA);
+                        + " block(s)/pixel — scroll / +/- • arrows pan • Home reset").asOrderedText(),
+                width / 2, mapY + mapSize + 20, 0xFFAAAAAA);
 
         drawCenteredTextWithShadow(matrices, textRenderer,
                 Text.literal("F8 / ESC — close").asOrderedText(),
@@ -58,6 +58,26 @@ public final class MapScreen119 extends Screen {
             Minimap119.zoomOut();
             return true;
         }
+        if (keyCode == GLFW.GLFW_KEY_LEFT) {
+            Minimap119.pan(-1, 0);
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_RIGHT) {
+            Minimap119.pan(1, 0);
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_UP) {
+            Minimap119.pan(0, -1);
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_DOWN) {
+            Minimap119.pan(0, 1);
+            return true;
+        }
+        if (keyCode == GLFW.GLFW_KEY_HOME) {
+            Minimap119.resetPan();
+            return true;
+        }
         return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
@@ -72,6 +92,12 @@ public final class MapScreen119 extends Screen {
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, amount);
+    }
+
+    @Override
+    public void removed() {
+        Minimap119.resetPan();
+        super.removed();
     }
 
     @Override
