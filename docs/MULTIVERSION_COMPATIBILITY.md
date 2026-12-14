@@ -1,44 +1,53 @@
 # Chaos Client — multiversion compatibility plan
 
 ## Safety rules
-- Keep the existing `main` branch and Minecraft 26.1.2 build unchanged until a replacement is proven.
-- Develop each Minecraft target in an isolated source set/build module; do not assume one compiled JAR can span incompatible game APIs.
-- Share design, settings format, module contracts, translations and algorithms where practical; isolate Minecraft/Fabric adapters by target version.
-- Build and test each target independently in CI before publishing artifacts.
+- Keep the existing `main` branch and Minecraft 26.1.2 build unchanged.
+- Each game version gets an isolated Gradle project and version-specific Minecraft/Fabric adapters.
+- Share design, settings format, module behavior and algorithms where practical; never compile 26.1.2 Minecraft API calls into the 1.19.0 artifact.
+- Publish a JAR only after its own build and runtime checks pass.
 
-## Targets
+## Exact targets
 | Target | Status | Runtime |
 |---|---|---|
+| Minecraft **1.19.0** (not 1.19.1 or 1.19.2) | New target; separate project under `versions/1.19` | Java 17, Fabric Loader, Fabric API |
 | Minecraft 26.1.2 | Existing baseline on `main`; preserve | Java 25, Fabric |
-| Minecraft 1.19.x | New compatibility target; exact patch must be confirmed | Java 17, Fabric |
-| Minecraft 26.4 | Current stable Java Edition target (2026-12-14); new compatibility target | Java 25, Fabric |
+| Minecraft 26.4 | Separate future target | Java 25, Fabric |
+
+## 1.19.0 + OptiFine compatibility
+The user's Legacy Launcher profile is specifically Minecraft 1.19.0 with OptiFine. Do not substitute any 1.19.1/1.19.2 dependency or artifact.
+
+Verified exact-version starting points:
+- Minecraft: `1.19` (the 1.19.0 release).
+- Java: 17.
+- Fabric API: `0.58.0+1.19`, explicitly published for Minecraft 1.19.
+- Fabric Loader: 0.14.6 was the official recommended baseline at 1.19 launch; the 1.19 project will pin a compatible 0.14.x loader after build verification.
+- OptiFabric: `1.13.8` explicitly lists Minecraft 1.19; later OptiFabric builds also list 1.19, but 1.13.8 is the release published specifically for the 1.19 launch.
+- OptiFine must remain the user's Minecraft 1.19.0 build. OptiFabric is only a Fabric bridge; it does not include OptiFine.
+
+Important launcher distinction: a standalone OptiFine profile is not automatically a Fabric profile. The combined profile must load Fabric Loader plus OptiFabric plus the matching OptiFine JAR. Keep the user's current profile intact and test the combined setup as a separate Legacy Launcher profile. Do not mix Sodium/Iris with OptiFine/OptiFabric.
 
 ## Initial repository audit
-The current root project is not version-neutral:
-- `gradle.properties` pins Minecraft 26.1.2, Fabric Loader 0.19.5, Fabric API 0.155.3+26.1.2 and Loom 1.18.2.
-- `build.gradle` compiles with Java 25.
-- `fabric.mod.json` hard-pins Minecraft 26.1.2 and Java 25.
-- The entrypoint and HUD use modern APIs such as `Identifier`, `HudElementRegistry`, `KeyMapping.Category`, and modern packet/game-mode methods. These require version-specific adapters for 1.19.x.
-- Existing modules and GUI are valuable behavioral references, but they cannot safely be copied wholesale into a 1.19 source set without API adaptation.
+The current root project is pinned to 26.1.2:
+- `gradle.properties`: Minecraft 26.1.2, Fabric Loader 0.19.5, Fabric API 0.155.3+26.1.2 and Loom 1.18.2.
+- `build.gradle`: Java 25.
+- `fabric.mod.json`: Minecraft 26.1.2 and Java 25.
+- Current entrypoint/HUD uses newer APIs including `HudElementRegistry`, `KeyMapping.Category`, and modern packet/game-mode methods. These cannot be copied as-is into 1.19.0.
 
 ## Feature parity targets
-- Existing client modules and GUI/settings.
+- Existing client modules, GUI, settings and RU/EN translations.
 - Freecam.
 - Minimap and fullscreen map.
 - Coordinates and compass/direction HUD.
-- Seed analysis inspired by documented SeedCrackerX behavior; do not bundle an unverified third-party JAR or transmit discovered seeds to external services.
-- Keep optional rendering compatibility separate from core logic. OptiFine/OptiFabric support must be verified on the exact Minecraft patch; Fabric + Sodium/Iris is the fallback path.
+- Seed analysis inspired by SeedCrackerX; review algorithm and license before reimplementation. Do not silently enable external seed uploads.
+- Same user-facing behavior across all three targets where technically possible; document any version-specific limitation.
 
-## SeedCrackerX compatibility reference
-The official SeedCrackerX version table lists:
-- Minecraft 1.19–1.19.2: SeedCrackerX 2.13.
-- Minecraft 26.1–26.1.2: SeedCrackerX 2.16.0.
-The exact compatibility entry for 26.4 is not listed in the checked table yet. This project will implement its own analysis module or a clearly isolated optional integration only after algorithm and license review.
+## SeedCrackerX reference
+The project's version table lists SeedCrackerX 2.13 for Minecraft 1.19–1.19.2, which includes 1.19.0. This is a compatibility reference, not a reason to target 1.19.2. The exact 26.4 entry is not confirmed.
 
-## Next implementation sequence
-1. Confirm the exact 1.19 patch and the target's OptiFine/OptiFabric setup.
-2. Extract version-independent module contracts and settings without changing the 26.1.2 runtime.
-3. Bring up the 1.19 Fabric build with Java 17 and compile-time API adapters.
-4. Bring up 26.4 independently.
-5. Implement and test Freecam, map/minimap, compass/coordinates, then seed analysis.
-6. Run independent CI builds and publish clearly labeled JARs per game version.
+## Implementation order
+1. Establish an isolated, compiling Fabric 1.19.0 project using Java 17 and exact 1.19 artifacts.
+2. Port shared module contracts, settings, translations and UI behavior through 1.19-specific adapters.
+3. Validate OptiFine + OptiFabric 1.13.8 in a separate Legacy Launcher profile.
+4. Implement Freecam, minimap/fullscreen map, compass/coordinates and seed analysis; test each.
+5. Build the independent 26.4 target without touching 26.1.2.
+6. Publish three clearly named JARs only after independent CI/runtime validation.
