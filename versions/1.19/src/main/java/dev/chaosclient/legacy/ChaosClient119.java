@@ -5,6 +5,7 @@ import dev.chaosclient.legacy.core.LegacyModule;
 import dev.chaosclient.legacy.core.LegacyModuleManager;
 import dev.chaosclient.legacy.gui.ChaosScreen119;
 import dev.chaosclient.legacy.gui.MapScreen119;
+import dev.chaosclient.legacy.gui.ShulkerAccessScreen119;
 import dev.chaosclient.legacy.modules.AutoJump119;
 import dev.chaosclient.legacy.modules.AutoSprint119;
 import dev.chaosclient.legacy.modules.AutoTool119;
@@ -27,6 +28,10 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
+import net.minecraft.block.Block;
+import net.minecraft.block.ShulkerBoxBlock;
+import net.minecraft.item.ItemStack;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
@@ -55,6 +60,7 @@ public final class ChaosClient119 implements ClientModInitializer {
     private static KeyBinding toggleProjectileAim;
     private static KeyBinding toggleFreecam;
     private static KeyBinding openMap;
+    private static KeyBinding openShulker;
 
     @Override
     public void onInitializeClient() {
@@ -82,7 +88,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         toggleJump = registerKey("key.chaosclient.toggle_autojump", GLFW.GLFW_KEY_B);
         toggleCoordinates = registerKey("key.chaosclient.toggle_coordinates", GLFW.GLFW_KEY_N);
         toggleDirection = registerKey("key.chaosclient.toggle_direction", GLFW.GLFW_KEY_M);
-        toggleAutoTool = registerKey("key.chaosclient.toggle_autotool", GLFW.GLFW_KEY_O);
+        toggleAutoTool = registerKey("key.chaosclient.toggle_autotool", GLFW.GLFW_KEY_F7);
         toggleWaterWalk = registerKey("key.chaosclient.toggle_waterwalk", GLFW.GLFW_KEY_U);
         toggleShulkerPeek = registerKey("key.chaosclient.toggle_shulkerpeek", GLFW.GLFW_KEY_P);
         toggleWallCling = registerKey("key.chaosclient.toggle_wallcling", GLFW.GLFW_KEY_C);
@@ -94,6 +100,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         toggleProjectileAim = registerKey("key.chaosclient.toggle_projectileaim", GLFW.GLFW_KEY_F6);
         toggleFreecam = registerKey("key.chaosclient.toggle_freecam", GLFW.GLFW_KEY_F4);
         openMap = registerKey("key.chaosclient.open_map", GLFW.GLFW_KEY_F8);
+        openShulker = registerKey("key.chaosclient.open_shulker", GLFW.GLFW_KEY_O);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.wasPressed()) {
@@ -113,6 +120,14 @@ public final class ChaosClient119 implements ClientModInitializer {
             while (toggleTriggerBot.wasPressed()) toggleModule("TriggerBot");
             while (toggleProjectileAim.wasPressed()) toggleModule("ProjectileAim");
             while (toggleFreecam.wasPressed()) toggleModule("Freecam");
+            while (openShulker.wasPressed()) {
+                if (client.player == null || client.world == null) continue;
+                if (client.currentScreen != null && !(client.currentScreen instanceof HandledScreen<?>)) continue;
+                int shulkerSlot = findShulkerInventorySlot(client);
+                if (shulkerSlot >= 0) {
+                    client.setScreen(new ShulkerAccessScreen119(shulkerSlot, client.currentScreen));
+                }
+            }
             while (openMap.wasPressed()) {
                 if (client.currentScreen == null) {
                     LegacyModule minimap = MODULES.get("Minimap");
@@ -164,6 +179,17 @@ public final class ChaosClient119 implements ClientModInitializer {
         });
 
         LOGGER.info("Chaos Client 2.3.2 for Minecraft 1.19.0 initialized");
+    }
+
+    private static int findShulkerInventorySlot(MinecraftClient client) {
+        if (client.player == null) return -1;
+        for (int slot = 0; slot < 36; slot++) {
+            ItemStack stack = client.player.getInventory().getStack(slot);
+            if (!stack.isEmpty() && Block.getBlockFromItem(stack.getItem()) instanceof ShulkerBoxBlock) {
+                return slot;
+            }
+        }
+        return -1;
     }
 
     private static KeyBinding registerKey(String translationKey, int keyCode) {
