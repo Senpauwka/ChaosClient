@@ -446,7 +446,9 @@ public final class Minimap119 extends LegacyModule {
         String key = createWaypointWorldKey(client);
         if (key == null || key.equals(activeWorldKey)) return;
         saveWaypoints();
+        saveExploration();
         waypoints.clear();
+        exploredPixels.clear();
         activeWorldKey = key;
         activeWaypointFile = WAYPOINT_DIRECTORY.resolve(
                 UUID.nameUUIDFromBytes(key.getBytes(StandardCharsets.UTF_8)).toString() + ".json");
