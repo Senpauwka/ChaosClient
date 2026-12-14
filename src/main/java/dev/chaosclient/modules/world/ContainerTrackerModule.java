@@ -80,7 +80,8 @@ public final class ContainerTrackerModule extends ClientModule {
     private record Marker(BlockPos pos, int color) {}
 
     private final Map<BlockPos, Entry> entries = new HashMap<>();
-    private List<Marker> renderMarkers = List.of();
+    private volatile List<Marker> renderMarkers = List.of();
+    private volatile boolean renderActive;
     private ClientLevel activeLevel;
     private String activeWorldKey = "";
     private BlockPos pendingOpenPos;
@@ -106,12 +107,14 @@ public final class ContainerTrackerModule extends ClientModule {
 
     @Override
     protected void onDisable() {
+        renderActive = false;
         save();
         renderMarkers = List.of();
     }
 
     @Override
     protected void onEnable() {
+        renderActive = true;
         rebuildRenderMarkers(Minecraft.getInstance());
     }
 
@@ -218,6 +221,7 @@ public final class ContainerTrackerModule extends ClientModule {
         if (activeLevel != client.level || !worldKey.equals(activeWorldKey)) {
             save();
             entries.clear();
+            renderMarkers = List.of();
             activeLevel = client.level;
             activeWorldKey = worldKey;
             load();
@@ -353,7 +357,7 @@ public final class ContainerTrackerModule extends ClientModule {
     }
 
     private void renderMarkers(LevelRenderContext context) {
-        if (!isEnabled() || renderMarkers.isEmpty()) return;
+        if (!renderActive || renderMarkers.isEmpty()) return;
 
         Vec3 camera = context.levelState().cameraRenderState.pos;
         PoseStack poseStack = context.poseStack();
