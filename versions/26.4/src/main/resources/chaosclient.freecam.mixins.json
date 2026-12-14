@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.chaosclient.v264.mixin",
+  "client": [
+    "FreecamEntityTurnMixin264",
+    "FreecamPlayerMixin264",
+    "FreecamInteractionMixin264"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
