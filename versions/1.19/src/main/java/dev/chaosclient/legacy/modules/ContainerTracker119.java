@@ -117,12 +117,12 @@ public final class ContainerTracker119 extends LegacyModule {
 
     public static void noteContainerInteraction(MinecraftClient client, BlockPos position,
                                                 BlockState state) {
-        if (instance == null || client == null || client.world == null
-                || kindOf(state) == null) {
+        if (instance == null || client == null || client.world == null) {
             return;
         }
         instance.ensureWorldLoaded(client);
-        if (instance.activeWorldKey == null) {
+        instance.pendingOpenPosition = null;
+        if (instance.activeWorldKey == null || kindOf(state) == null) {
             return;
         }
         instance.pendingOpenPosition = position.toImmutable();
