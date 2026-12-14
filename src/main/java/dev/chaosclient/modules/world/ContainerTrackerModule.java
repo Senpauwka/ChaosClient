@@ -152,12 +152,15 @@ public final class ContainerTrackerModule extends ClientModule {
         Entry previous = entries.get(pos);
 
         if (oldKind != null && newKind == null) {
-            if (previous == null) {
-                previous = new Entry(pos, oldKind, Status.UNKNOWN, false, blockId(oldState));
-                entries.put(new BlockPos(pos.getX(), pos.getY(), pos.getZ()), previous);
-            }
-            if (previous.status != Status.UNKNOWN) {
-                previous.status = previous.everOpened ? Status.REPLACED_OPENED : Status.REPLACED_UNOPENED;
+            if (oldKind == Kind.SHULKER) {
+                if (previous == null) {
+                    previous = new Entry(pos, Kind.SHULKER, Status.UNKNOWN, false, blockId(oldState));
+                    entries.put(new BlockPos(pos.getX(), pos.getY(), pos.getZ()), previous);
+                } else if (previous.status != Status.UNKNOWN) {
+                    previous.status = previous.everOpened ? Status.REPLACED_OPENED : Status.REPLACED_UNOPENED;
+                }
+            } else {
+                entries.remove(pos);
             }
             dirty = true;
             return;
@@ -170,7 +173,29 @@ public final class ContainerTrackerModule extends ClientModule {
             return;
         }
 
-        boolean opened = previous != null && previous.status != Status.UNKNOWN && previous.everOpened;
+        if (oldKind == Kind.SHULKER && newKind == Kind.SHULKER) {
+            boolean known = previous != null && previous.status != Status.UNKNOWN;
+            boolean opened = known && previous.everOpened;
+            Status status = !known ? Status.UNKNOWN
+                    : opened ? Status.REPLACED_OPENED : Status.REPLACED_UNOPENED;
+            entries.put(new BlockPos(pos.getX(), pos.getY(), pos.getZ()),
+                    new Entry(pos, Kind.SHULKER, status, opened, newId));
+            dirty = true;
+            return;
+        }
+
+        if (oldKind == null && newKind == Kind.SHULKER && previous != null
+                && previous.kind == Kind.SHULKER
+                && (previous.status == Status.REPLACED_OPENED
+                    || previous.status == Status.REPLACED_UNOPENED)) {
+            entries.put(new BlockPos(pos.getX(), pos.getY(), pos.getZ()),
+                    new Entry(pos, Kind.SHULKER, previous.status, previous.everOpened, newId));
+            dirty = true;
+            return;
+        }
+
+        boolean opened = previous != null && previous.kind == newKind
+                && previous.status != Status.UNKNOWN && previous.everOpened;
         Entry next = new Entry(pos, newKind, opened ? Status.OPENED : Status.UNOPENED, opened, newId);
         entries.put(new BlockPos(pos.getX(), pos.getY(), pos.getZ()), next);
         dirty = true;
@@ -315,12 +340,6 @@ public final class ContainerTrackerModule extends ClientModule {
                     && entry.status != Status.REPLACED_UNOPENED) {
                 continue;
             }
-            if (currentKind != null && entry.status == Status.REPLACED_OPENED) {
-                entry.status = Status.OPENED;
-            } else if (currentKind != null && entry.status == Status.REPLACED_UNOPENED) {
-                entry.status = Status.UNOPENED;
-            }
-
             double dx = entry.pos.getX() + 0.5D - player.getX();
             double dy = entry.pos.getY() + 0.5D - player.getY();
             double dz = entry.pos.getZ() + 0.5D - player.getZ();
