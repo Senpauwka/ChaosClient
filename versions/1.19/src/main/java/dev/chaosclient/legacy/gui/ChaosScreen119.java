@@ -19,6 +19,7 @@ public final class ChaosScreen119 extends Screen {
     private ButtonWidget chatMacroButton;
     private ButtonWidget wallClingButton;
     private ButtonWidget momentumRollButton;
+    private ButtonWidget scaffoldButton;
     private ButtonWidget inventoryMovementButton;
     private ButtonWidget sneakModeButton;
 
@@ -29,41 +30,43 @@ public final class ChaosScreen119 extends Screen {
     @Override
     protected void init() {
         int left = width / 2 - 100;
-        int top = height / 2 - 143;
+        int top = height / 2 - 155;
 
         sprintButton = addDrawableChild(new ButtonWidget(left, top, 200, 20,
                 label("AutoSprint"), button -> toggle("AutoSprint")));
-        jumpButton = addDrawableChild(new ButtonWidget(left, top + 23, 200, 20,
+        jumpButton = addDrawableChild(new ButtonWidget(left, top + 22, 200, 20,
                 label("AutoJump"), button -> toggle("AutoJump")));
-        waterWalkButton = addDrawableChild(new ButtonWidget(left, top + 46, 200, 20,
+        waterWalkButton = addDrawableChild(new ButtonWidget(left, top + 44, 200, 20,
                 label("WaterWalk"), button -> toggle("WaterWalk")));
-        coordinatesButton = addDrawableChild(new ButtonWidget(left, top + 69, 200, 20,
+        coordinatesButton = addDrawableChild(new ButtonWidget(left, top + 66, 200, 20,
                 label("Coordinates"), button -> toggle("Coordinates")));
-        directionButton = addDrawableChild(new ButtonWidget(left, top + 92, 200, 20,
+        directionButton = addDrawableChild(new ButtonWidget(left, top + 88, 200, 20,
                 label("Direction"), button -> toggle("Direction")));
-        toolButton = addDrawableChild(new ButtonWidget(left, top + 115, 200, 20,
+        toolButton = addDrawableChild(new ButtonWidget(left, top + 110, 200, 20,
                 label("AutoTool"), button -> toggle("AutoTool")));
-        shulkerPeekButton = addDrawableChild(new ButtonWidget(left, top + 138, 200, 20,
+        shulkerPeekButton = addDrawableChild(new ButtonWidget(left, top + 132, 200, 20,
                 label("ShulkerPeek"), button -> toggle("ShulkerPeek")));
-        chatMacroButton = addDrawableChild(new ButtonWidget(left, top + 161, 200, 20,
+        chatMacroButton = addDrawableChild(new ButtonWidget(left, top + 154, 200, 20,
                 label("ChatMacro"), button -> toggle("ChatMacro")));
-        wallClingButton = addDrawableChild(new ButtonWidget(left, top + 184, 200, 20,
+        wallClingButton = addDrawableChild(new ButtonWidget(left, top + 176, 200, 20,
                 label("WallCling"), button -> toggle("WallCling")));
-        momentumRollButton = addDrawableChild(new ButtonWidget(left, top + 207, 200, 20,
+        momentumRollButton = addDrawableChild(new ButtonWidget(left, top + 198, 200, 20,
                 label("MomentumRoll"), button -> toggle("MomentumRoll")));
-        inventoryMovementButton = addDrawableChild(new ButtonWidget(left, top + 230, 200, 20,
+        scaffoldButton = addDrawableChild(new ButtonWidget(left, top + 220, 200, 20,
+                label("Scaffold"), button -> toggle("Scaffold")));
+        inventoryMovementButton = addDrawableChild(new ButtonWidget(left, top + 242, 200, 20,
                 inventoryMovementLabel(), button -> {
                     LegacyConfig119.setInventoryMovementEnabled(
                             !LegacyConfig119.isInventoryMovementEnabled(), ChaosClient119.MODULES);
                     refreshLabels();
                 }));
-        sneakModeButton = addDrawableChild(new ButtonWidget(left, top + 253, 200, 20,
+        sneakModeButton = addDrawableChild(new ButtonWidget(left, top + 264, 200, 20,
                 sneakModeLabel(), button -> {
                     LegacyConfig119.cycleInventoryMovementSneakMode(ChaosClient119.MODULES);
                     refreshLabels();
                 }));
 
-        addDrawableChild(new ButtonWidget(left, top + 283, 200, 20,
+        addDrawableChild(new ButtonWidget(left, top + 288, 200, 20,
                 Text.literal("Done"), button -> close()));
     }
 
@@ -99,6 +102,7 @@ public final class ChaosScreen119 extends Screen {
         chatMacroButton.setMessage(label("ChatMacro"));
         wallClingButton.setMessage(label("WallCling"));
         momentumRollButton.setMessage(label("MomentumRoll"));
+        scaffoldButton.setMessage(label("Scaffold"));
         inventoryMovementButton.setMessage(inventoryMovementLabel());
         sneakModeButton.setMessage(sneakModeLabel());
     }
@@ -107,10 +111,10 @@ public final class ChaosScreen119 extends Screen {
     public void render(MatrixStack matrices, int mouseX, int mouseY, float delta) {
         renderBackground(matrices);
         drawCenteredTextWithShadow(matrices, textRenderer,
-                Text.literal("CHAOS CLIENT").asOrderedText(), width / 2, height / 2 - 157, 0xFFFF4655);
+                Text.literal("CHAOS CLIENT").asOrderedText(), width / 2, height / 2 - 169, 0xFFFF4655);
         drawCenteredTextWithShadow(matrices, textRenderer,
                 Text.literal("Minecraft 1.19.0  |  Right Shift").asOrderedText(),
-                width / 2, height / 2 - 141, 0xFFB8B8B8);
+                width / 2, height / 2 - 153, 0xFFB8B8B8);
         super.render(matrices, mouseX, mouseY, delta);
     }
 
