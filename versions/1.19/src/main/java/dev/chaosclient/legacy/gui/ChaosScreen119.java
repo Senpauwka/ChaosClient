@@ -17,6 +17,7 @@ public final class ChaosScreen119 extends Screen {
     private ButtonWidget toolButton;
     private ButtonWidget shulkerPeekButton;
     private ButtonWidget chatMacroButton;
+    private ButtonWidget freecamButton;
     private ButtonWidget wallClingButton;
     private ButtonWidget momentumRollButton;
     private ButtonWidget scaffoldButton;
@@ -57,6 +58,8 @@ public final class ChaosScreen119 extends Screen {
                 label("ShulkerPeek"), button -> toggle("ShulkerPeek")));
         chatMacroButton = addDrawableChild(new ButtonWidget(left, top + row * 7, buttonWidth, buttonHeight,
                 label("ChatMacro"), button -> toggle("ChatMacro")));
+        freecamButton = addDrawableChild(new ButtonWidget(left, top + row * 8, buttonWidth, buttonHeight,
+                label("Freecam"), button -> toggle("Freecam")));
 
         wallClingButton = addDrawableChild(new ButtonWidget(right, top, buttonWidth, buttonHeight,
                 label("WallCling"), button -> toggle("WallCling")));
@@ -149,6 +152,7 @@ public final class ChaosScreen119 extends Screen {
         toolButton.setMessage(label("AutoTool"));
         shulkerPeekButton.setMessage(label("ShulkerPeek"));
         chatMacroButton.setMessage(label("ChatMacro"));
+        freecamButton.setMessage(label("Freecam"));
         wallClingButton.setMessage(label("WallCling"));
         momentumRollButton.setMessage(label("MomentumRoll"));
         scaffoldButton.setMessage(label("Scaffold"));
