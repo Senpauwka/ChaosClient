@@ -29,6 +29,13 @@ public final class Freecam119 extends LegacyModule {
         return active;
     }
 
+    public static void stopForDisconnect() {
+        if (instance != null && instance.isEnabled()) {
+            instance.setEnabled(false);
+            LegacyConfig119.save(ChaosClient119.MODULES);
+        }
+    }
+
     public static void applyMouseLook(double deltaX, double deltaY) {
         if (active && instance != null && instance.camera != null) {
             instance.camera.changeLookDirection(deltaX, deltaY);
