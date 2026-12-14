@@ -25,6 +25,7 @@ public final class ChaosScreen119 extends Screen {
     private ButtonWidget projectileAimButton;
     private ButtonWidget inventoryMovementButton;
     private ButtonWidget sneakModeButton;
+    private ButtonWidget moddedScreensButton;
 
     public ChaosScreen119() {
         super(Text.literal("Chaos Client"));
@@ -79,8 +80,14 @@ public final class ChaosScreen119 extends Screen {
                     LegacyConfig119.cycleInventoryMovementSneakMode(ChaosClient119.MODULES);
                     refreshLabels();
                 }));
+        moddedScreensButton = addDrawableChild(new ButtonWidget(right, top + row * 8, buttonWidth, buttonHeight,
+                moddedScreensLabel(), button -> {
+                    LegacyConfig119.setInventoryMovementAllowModdedScreens(
+                            !LegacyConfig119.isInventoryMovementAllowModdedScreens(), ChaosClient119.MODULES);
+                    refreshLabels();
+                }));
 
-        addDrawableChild(new ButtonWidget(width / 2 - 100, top + row * 8 + 4, 200, 20,
+        addDrawableChild(new ButtonWidget(width / 2 - 100, top + row * 9 + 4, 200, 20,
                 Text.literal("Done"), button -> close()));
     }
 
@@ -91,18 +98,34 @@ public final class ChaosScreen119 extends Screen {
 
     private Text label(String name) {
         LegacyModule module = ChaosClient119.MODULES.get(name);
+        String displayName = switch (name) {
+            case "AutoSprint" -> "Sprint";
+            case "AutoJump" -> "Jump";
+            case "WaterWalk" -> "Water";
+            case "Coordinates" -> "Coords";
+            case "ShulkerPeek" -> "Shulker";
+            case "MomentumRoll" -> "Roll";
+            case "AutoShield" -> "Shield";
+            case "ProjectileAim" -> "ProjAim";
+            default -> name;
+        };
         String state = module != null && module.isEnabled() ? "ON" : "OFF";
-        return Text.literal(name + ": " + state);
+        return Text.literal(displayName + ": " + state);
     }
 
     private Text inventoryMovementLabel() {
-        return Text.literal("Inventory Move: "
+        return Text.literal("InvMove: "
                 + (LegacyConfig119.isInventoryMovementEnabled() ? "ON" : "OFF"));
     }
 
     private Text sneakModeLabel() {
-        return Text.literal("Inventory Sneak: "
+        return Text.literal("Sneak: "
                 + LegacyConfig119.getInventoryMovementSneakMode().name());
+    }
+
+    private Text moddedScreensLabel() {
+        return Text.literal("Modded: "
+                + (LegacyConfig119.isInventoryMovementAllowModdedScreens() ? "ON" : "OFF"));
     }
 
     private void refreshLabels() {
@@ -122,6 +145,7 @@ public final class ChaosScreen119 extends Screen {
         projectileAimButton.setMessage(label("ProjectileAim"));
         inventoryMovementButton.setMessage(inventoryMovementLabel());
         sneakModeButton.setMessage(sneakModeLabel());
+        moddedScreensButton.setMessage(moddedScreensLabel());
     }
 
     @Override
