@@ -6,13 +6,13 @@ Chaos Client is a Fabric-based client-side project focused on modular gameplay t
 
 > The project is expanding into an isolated multi-version codebase. Each Minecraft target has its own build and compatibility boundary. A feature is not considered delivered until its target artifact builds and the relevant in-game behavior is tested.
 
-**Documentation:** [Русская версия](README_RU.md) · [Compatibility matrix](docs/MULTIVERSION_COMPATIBILITY.md) · [Feature requirements](docs/FEATURE_REQUIREMENTS.md) · [Freecam 1.19 test plan](docs/FREECAM_119_TEST_PLAN.md) · [Container tracker test plan](docs/CONTAINER_TRACKER_119_TEST_PLAN.md) · [Minimap 1.19 test plan](docs/MINIMAP_119_TEST_PLAN.md) · [Minimap 26.1.2 test plan](docs/MINIMAP_2612_TEST_PLAN.md) · [Freecam 26.1.2 test plan](docs/FREECAM_2612_TEST_PLAN.md)
+**Documentation:** [Русская версия](README_RU.md) · [Compatibility matrix](docs/MULTIVERSION_COMPATIBILITY.md) · [Feature requirements](docs/FEATURE_REQUIREMENTS.md) · [Freecam 1.19 test plan](docs/FREECAM_119_TEST_PLAN.md) · [Container tracker test plan](docs/CONTAINER_TRACKER_119_TEST_PLAN.md) · [Minimap 1.19 test plan](docs/MINIMAP_119_TEST_PLAN.md) · [Minimap 26.1.2 test plan](docs/MINIMAP_2612_TEST_PLAN.md) · [Freecam 26.1.2 test plan](docs/FREECAM_2612_TEST_PLAN.md) · [InvMove 26.1.2 test plan](docs/INVMOVE_2612_TEST_PLAN.md) · [Container tracker 26.1.2 test plan](docs/CONTAINER_TRACKER_2612_TEST_PLAN.md)
 
 ## Project direction
 
 | Target | Role | Current state |
 |---|---|---|
-| **Minecraft 26.1.2** | Existing baseline | Mainline remains untouched; Freecam and first minimap/fullscreen map ports are implemented on the isolated work branch and pass CI, runtime validation remains |
+| **Minecraft 26.1.2** | Existing baseline | Mainline remains untouched; Freecam, minimap/fullscreen map, InvMove-style movement, and container tracker are implemented on the isolated work branch and pass CI, runtime validation remains |
 | **Minecraft 1.19.0** | Legacy Launcher + OptiFine | Isolated Fabric project; modules/menu, Freecam, InvMove-style movement, persistent settings, container tracker, and first minimap/fullscreen map prototype are implemented; latest CI passed, runtime validation remains |
 | **Minecraft 26.4** | New-generation target | Planned separate target; compatibility and implementation are not yet validated |
 
@@ -24,19 +24,19 @@ The 26.1.2 codebase contains a modular client foundation and these registered mo
 
 - **Combat:** Projectile Aim, Trigger Bot, Auto Shield.
 - **Movement:** Auto Sprint, Auto Jump, Water Walk, Momentum Roll, Wall Cling.
-- **Player:** Chat Macro.
-- **World:** Coordinates, Direction, Scaffold, Auto Tool, Shulker Peek.
+- **Player:** Chat Macro, Freecam.
+- **World:** Coordinates, Direction, Scaffold, Auto Tool, Shulker Peek, Minimap, Container Tracker.
 
-The repository also contains the client GUI, settings screens, module settings, RU/EN language resources, and shulker interaction UI.
+InvMove-style inventory movement is integrated into Movement settings (enabled by default, with screen/text-field safeguards). The repository also contains the client GUI, settings screens, RU/EN language resources, and shulker interaction UI.
 
-The 1.19.0 branch now includes its own module manager and menu, ported modules, Freecam, InvMove-style movement, persistent configuration, a color-coded container tracker with per-world observation history, and a first minimap/fullscreen map with zoom and panning. On the work branch, the 26.1.2 baseline also has a first minimap port with persistent enable state and an initial detached Freecam implementation with movement/interaction guards. Both features pass CI; runtime validation remains open.
+The 1.19.0 branch now includes its own module manager and menu, ported modules, Freecam, InvMove-style movement, persistent configuration, a color-coded container tracker with per-world observation history, and a first minimap/fullscreen map with zoom and panning. On the isolated work branch, 26.1.2 now also has the minimap/fullscreen map, detached Freecam, InvMove-style inventory movement, and a color-coded container tracker with per-world/per-dimension history. The latest full CI build and artifact upload passed; runtime validation remains open.
 
 ## What we are building toward
 
 - Preserve and port existing modules, interface, settings, and localization.
 - **Freecam** with version-specific behavior and a strict release test matrix: camera control, player-state restoration, death/respawn, dimension changes, disconnects, and recovery from unexpected exits.
-- **InvMove-style inventory movement** built natively into Chaos Client: movement while inventory/container screens are open, safe handling of text fields and pause screens, and no need to re-enable it every session.
-- **Minimap** plus a larger/fullscreen map view — first prototypes now exist for 1.19.0 and 26.1.2; terrain colors, zoom, panning, and heading marker are implemented, but runtime checks and further features remain.
+- **InvMove-style inventory movement** is now implemented natively on the 26.1.2 work branch and in the 1.19.0 target: enabled by default, with configurable sneak behavior, text-field protection, optional modded-screen support, and optional background handling. Runtime tests remain.
+- **Minimap** plus a larger/fullscreen map view — first prototypes exist for both targets. The color-coded **container tracker** is also ported to 26.1.2; runtime checks remain for both versions.
 - **Coordinates and compass** information that remains readable and configurable.
 - **Seed analysis** inspired by SeedCrackerX, subject to independent compatibility, implementation, and license review.
 - Persistent settings: module states, keybinds, GUI preferences, and feature options must survive a full game restart.
@@ -74,17 +74,17 @@ The feature is based on the publicly documented behavior of [InvMove](https://gi
 
 **Current verification status:**
 - 1.19.0: CI passed in run 49322409489, commit 05a74fa; artifact SHA-256 `9ef61094b4a85ef1e2cd312ce76d3b5f294d45ebd3830a7cc83a140178307e28`.
-- 26.1.2: CI build and compile/test passed in runs 49324221477 and 49324221765, commit 96a254e; artifact SHA-256 `19441cb0134bffae22175e55e309f7d41e2e238a14f00455f60c05615070621f`.
+- 26.1.2: latest full CI compile/test and artifact upload passed in run 49334663990, commit `c0d581f50defc33faed06b68a793c53770f10203`; artifact ID `16780736348`. [Open build and download artifact](https://github.com/Senpauwka/ChaosClient/actions/runs/49334663990).
 - Runtime launch, Freecam behavior on both targets, container classification, InvMove behavior, map rendering/performance, settings persistence after relaunch, and OptiFine/OptiFabric integration — not yet verified.
-Runtime checklists: [Freecam 1.19](docs/FREECAM_119_TEST_PLAN.md) · [Freecam 26.1.2](docs/FREECAM_2612_TEST_PLAN.md) · [Container tracker](docs/CONTAINER_TRACKER_119_TEST_PLAN.md) · [Minimap 1.19](docs/MINIMAP_119_TEST_PLAN.md) · [Minimap 26.1.2](docs/MINIMAP_2612_TEST_PLAN.md).
+Runtime checklists: [Freecam 1.19](docs/FREECAM_119_TEST_PLAN.md) · [Freecam 26.1.2](docs/FREECAM_2612_TEST_PLAN.md) · [Container tracker 1.19](docs/CONTAINER_TRACKER_119_TEST_PLAN.md) · [Container tracker 26.1.2](docs/CONTAINER_TRACKER_2612_TEST_PLAN.md) · [InvMove 26.1.2](docs/INVMOVE_2612_TEST_PLAN.md) · [Minimap 1.19](docs/MINIMAP_119_TEST_PLAN.md) · [Minimap 26.1.2](docs/MINIMAP_2612_TEST_PLAN.md).
 
 ## Roadmap
 
 1. **Foundation — initial CI build passed:** keep 26.1.2 intact; isolate 1.19.0 and pin exact target dependencies.
 2. **Core port:** bring over module contracts, settings, translations, keybinds, and client interface using 1.19-specific APIs; preserve settings across restarts.
-3. **Inventory movement:** implement the InvMove-style native feature, enabled by default, with safe screen/key rules.
+3. **Inventory movement:** implemented on both targets; complete the runtime test matrix and address any compatibility findings.
 4. **Legacy integration:** validate a separate Fabric + OptiFabric + OptiFine 1.19.0 profile in Legacy Launcher.
-5. **Feature expansion:** runtime-test Freecam on both targets, the 1.19.0 container tracker, InvMove and both minimap prototypes; then expand the map with waypoints/persistent exploration and continue seed analysis on each target.
+5. **Feature expansion:** runtime-test Freecam on both targets, both container trackers, InvMove and both minimap prototypes; then expand the map with waypoints/persistent exploration and continue seed analysis on each target.
 6. **Third target:** create the isolated 26.4 build after confirming its official toolchain and dependency compatibility.
 7. **Release discipline:** publish separately named artifacts only after target-specific build and runtime checks.
 
