@@ -81,19 +81,19 @@ public final class ChaosClient264 implements ClientModInitializer {
                 InputConstants.KEY_U, category));
         invMoveModdedKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.invmove_modded_screens", InputConstants.Type.KEYBOARD,
-                InputConstants.KEY_O, category));
+                InputConstants.KEY_V, category));
         invMoveTextGuardKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.invmove_text_guard", InputConstants.Type.KEYBOARD,
-                InputConstants.KEY_P, category));
+                InputConstants.KEY_Y, category));
         invMoveBackgroundKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.invmove_background_tint", InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_L, category));
         shulkerAccessKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.shulker_access", InputConstants.Type.KEYBOARD,
-                InputConstants.KEY_K, category));
+                InputConstants.KEY_O, category));
         shulkerPeekKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.shulker_peek", InputConstants.Type.KEYBOARD,
-                InputConstants.KEY_J, category));
+                InputConstants.KEY_P, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (coordinatesKey.consumeClick()) toggle("Coordinates");
