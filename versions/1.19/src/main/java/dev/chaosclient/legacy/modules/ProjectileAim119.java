@@ -28,7 +28,7 @@ public final class ProjectileAim119 extends LegacyModule {
         }
 
         PlayerEntity player = client.player;
-        ProjectileProfile profile = getProjectileProfile(player.getMainHandStack(), player);
+        ProjectileProfile profile = getProjectileProfile(client, player.getMainHandStack(), player);
         if (profile == null) {
             return;
         }
@@ -73,7 +73,8 @@ public final class ProjectileAim119 extends LegacyModule {
         player.setPitch(player.getPitch() + clamp(pitchDelta, -MAX_PITCH_STEP, MAX_PITCH_STEP));
     }
 
-    private ProjectileProfile getProjectileProfile(ItemStack stack, PlayerEntity player) {
+    private ProjectileProfile getProjectileProfile(
+            MinecraftClient client, ItemStack stack, PlayerEntity player) {
         if (stack.isOf(Items.BOW)) {
             if (!player.isUsingItem() || !player.getActiveItem().isOf(Items.BOW)) {
                 return null;
@@ -86,7 +87,8 @@ public final class ProjectileAim119 extends LegacyModule {
             return new ProjectileProfile(3.0 * power, 0.05);
         }
 
-        if (stack.getItem() instanceof CrossbowItem && CrossbowItem.isCharged(stack)) {
+        if (stack.getItem() instanceof CrossbowItem && CrossbowItem.isCharged(stack)
+                && client.options.useKey.isPressed()) {
             return new ProjectileProfile(3.15, 0.05);
         }
 
@@ -99,25 +101,20 @@ public final class ProjectileAim119 extends LegacyModule {
 
         if (stack.isOf(Items.SNOWBALL) || stack.isOf(Items.EGG)
                 || stack.isOf(Items.ENDER_PEARL)) {
-            if (!clientUseRequested(player)) {
+            if (!client.options.useKey.isPressed()) {
                 return null;
             }
             return new ProjectileProfile(1.5, 0.03);
         }
 
         if (stack.isOf(Items.SPLASH_POTION) || stack.isOf(Items.LINGERING_POTION)) {
-            if (!clientUseRequested(player)) {
+            if (!client.options.useKey.isPressed()) {
                 return null;
             }
             return new ProjectileProfile(0.5, 0.05);
         }
 
         return null;
-    }
-
-    private boolean clientUseRequested(PlayerEntity player) {
-        MinecraftClient client = MinecraftClient.getInstance();
-        return player.isUsingItem() || client.options.useKey.isPressed();
     }
 
     private AimSolution solve(PlayerEntity player, LivingEntity target, ProjectileProfile profile) {
