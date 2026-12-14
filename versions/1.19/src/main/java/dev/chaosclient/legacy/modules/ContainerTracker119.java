@@ -222,6 +222,31 @@ public final class ContainerTracker119 extends LegacyModule {
         int chunkZ = chunk.getPos().z;
         boolean changed = false;
 
+        java.util.Iterator<Map.Entry<BlockPos, ContainerRecord>> iterator =
+                records.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<BlockPos, ContainerRecord> entry = iterator.next();
+            BlockPos position = entry.getKey();
+            if ((position.getX() >> 4) != chunkX || (position.getZ() >> 4) != chunkZ) {
+                continue;
+            }
+
+            BlockState currentState = chunk.getBlockState(position);
+            Kind currentKind = kindOf(currentState);
+            if (currentKind == null) {
+                iterator.remove();
+                changed = true;
+            } else {
+                ContainerRecord record = entry.getValue();
+                String currentBlockId = blockId(currentState);
+                if (record.uncertain || record.kind != currentKind
+                        || !record.blockId.equals(currentBlockId)) {
+                    entry.setValue(ContainerRecord.unknown(currentKind, currentBlockId));
+                    changed = true;
+                }
+            }
+        }
+
         for (BlockPos blockPosition : chunk.getBlockEntities().keySet()) {
             BlockPos position = blockPosition.toImmutable();
             BlockState state = chunk.getBlockState(position);
@@ -230,15 +255,27 @@ public final class ContainerTracker119 extends LegacyModule {
                 continue;
             }
 
-            String blockId = blockId(state);
-            ContainerRecord existing = records.get(position);
-            if (existing == null) {
-                records.put(position, ContainerRecord.unknown(kind, blockId));
+            String currentBlockId = blockId(state);
+            if (!records.containsKey(position)) {
+                records.put(position, ContainerRecord.unknown(kind, currentBlockId));
                 changed = true;
-            } else if (existing.uncertain || existing.kind != kind
-                    || !existing.blockId.equals(blockId)) {
-                records.put(position, ContainerRecord.unknown(kind, blockId));
-                tombstones.remove(position);
+            }
+            if (tombstones.remove(position) != null) {
+                changed = true;
+            }
+        }
+
+        java.util.Iterator<Map.Entry<BlockPos, Tombstone>> tombstoneIterator =
+                tombstones.entrySet().iterator();
+        while (tombstoneIterator.hasNext()) {
+            Map.Entry<BlockPos, Tombstone> entry = tombstoneIterator.next();
+            BlockPos position = entry.getKey();
+            if ((position.getX() >> 4) != chunkX || (position.getZ() >> 4) != chunkZ) {
+                continue;
+            }
+            BlockState currentState = chunk.getBlockState(position);
+            if (!currentState.isAir() && kindOf(currentState) != Kind.SHULKER) {
+                tombstoneIterator.remove();
                 changed = true;
             }
         }
@@ -260,6 +297,14 @@ public final class ContainerTracker119 extends LegacyModule {
             if ((position.getX() >> 4) == chunkX && (position.getZ() >> 4) == chunkZ
                     && !entry.getValue().uncertain) {
                 entry.getValue().uncertain = true;
+                changed = true;
+            }
+        }
+        for (Map.Entry<BlockPos, Tombstone> entry : tombstones.entrySet()) {
+            BlockPos position = entry.getKey();
+            if ((position.getX() >> 4) == chunkX && (position.getZ() >> 4) == chunkZ
+                    && entry.getValue().known) {
+                entry.getValue().known = false;
                 changed = true;
             }
         }
@@ -613,7 +658,7 @@ public final class ContainerTracker119 extends LegacyModule {
     }
 
     private static final class Tombstone {
-        private final boolean known;
+        private boolean known;
         private final boolean opened;
 
         private Tombstone(boolean known, boolean opened) {
