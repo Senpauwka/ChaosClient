@@ -58,10 +58,10 @@ public final class ChaosClient264 implements ClientModInitializer {
             while (toggleMinimapKey.consumeClick()) toggle("Minimap");
             while (openMapKey.consumeClick()) {
                 ClientModule264 module = MODULES.get("Minimap");
-                if (client.screen == null && module instanceof Minimap264 enabled && enabled.isEnabled()) {
-                    client.setScreenAndShow(new MapScreen264(enabled));
-                } else if (client.screen instanceof MapScreen264) {
-                    client.setScreenAndShow(null);
+                if (client.gui.screen() == null && module instanceof Minimap264 enabled && enabled.isEnabled()) {
+                    client.gui.setScreen(new MapScreen264(enabled));
+                } else if (client.gui.screen() instanceof MapScreen264) {
+                    client.gui.setScreen(null);
                 }
             }
             MODULES.tick(client);
@@ -86,8 +86,8 @@ public final class ChaosClient264 implements ClientModInitializer {
                         if (!value.isEmpty()) graphics.text(client.font, value, 6, y, 0xFFFF4655, true);
                     }
                     ClientModule264 minimapModule = MODULES.get("Minimap");
-                    if (minimapModule instanceof Minimap264 minimap && minimap.isEnabled()) {
-                        minimap.renderHud(graphics, client);
+                    if (minimapModule instanceof Minimap264 minimapHud && minimapHud.isEnabled()) {
+                        minimapHud.renderHud(graphics, client);
                     }
                 });
 

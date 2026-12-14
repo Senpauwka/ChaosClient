@@ -81,11 +81,11 @@ public final class MapScreen264 extends Screen {
             minimap.removeNearestWaypoint(client);
             return true;
         }
-        if (keyCode == InputConstants.KEY_EQUAL || keyCode == InputConstants.KEY_KP_ADD) {
+        if (keyCode == InputConstants.KEY_EQUALS) {
             minimap.zoomIn();
             return true;
         }
-        if (keyCode == InputConstants.KEY_MINUS || keyCode == InputConstants.KEY_KP_SUBTRACT) {
+        if (keyCode == InputConstants.KEY_MINUS) {
             minimap.zoomOut();
             return true;
         }

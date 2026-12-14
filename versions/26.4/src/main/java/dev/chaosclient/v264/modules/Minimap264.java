@@ -32,7 +32,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.gui.GuiPipeline;
-import net.minecraft.client.renderer.texture.DynamicTexture;
+import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.state.BlockState;
@@ -51,7 +51,7 @@ public final class Minimap264 extends ClientModule264 {
     private static final int[] ZOOM_LEVELS = {1, 2, 4, 8};
     private static final int UNKNOWN_COLOR = 0xFF30343A;
 
-    private DynamicTexture texture;
+    private NativeImageBackedTexture texture;
     private Identifier textureId;
     private ClientLevel lastLevel;
     private BlockPos lastCenter;
@@ -231,7 +231,7 @@ public final class Minimap264 extends ClientModule264 {
             return;
         }
 
-        texture = new DynamicTexture("chaosclient_minimap", SIZE, SIZE, true);
+        texture = new NativeImageBackedTexture("chaosclient_minimap", SIZE, SIZE, true);
         textureId = Identifier.fromNamespaceAndPath("chaosclient", "minimap");
         client.getTextureManager().register(textureId, texture);
     }
