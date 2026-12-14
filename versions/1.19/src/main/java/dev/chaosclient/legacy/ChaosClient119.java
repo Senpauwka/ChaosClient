@@ -86,7 +86,7 @@ public final class ChaosClient119 implements ClientModInitializer {
         sendChatMacro = registerKey("key.chaosclient.send_chatmacro", GLFW.GLFW_KEY_H);
         toggleTriggerBot = registerKey("key.chaosclient.toggle_triggerbot", GLFW.GLFW_KEY_K);
         toggleProjectileAim = registerKey("key.chaosclient.toggle_projectileaim", GLFW.GLFW_KEY_F6);
-        toggleFreecam = registerKey("key.chaosclient.toggle_freecam", GLFW.GLFW_KEY_F9);
+        toggleFreecam = registerKey("key.chaosclient.toggle_freecam", GLFW.GLFW_KEY_F4);
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openMenu.wasPressed()) {
