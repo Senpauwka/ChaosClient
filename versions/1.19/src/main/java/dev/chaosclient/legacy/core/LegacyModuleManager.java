@@ -1,5 +1,6 @@
 package dev.chaosclient.legacy.core;
 
+import dev.chaosclient.legacy.modules.Freecam119;
 import net.minecraft.client.MinecraftClient;
 
 import java.util.ArrayList;
@@ -31,6 +32,9 @@ public final class LegacyModuleManager {
 
     public void tick(MinecraftClient client) {
         for (LegacyModule module : modules) {
+            if (Freecam119.isActive() && !"Freecam".equals(module.getName())) {
+                continue;
+            }
             module.tick(client);
         }
     }
