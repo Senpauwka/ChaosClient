@@ -34,6 +34,7 @@ public final class ChaosClient264 implements ClientModInitializer {
     private static KeyMapping invMoveSneakKey;
     private static KeyMapping invMoveModdedKey;
     private static KeyMapping invMoveTextGuardKey;
+    private static KeyMapping invMoveBackgroundKey;
 
     @Override
     public void onInitializeClient() {
@@ -75,6 +76,9 @@ public final class ChaosClient264 implements ClientModInitializer {
         invMoveTextGuardKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.invmove_text_guard", InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_P, category));
+        invMoveBackgroundKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.invmove_background_tint", InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_L, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (coordinatesKey.consumeClick()) toggle("Coordinates");
@@ -86,6 +90,8 @@ public final class ChaosClient264 implements ClientModInitializer {
                     !ClientConfig264.invMoveAllowModdedScreens(), MODULES);
             while (invMoveTextGuardKey.consumeClick()) ClientConfig264.setInvMoveTextFieldGuard(
                     !ClientConfig264.invMoveTextFieldGuard(), MODULES);
+            while (invMoveBackgroundKey.consumeClick()) ClientConfig264.setInvMoveHideBackgroundTint(
+                    !ClientConfig264.invMoveHideBackgroundTint(), MODULES);
             while (toggleMinimapKey.consumeClick()) toggle("Minimap");
             while (openMapKey.consumeClick()) {
                 ClientModule264 module = MODULES.get("Minimap");
