@@ -49,7 +49,8 @@ public abstract class KeyboardInputMixin119 {
                 || client.player == null
                 || client.world == null
                 || !LegacyConfig119.isInventoryMovementAllowedOn(screen)
-                || screen.getFocused() instanceof TextFieldWidget) {
+                || (LegacyConfig119.isInventoryMovementTextFieldDisablesMovement()
+                    && screen.getFocused() instanceof TextFieldWidget)) {
             chaos$lastScreen = null;
             return;
         }
