@@ -44,6 +44,7 @@ public final class FreecamModule extends ClientModule {
                 player.getEyeY() - detachedCamera.getEyeHeight(), player.getZ());
         detachedCamera.setYRot(player.getYRot());
         detachedCamera.setXRot(player.getXRot());
+        detachedCamera.setOldPosAndRot();
 
         camera = detachedCamera;
         anchorPlayer = player;
@@ -139,6 +140,7 @@ public final class FreecamModule extends ClientModule {
         camera.setPos(camera.getX() + moveX * speed,
                 camera.getY() + vertical,
                 camera.getZ() + moveZ * speed);
+        camera.setOldPosAndRot();
     }
 
     public static boolean isActive() {
