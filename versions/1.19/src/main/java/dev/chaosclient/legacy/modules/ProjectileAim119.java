@@ -7,6 +7,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.CrossbowItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 
@@ -87,7 +88,7 @@ public final class ProjectileAim119 extends LegacyModule {
             return new ProjectileProfile(3.0 * power, 0.05);
         }
 
-        if (stack.getItem() instanceof CrossbowItem && CrossbowItem.isCharged(stack)
+        if (stack.getItem() instanceof CrossbowItem && isCrossbowCharged(stack)
                 && client.options.useKey.isPressed()) {
             return new ProjectileProfile(3.15, 0.05);
         }
@@ -115,6 +116,11 @@ public final class ProjectileAim119 extends LegacyModule {
         }
 
         return null;
+    }
+
+    private boolean isCrossbowCharged(ItemStack stack) {
+        NbtCompound nbt = stack.getNbt();
+        return nbt != null && nbt.getBoolean("Charged");
     }
 
     private AimSolution solve(PlayerEntity player, LivingEntity target, ProjectileProfile profile) {
