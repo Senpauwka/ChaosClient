@@ -4,6 +4,7 @@
   "package": "dev.chaosclient.mixin",
   "client": [
     "FreecamEntityTurnMixin",
+    "FreecamEntityMoveMixin",
     "FreecamPlayerMixin",
     "FreecamInteractionMixin"
   ],
