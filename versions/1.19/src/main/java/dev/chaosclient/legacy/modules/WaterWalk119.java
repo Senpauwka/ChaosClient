@@ -5,6 +5,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.fluid.FluidState;
 import net.minecraft.tag.FluidTags;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 
 public final class WaterWalk119 extends LegacyModule {
@@ -21,8 +22,10 @@ public final class WaterWalk119 extends LegacyModule {
         }
 
         var player = client.player;
-        BlockPos feet = BlockPos.ofFloored(
-                player.getX(), player.getBoundingBox().minY + 0.05, player.getZ());
+        BlockPos feet = new BlockPos(
+                MathHelper.floor(player.getX()),
+                MathHelper.floor(player.getBoundingBox().minY + 0.05),
+                MathHelper.floor(player.getZ()));
         double surface = Double.NaN;
 
         for (int offset = 0; offset < 16; offset++) {
