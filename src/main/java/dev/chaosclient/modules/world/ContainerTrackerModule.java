@@ -177,7 +177,7 @@ public final class ContainerTrackerModule extends ClientModule {
     }
 
     private void tickTracking(Minecraft client) {
-        if (client.level == null || client.player == null) {
+        if (client.level == null) {
             if (activeLevel != null) save();
             activeLevel = null;
             activeWorldKey = "";
@@ -203,6 +203,10 @@ public final class ContainerTrackerModule extends ClientModule {
 
         if (dirty && ++saveTicks >= 40) {
             save();
+        }
+        if (client.player == null) {
+            renderMarkers = List.of();
+            return;
         }
         rebuildRenderMarkers(client);
     }
