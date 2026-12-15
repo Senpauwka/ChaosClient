@@ -2,10 +2,10 @@
 
 Target: **Minecraft Java 1.19.0 exactly**, Java 17, Fabric Loader 0.14.9, Fabric API 0.58.0+1.19.
 
-Build under test: [GitHub Actions run 49443479996](https://github.com/Senpauwka/ChaosClient/actions/runs/49443479996)  
-Source commit: `f850f839ae773be786d5b8a330809b2138e65b98`  
+Build under test: [GitHub Actions run 49443479996](https://github.com/Senpauwka/ChaosClient/actions/runs/49444147910)  
+Source commit: `6216e329e76024d08e28ca2ea1fd9f71a99dca9`  
 Artifact: `chaos-client-minecraft-1.19.0`  
-Artifact SHA-256: `6aac442d0a082c34c878b871645a7991ee238401b9971ab97b52dbe6da8307d1`
+Artifact SHA-256: `1dfd668fb981388c825bdbfd9cab56dc5a6f5d19b2681d27530a85f459f2d077`
 
 CI confirms compilation and packaging. It does **not** confirm runtime behavior. This checklist is for the first real game pass.
 
