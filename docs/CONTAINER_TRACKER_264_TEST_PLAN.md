@@ -2,6 +2,13 @@
 
 Target: exact Minecraft 26.4, Java 25, Fabric Loader 0.20.1, Fabric API 0.169.4+26.4.
 
+## Build status
+
+The tracker compiles and packages in multi-version CI run 49427766809 (commit 142c0aa3a09cddc21ddb9d134769cc3c64b72de8). Artifact: `chaos-client-minecraft-26.4`, ID `16825923835`.
+
+The old BufferSource/ShapeRenderer renderer was replaced with Minecraft 26.4's vanilla Gizmos API. A successful build is not runtime acceptance; complete the checks below in the exact game version.
+
+
 ## Status colors
 1. Press F6 to enable/disable the tracker; verify outlines disappear and return.
 2. Place an ordinary chest and verify green (unopened).
@@ -48,3 +55,11 @@ Target: exact Minecraft 26.4, Java 25, Fabric Loader 0.20.1, Fabric API 0.169.4+
 | Chunk unload/reload | ⬜ | |
 | Persistence / corrupt schema safety | ⬜ | |
 | Stale outline cleanup / logs | ⬜ | |
+
+## Scope and known information limits
+
+- Tracked types: ordinary/trapped chests, Ender Chests, and all shulker-box colors.
+- The tracker does not currently include barrels, furnaces, dispensers, droppers, hoppers, or other storage blocks.
+- History is local to this client and isolated by world/server and dimension.
+- The client cannot infer events that happened while disconnected or while a multiplayer chunk was not observed. Uncertain history must remain gray/unknown.
+- Shader-pack interaction and always-on-top marker visibility require separate testing.
