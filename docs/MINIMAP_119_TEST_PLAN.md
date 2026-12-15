@@ -2,7 +2,7 @@
 
 ## Build under test
 
-Use the `chaos-client-minecraft-1.19.0` artifact from the [verified multi-version build](https://github.com/Senpauwka/ChaosClient/actions/runs/49443479996), commit `f850f839ae773be786d5b8a330809b2138e65b98`. CI compilation does not prove that the map renders correctly in-game.
+Use the `chaos-client-minecraft-1.19.0` artifact from the [verified multi-version build](https://github.com/Senpauwka/ChaosClient/actions/runs/49444147910), commit `6216e329e76024d08e28ca2ea1fd9f71a99dca9`. CI compilation does not prove that the map renders correctly in-game.
 
 ## Controls
 
