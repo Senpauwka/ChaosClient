@@ -313,6 +313,13 @@ public final class MinimapModule extends ClientModule {
         forceUpdate = true;
     }
 
+    public void panBlocks(int horizontalBlocks, int verticalBlocks) {
+        if (horizontalBlocks == 0 && verticalBlocks == 0) return;
+        panX += horizontalBlocks;
+        panZ += verticalBlocks;
+        forceUpdate = true;
+    }
+
     public void resetPan() {
         if (panX != 0 || panZ != 0) {
             panX = 0;
