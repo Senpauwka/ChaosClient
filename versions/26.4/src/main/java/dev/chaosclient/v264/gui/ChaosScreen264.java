@@ -103,6 +103,10 @@ public final class ChaosScreen264 extends Screen {
         init();
     }
 
+    void refreshAfterSettings() {
+        refresh();
+    }
+
     @Override
     public void extractRenderState(GuiGraphicsExtractor graphics) {
         int panelWidth = panelWidth();
@@ -118,7 +122,7 @@ public final class ChaosScreen264 extends Screen {
         graphics.text(font, UiText264.text("title"), left + 16, top + 15, 0xFFFFFFFF, true);
         graphics.text(font, UiText264.text("subtitle"), left + 16, top + 33, 0xFFB5B5BE, false);
         graphics.text(font, UiText264.text("category_label") + categoryName(selectedCategory).toUpperCase(),
-                left + 16, top + 101, 0xFFFF4655, true);
+                left + 16, top + 101, ClientConfig264.accentColor(), true);
 
         List<ClientModule264> modules = modulesIn(selectedCategory);
         if (modules.isEmpty()) {
