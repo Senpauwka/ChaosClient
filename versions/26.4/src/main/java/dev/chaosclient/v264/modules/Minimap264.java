@@ -389,7 +389,8 @@ public final class Minimap264 extends ClientModule264 {
         for (Waypoint waypoint : waypoints) {
             if (waypoint.x() == x && waypoint.y() == y && waypoint.z() == z) return;
         }
-        waypoints.add(new Waypoint("Waypoint " + (waypoints.size() + 1), x, y, z));
+        waypoints.add(new Waypoint(dev.chaosclient.v264.gui.UiText264.text("map.waypoint")
+                + " " + (waypoints.size() + 1), x, y, z));
         saveWaypoints();
     }
 
