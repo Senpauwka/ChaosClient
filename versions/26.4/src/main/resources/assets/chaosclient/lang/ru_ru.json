@@ -15,5 +15,7 @@
   "key.chaosclient.shulker_peek": "Переключить ShulkerPeek",
   "key.chaosclient.toggle_container_tracker": "Переключить трекер контейнеров",
   "key.chaosclient.toggle_water_walk": "Переключить WaterWalk",
-  "key.chaosclient.momentum_roll": "Выполнить Momentum Roll"
+  "key.chaosclient.momentum_roll": "Выполнить Momentum Roll",
+  "key.chaosclient.chat_macro": "Отправить следующую фразу ChatMacro",
+  "key.chaosclient.toggle_scaffold": "Переключить Scaffold"
 }
