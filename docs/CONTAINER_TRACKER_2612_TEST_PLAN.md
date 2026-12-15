@@ -16,6 +16,10 @@ Use the latest successful 26.1.2 artifact from the [build workflow](https://gith
 
 The tracker only records events observed by this client. It cannot know whether another player opened a container before the client first saw it.
 
+## Additional vanilla containers
+
+The tracker also recognizes barrels, furnaces, blast furnaces, smokers, dispensers, droppers, hoppers, brewing stands, crafters, and chiseled bookshelves. These use the ordinary-container green (unopened) / yellow (opened) classification.
+
 ## Runtime checks
 
 1. Launch a new world and confirm the ContainerTracker module is ON by default in ClickGUI → World.
