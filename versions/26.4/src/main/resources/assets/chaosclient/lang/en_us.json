@@ -13,5 +13,7 @@
   "key.chaosclient.invmove_background_tint": "Toggle Inventory Background Tint",
   "key.chaosclient.shulker_access": "Open Shulker Access",
   "key.chaosclient.shulker_peek": "Toggle ShulkerPeek",
-  "key.chaosclient.toggle_container_tracker": "Toggle Container Tracker"
+  "key.chaosclient.toggle_container_tracker": "Toggle Container Tracker",
+  "key.chaosclient.toggle_water_walk": "Toggle WaterWalk",
+  "key.chaosclient.momentum_roll": "Perform Momentum Roll"
 }
