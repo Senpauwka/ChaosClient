@@ -79,6 +79,7 @@ public final class ContainerTracker264 extends ClientModule264 {
     private volatile List<Marker> renderMarkers = List.of();
     private volatile boolean renderActive;
     private ClientLevel activeLevel;
+    private boolean activeSingleplayer;
     private String activeWorldKey = "";
     private BlockPos pendingOpenPos;
     private Kind pendingOpenKind;
@@ -206,16 +207,11 @@ public final class ContainerTracker264 extends ClientModule264 {
     private void tickTracking(Minecraft client) {
         if (client.level == null) {
             if (activeLevel != null) {
-                if (!client.isLocalServer()) {
-                    for (Entry entry : entries.values()) {
-                        entry.status = Status.UNKNOWN;
-                        entry.everOpened = false;
-                    }
-                    dirty = true;
-                }
+                if (!activeSingleplayer) markAllUncertain();
                 save();
             }
             activeLevel = null;
+            activeSingleplayer = false;
             activeWorldKey = "";
             entries.clear();
             renderMarkers = List.of();
@@ -225,10 +221,12 @@ public final class ContainerTracker264 extends ClientModule264 {
 
         String worldKey = worldKey(client);
         if (activeLevel != client.level || !worldKey.equals(activeWorldKey)) {
+            if (activeLevel != null && !activeSingleplayer) markAllUncertain();
             save();
             entries.clear();
             renderMarkers = List.of();
             activeLevel = client.level;
+            activeSingleplayer = client.isLocalServer();
             activeWorldKey = worldKey;
             load();
             clearPendingOpen();
@@ -248,6 +246,18 @@ public final class ContainerTracker264 extends ClientModule264 {
         rebuildRenderMarkers(client);
     }
 
+    private void markAllUncertain() {
+        boolean changed = false;
+        for (Entry entry : entries.values()) {
+            if (entry.status != Status.UNKNOWN || entry.everOpened) {
+                entry.status = Status.UNKNOWN;
+                entry.everOpened = false;
+                changed = true;
+            }
+        }
+        if (changed) dirty = true;
+    }
+
     private void onChunkLoad(ClientLevel world, LevelChunk chunk) {
         Minecraft client = Minecraft.getInstance();
         if (world != client.level) return;
@@ -256,6 +266,7 @@ public final class ContainerTracker264 extends ClientModule264 {
             entries.clear();
             renderMarkers = List.of();
             activeLevel = world;
+            activeSingleplayer = client.isLocalServer();
             activeWorldKey = worldKey(client);
             load();
         }
@@ -321,7 +332,7 @@ public final class ContainerTracker264 extends ClientModule264 {
         Minecraft client = Minecraft.getInstance();
         if (world != client.level || world != activeLevel) return;
 
-        if (!client.isLocalServer()) {
+        if (!activeSingleplayer) {
             int chunkX = chunk.getPos().x();
             int chunkZ = chunk.getPos().z();
             boolean changed = false;
