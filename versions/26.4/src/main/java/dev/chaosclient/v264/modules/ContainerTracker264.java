@@ -262,6 +262,7 @@ public final class ContainerTracker264 extends ClientModule264 {
         Minecraft client = Minecraft.getInstance();
         if (world != client.level) return;
         if (activeLevel != world) {
+            if (activeLevel != null && !activeSingleplayer) markAllUncertain();
             save();
             entries.clear();
             renderMarkers = List.of();
