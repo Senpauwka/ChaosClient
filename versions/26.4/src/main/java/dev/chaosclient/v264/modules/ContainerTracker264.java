@@ -6,13 +6,11 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.chaosclient.v264.core.ClientModule264;
 import dev.chaosclient.v264.core.ModuleCategory264;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderContext;
+import net.fabricmc.fabric.api.client.rendering.v1.level.LevelSubmitContext;
 import net.fabricmc.fabric.api.client.rendering.v1.level.LevelRenderEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
@@ -20,10 +18,9 @@ import dev.chaosclient.v264.ChaosClient264;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.gizmos.GizmoStyle;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.ShapeRenderer;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -35,8 +32,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.storage.LevelResource;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.io.IOException;
@@ -100,7 +95,7 @@ public final class ContainerTracker264 extends ClientModule264 {
         ClientChunkEvents.CHUNK_LOAD.register(this::onChunkLoad);
         ClientChunkEvents.CHUNK_UNLOAD.register(this::onChunkUnload);
         ClientTickEvents.END_CLIENT_TICK.register(this::tickTracking);
-        LevelRenderEvents.AFTER_SOLID_FEATURES.register(this::renderMarkers);
+        LevelRenderEvents.BEFORE_GIZMOS.register(this::renderMarkers);
     }
 
     public static ContainerTracker264 getInstance() {
@@ -388,22 +383,15 @@ public final class ContainerTracker264 extends ClientModule264 {
         renderMarkers = List.copyOf(next);
     }
 
-    private void renderMarkers(LevelRenderContext context) {
+    private void renderMarkers(LevelSubmitContext context) {
         if (!renderActive || renderMarkers.isEmpty()) return;
 
-        Vec3 camera = context.levelState().cameraRenderState.pos;
-        PoseStack poseStack = context.poseStack();
-        MultiBufferSource bufferSource = context.bufferSource();
-        VertexConsumer lines = bufferSource.getBuffer(RenderTypes.LINES);
-
-        poseStack.pushPose();
-        poseStack.translate(-camera.x, -camera.y, -camera.z);
+        // Minecraft 26.4 replaced the old BufferSource/ShapeRenderer path with
+        // the vanilla Gizmos collector. BEFORE_GIZMOS runs while that collector
+        // is active, so these block outlines join the normal world render pass.
         for (Marker marker : renderMarkers) {
-            BlockPos pos = marker.pos();
-            ShapeRenderer.renderShape(poseStack, lines, Shapes.block(),
-                    pos.getX(), pos.getY(), pos.getZ(), marker.color(), 2.0F);
+            Gizmos.cuboid(marker.pos(), 0.02F, GizmoStyle.stroke(marker.color(), 2.0F));
         }
-        poseStack.popPose();
     }
 
     private static int colorFor(Entry entry) {
