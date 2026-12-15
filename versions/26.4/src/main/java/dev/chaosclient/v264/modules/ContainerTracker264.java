@@ -106,8 +106,6 @@ public final class ContainerTracker264 extends ClientModule264 {
     @Override
     protected void onDisable() {
         renderActive = false;
-        if (!activeSingleplayer) markAllUncertain();
-        clearPendingOpen();
         save();
         renderMarkers = List.of();
     }
@@ -120,7 +118,6 @@ public final class ContainerTracker264 extends ClientModule264 {
 
     public void capturePendingOpen(ClientLevel level, BlockPos pos) {
         clearPendingOpen();
-        if (!isEnabled()) return;
         if (level == null || pos == null) return;
         Kind kind = kindOf(level.getBlockState(pos));
         if (kind == null) return;
@@ -151,7 +148,7 @@ public final class ContainerTracker264 extends ClientModule264 {
 
     public void observeBlockUpdate(ClientLevel level, BlockPos pos,
                                    BlockState oldState, BlockState newState) {
-        if (!isEnabled() || level == null || pos == null || level != activeLevel) return;
+        if (level == null || pos == null || level != activeLevel) return;
 
         Kind oldKind = kindOf(oldState);
         Kind newKind = kindOf(newState);
@@ -208,7 +205,6 @@ public final class ContainerTracker264 extends ClientModule264 {
     }
 
     private void tickTracking(Minecraft client) {
-        if (!isEnabled()) return;
         if (client.level == null) {
             if (activeLevel != null) {
                 if (!activeSingleplayer) markAllUncertain();
@@ -263,7 +259,6 @@ public final class ContainerTracker264 extends ClientModule264 {
     }
 
     private void onChunkLoad(ClientLevel world, LevelChunk chunk) {
-        if (!isEnabled()) return;
         Minecraft client = Minecraft.getInstance();
         if (world != client.level) return;
         if (activeLevel != world) {
@@ -344,7 +339,6 @@ public final class ContainerTracker264 extends ClientModule264 {
     }
 
     private void onChunkUnload(ClientLevel world, LevelChunk chunk) {
-        if (!isEnabled()) return;
         Minecraft client = Minecraft.getInstance();
         if (world != client.level || world != activeLevel) return;
 
