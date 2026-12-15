@@ -422,6 +422,47 @@ public final class ContainerTracker264 extends ClientModule264 {
         renderMarkers = List.copyOf(next);
     }
 
+    public void renderHud(net.minecraft.client.gui.GuiGraphicsExtractor graphics, Minecraft client) {
+        if (!isEnabled() || client.player == null || renderMarkers.isEmpty()) return;
+
+        int fresh = 0;
+        int opened = 0;
+        int replaced = 0;
+        int unknown = 0;
+        int ender = 0;
+        for (Marker marker : renderMarkers) {
+            Entry entry = entries.get(marker.pos());
+            if (entry == null) continue;
+            if (entry.kind == Kind.ENDER_CHEST) {
+                ender++;
+            } else if (entry.status == Status.UNKNOWN) {
+                unknown++;
+            } else if (entry.status == Status.REPLACED_OPENED
+                    || entry.status == Status.REPLACED_UNOPENED) {
+                replaced++;
+            } else if (entry.everOpened || entry.status == Status.OPENED) {
+                opened++;
+            } else {
+                fresh++;
+            }
+        }
+
+        int x = 8;
+        int y = client.getWindow().getGuiScaledHeight() - 34;
+        String title = dev.chaosclient.v264.gui.UiText264.text("tracker.title");
+        String summary = dev.chaosclient.v264.gui.UiText264.text("tracker.new") + ": " + fresh
+                + "   " + dev.chaosclient.v264.gui.UiText264.text("tracker.opened") + ": " + opened
+                + "   " + dev.chaosclient.v264.gui.UiText264.text("tracker.changed") + ": " + replaced
+                + "   " + dev.chaosclient.v264.gui.UiText264.text("tracker.unknown") + ": " + unknown
+                + "   " + dev.chaosclient.v264.gui.UiText264.text("tracker.ender") + ": " + ender;
+        int width = Math.max(client.font.width(title), client.font.width(summary)) + 16;
+        graphics.fill(x - 4, y - 5, x + width, y + 27, 0xB0101217);
+        graphics.fill(x - 4, y - 5, x + width, y - 3,
+                dev.chaosclient.v264.config.ClientConfig264.accentColor());
+        graphics.text(client.font, title, x, y, 0xFFFFFFFF, true);
+        graphics.text(client.font, summary, x, y + 13, 0xFFE2E2E8, false);
+    }
+
     private void renderMarkers(LevelSubmitContext context) {
         if (!renderActive || renderMarkers.isEmpty()) return;
 
