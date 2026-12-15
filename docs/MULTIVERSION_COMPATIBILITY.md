@@ -4,7 +4,7 @@
 
 | Target | Java | Fabric Loader | Fabric API | Latest confirmed build |
 |---|---:|---:|---:|---|
-| **Minecraft 1.19.0** (not 1.19.1/1.19.2) | 17 | 0.14.9 | 0.58.0+1.19 | CI run 49427442237 passed; artifact `chaos-client-minecraft-1.19.0`, ID 16827392344 |
+| **Minecraft 1.19.0** (not 1.19.1/1.19.2) | 17 | 0.14.9 | 0.58.0+1.19 | CI run 49427766809 passed; artifact `chaos-client-minecraft-1.19.0`, ID 16827452618 |
 | **Minecraft 26.1.2** | 25 | 0.19.5 | 0.155.3+26.1.2 | CI run 49427766809 passed; artifact `chaos-client-minecraft-26.1.2`, ID 16825698930 |
 | **Minecraft 26.4** | 25 | 0.20.1 | 0.169.4+26.4 | CI run 49427766809 passed; artifact `chaos-client-minecraft-26.4`, ID 16825923835 |
 
@@ -68,7 +68,7 @@ The matrix workflow `.github/workflows/ci.yml` builds:
 - `versions/1.19` with Java 17 / Gradle 7.5.1.
 - `versions/26.4` with Java 25 / Gradle 9.8.0.
 
-Each matrix leg uploads a separately named artifact. The latest confirmed three-target run is [49427766809](https://github.com/Senpauwka/ChaosClient/actions/runs/49427766809). The 1.19.0 leg in this run was still running when this status file was updated; its previous completed build is run 49427442237. Recheck the workflow before using a newer 1.19.0 artifact.
+Each matrix leg uploads a separately named artifact. The latest confirmed three-target run is [49427766809](https://github.com/Senpauwka/ChaosClient/actions/runs/49427766809). All three matrix legs completed successfully and uploaded their separately named JAR artifacts.
 
 ## Runtime acceptance still required
 
