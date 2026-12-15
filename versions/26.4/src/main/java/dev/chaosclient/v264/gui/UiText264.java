@@ -40,7 +40,7 @@ public final class UiText264 {
             case "map.title" -> ru ? "КАРТА МИРА" : "WORLD MAP";
             case "map.zoom" -> ru ? "Масштаб: " : "Zoom: ";
             case "map.blocks_per_pixel" -> ru ? " блоков/пиксель" : " blocks/pixel";
-            case "map.scroll" -> ru ? "Колесо мыши: масштаб • Стрелки: перемещение • Home: центр" : "Scroll: zoom • Arrows: pan • Home: center";
+            case "map.scroll" -> ru ? "Колесо: масштаб • Перетаскивание: перемещение • Стрелки: шаг • Home: центр" : "Scroll: zoom • Drag: pan • Arrows: step • Home: center";
             case "map.waypoint_add" -> ru ? "B — добавить метку" : "B — add waypoint";
             case "map.waypoint_remove" -> ru ? "Delete — удалить ближайшую метку (64 блока)" : "Delete — remove nearest waypoint (64 blocks)";
             case "map.waypoints" -> ru ? "Метки: " : "Waypoints: ";
