@@ -198,6 +198,7 @@ public final class ContainerTracker264 extends ClientModule264 {
         }
 
         boolean opened = previous != null && previous.kind == newKind
+                && newId.equals(previous.blockId)
                 && previous.status != Status.UNKNOWN && previous.everOpened;
         Entry next = new Entry(pos, newKind, opened ? Status.OPENED : Status.UNOPENED, opened, newId);
         entries.put(new BlockPos(pos.getX(), pos.getY(), pos.getZ()), next);
