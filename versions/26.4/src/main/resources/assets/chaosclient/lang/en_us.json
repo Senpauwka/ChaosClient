@@ -15,5 +15,7 @@
   "key.chaosclient.shulker_peek": "Toggle ShulkerPeek",
   "key.chaosclient.toggle_container_tracker": "Toggle Container Tracker",
   "key.chaosclient.toggle_water_walk": "Toggle WaterWalk",
-  "key.chaosclient.momentum_roll": "Perform Momentum Roll"
+  "key.chaosclient.momentum_roll": "Perform Momentum Roll",
+  "key.chaosclient.chat_macro": "Send next ChatMacro line",
+  "key.chaosclient.toggle_scaffold": "Toggle Scaffold"
 }
