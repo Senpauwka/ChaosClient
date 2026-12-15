@@ -37,6 +37,14 @@ public final class UiText264 {
             case "roll_cooldown" -> ru ? "Перезарядка рывка" : "Roll cooldown";
             case "wall_repulsion" -> ru ? "Отталкивание от стены" : "Wall repulsion";
             case "saved" -> ru ? "Изменения сохраняются автоматически." : "Changes are saved automatically.";
+            case "map.title" -> ru ? "КАРТА МИРА" : "WORLD MAP";
+            case "map.zoom" -> ru ? "Масштаб: " : "Zoom: ";
+            case "map.blocks_per_pixel" -> ru ? " блоков/пиксель" : " blocks/pixel";
+            case "map.scroll" -> ru ? "Колесо мыши: масштаб • Стрелки: перемещение • Home: центр" : "Scroll: zoom • Arrows: pan • Home: center";
+            case "map.waypoint_add" -> ru ? "B — добавить метку" : "B — add waypoint";
+            case "map.waypoint_remove" -> ru ? "Delete — удалить ближайшую метку (64 блока)" : "Delete — remove nearest waypoint (64 blocks)";
+            case "map.waypoints" -> ru ? "Метки: " : "Waypoints: ";
+            case "map.close" -> ru ? "F8 / ESC — закрыть" : "F8 / ESC — close";
             case "language" -> ru ? "Язык интерфейса" : "UI language";
             case "theme" -> ru ? "Цветовая тема" : "Color theme";
             case "theme.red" -> ru ? "Чёрный / красный" : "Black / Red";
