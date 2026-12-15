@@ -7,7 +7,7 @@ Target: exact Minecraft 26.4, Java 25, Fabric Loader 0.20.1, Fabric API 0.169.4+
 2. Press F7 to disable/re-enable the minimap; verify the HUD disappears/returns and the setting persists after restart.
 3. Press F8 to open the fullscreen map; verify the game does not pause.
 4. Use scroll and +/- to test zoom levels 1, 2, 4, and 8.
-5. Pan with arrows and reset with Home; close with F8/Escape and verify the HUD map recenters.
+5. Drag the map with the left mouse button and pan with arrows; reset with Home. Close with F8/Escape and verify the HUD map recenters.
 6. Verify unloaded, never-explored areas remain neutral unknown; no distant chunks are force-loaded.
 
 ## Waypoints
