@@ -54,7 +54,7 @@ public final class ContainerTracker264 extends ClientModule264 {
     private static final double RENDER_DISTANCE_SQUARED = 64.0D * 64.0D;
     private static ContainerTracker264 instance;
 
-    private enum Kind { CHEST, ENDER_CHEST, SHULKER }
+    private enum Kind { CHEST, ENDER_CHEST, SHULKER, CONTAINER }
     private enum Status { UNOPENED, OPENED, UNKNOWN, REPLACED_OPENED, REPLACED_UNOPENED }
 
     private static final class Entry {
@@ -496,6 +496,20 @@ public final class ContainerTracker264 extends ClientModule264 {
         if (state.is(Blocks.ENDER_CHEST)) return Kind.ENDER_CHEST;
         if (state.getBlock() instanceof ShulkerBoxBlock) return Kind.SHULKER;
         if (state.getBlock() instanceof ChestBlock) return Kind.CHEST;
+
+        String id = blockId(state);
+        if (id.equals("minecraft:barrel")
+                || id.equals("minecraft:furnace")
+                || id.equals("minecraft:blast_furnace")
+                || id.equals("minecraft:smoker")
+                || id.equals("minecraft:dispenser")
+                || id.equals("minecraft:dropper")
+                || id.equals("minecraft:hopper")
+                || id.equals("minecraft:brewing_stand")
+                || id.equals("minecraft:crafter")
+                || id.equals("minecraft:chiseled_bookshelf")) {
+            return Kind.CONTAINER;
+        }
         return null;
     }
 
