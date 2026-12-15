@@ -62,8 +62,7 @@ The tracker also recognizes barrels, furnaces, blast furnaces, smokers, dispense
 
 ## Scope and known information limits
 
-- Tracked types: ordinary/trapped chests, Ender Chests, and all shulker-box colors.
-- The tracker does not currently include barrels, furnaces, dispensers, droppers, hoppers, or other storage blocks.
+- Tracked types: ordinary/trapped chests, Ender Chests, all shulker-box colors, barrels, furnaces, blast furnaces, smokers, dispensers, droppers, hoppers, brewing stands, crafters, and chiseled bookshelves.
 - History is local to this client and isolated by world/server and dimension.
 - The client cannot infer events that happened while disconnected or while a multiplayer chunk was not observed. Uncertain history must remain gray/unknown.
 - Shader-pack interaction and always-on-top marker visibility require separate testing.
