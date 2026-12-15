@@ -11,7 +11,7 @@ Target: exact Minecraft 26.4, Java 25, Fabric Loader 0.20.1, Fabric API 0.169.4+
 6. Verify unloaded, never-explored areas remain neutral unknown; no distant chunks are force-loaded.
 
 ## Waypoints
-1. Press B to add a marker at the current block position.
+1. Press Insert to add a marker at the current block position.
 2. Move and pan/zoom; verify the marker remains at its correct relative position.
 3. Return within 64 blocks and press Delete; verify the nearest marker is removed.
 4. Verify duplicate positions are rejected and the cap of 128 is respected.
@@ -28,7 +28,7 @@ Target: exact Minecraft 26.4, Java 25, Fabric Loader 0.20.1, Fabric API 0.169.4+
 
 ## Regression
 - Coordinates (N) and Direction (M) remain functional.
-- Minimap F7 and fullscreen F8 key mappings are configurable in Controls.
+- Minimap F7 and fullscreen F8 key mappings are configurable in Controls. Insert adds waypoints without triggering the InvMove sneak-mode key.
 - RU/EN key labels are present.
 - No crash, visible render exception, forced chunk load, or significant hitch during map refresh/save.
 
