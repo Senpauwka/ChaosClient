@@ -126,6 +126,9 @@ public final class ModuleSettingsScreen264 extends Screen {
 
     @Override
     public void onClose() {
+        if (parent instanceof ChaosScreen264 chaosScreen) {
+            chaosScreen.refreshAfterSettings();
+        }
         Minecraft.getInstance().gui.setScreen(parent);
     }
 
