@@ -10,7 +10,7 @@ The old BufferSource/ShapeRenderer renderer was replaced with Minecraft 26.4's v
 
 
 ## Status colors
-1. Press F6 to enable/disable the tracker; verify outlines disappear and return.
+1. Press F6 to enable/disable the tracker; verify outlines and the HUD summary disappear/return. While disabled, new observations must not be collected; on multiplayer disable, previously known history becomes gray/unknown.
 2. Place an ordinary chest and verify green (unopened).
 3. Open it through normal interaction; after the matching container screen opens, verify yellow (opened).
 4. Place/open an Ender Chest; verify it is always black.
