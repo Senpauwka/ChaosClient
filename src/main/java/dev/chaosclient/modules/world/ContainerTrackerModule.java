@@ -265,6 +265,7 @@ public final class ContainerTrackerModule extends ClientModule {
         Minecraft client = Minecraft.getInstance();
         if (world != client.level) return;
         if (activeLevel != world) {
+            if (activeLevel != null && !activeSingleplayer) markAllUncertain();
             save();
             entries.clear();
             renderMarkers = List.of();
