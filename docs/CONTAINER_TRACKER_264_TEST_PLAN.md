@@ -18,6 +18,10 @@ The old BufferSource/ShapeRenderer renderer was replaced with Minecraft 26.4's v
 6. Break/replace an opened shulker at the same position; verify red. Repeat with a never-opened shulker; verify white.
 7. Verify unknown/unverified history is neutral gray, never falsely labelled unopened.
 
+## Additional vanilla containers
+
+The tracker also recognizes barrels, furnaces, blast furnaces, smokers, dispensers, droppers, hoppers, brewing stands, crafters, and chiseled bookshelves. These use the ordinary-container green (unopened) / yellow (opened) classification.
+
 ## Double chests and observed history
 1. Create a double chest and open either half; verify both halves become opened/yellow.
 2. Open one half after chunk reload; verify the partner is updated only when the partner chunk is loaded.
