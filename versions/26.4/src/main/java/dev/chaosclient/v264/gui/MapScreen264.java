@@ -26,9 +26,9 @@ public final class MapScreen264 extends Screen {
         int mapSize = Math.max(64, Math.min(width - 48, height - 144));
         int mapX = (width - mapSize) / 2;
         int mapY = (height - mapSize) / 2;
-        String title = "CHAOS CLIENT — WORLD MAP";
+        String title = "CHAOS CLIENT — " + UiText264.text("map.title");
         graphics.text(font, title, width / 2 - font.width(title) / 2,
-                18, 0xFFFF4655, true);
+                18, dev.chaosclient.v264.config.ClientConfig264.accentColor(), true);
 
         Minecraft client = Minecraft.getInstance();
         minimap.renderFullMap(graphics, client, mapX, mapY, mapSize);
@@ -41,17 +41,21 @@ public final class MapScreen264 extends Screen {
                     mapY + mapSize + 8, 0xFFE6E6E6, true);
         }
 
-        String zoom = "Zoom: " + minimap.getBlocksPerPixel()
-                + " blocks/pixel — scroll / +/- • arrows pan • Home reset";
+        String zoom = UiText264.text("map.zoom") + minimap.getBlocksPerPixel()
+                + UiText264.text("map.blocks_per_pixel");
         graphics.text(font, zoom, width / 2 - font.width(zoom) / 2,
                 mapY + mapSize + 20, 0xFFAAAAAA, false);
+        String navigation = UiText264.text("map.scroll");
+        graphics.text(font, navigation, width / 2 - font.width(navigation) / 2,
+                mapY + mapSize + 32, 0xFFAAAAAA, false);
 
-        String controls = "B — add waypoint • Delete — remove nearest (within 64 blocks) • Waypoints: "
-                + minimap.getWaypoints().size();
+        String controls = UiText264.text("map.waypoint_add") + " • "
+                + UiText264.text("map.waypoint_remove") + " • "
+                + UiText264.text("map.waypoints") + minimap.getWaypoints().size();
         graphics.text(font, controls, width / 2 - font.width(controls) / 2,
-                mapY + mapSize + 34, 0xFFFFD60A, false);
+                mapY + mapSize + 46, dev.chaosclient.v264.config.ClientConfig264.accentColor(), false);
 
-        String close = "F8 / ESC — close";
+        String close = UiText264.text("map.close");
         graphics.text(font, close, width / 2 - font.width(close) / 2,
                 height - 18, 0xFFAAAAAA, false);
     }
