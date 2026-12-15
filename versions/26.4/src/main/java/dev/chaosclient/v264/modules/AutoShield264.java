@@ -5,7 +5,7 @@ import dev.chaosclient.v264.core.ModuleCategory264;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -62,7 +62,7 @@ public final class AutoShield264 extends ClientModule264 {
     private boolean isThreatening(Player player, LivingEntity target) {
         if (target == player || !target.isAlive() || target.isSpectator()
                 || player.isAlliedTo(target)
-                || (!(target instanceof Monster) && !(target instanceof Player))
+                || (!(target instanceof Enemy) && !(target instanceof Player))
                 || player.distanceToSqr(target) > THREAT_RANGE * THREAT_RANGE
                 || !target.hasLineOfSight(player)) {
             return false;
