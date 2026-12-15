@@ -4,7 +4,7 @@ Target: exact Minecraft 26.4, Java 25, Fabric Loader 0.20.1, Fabric API 0.169.4+
 
 ## Build status
 
-The tracker compiles and packages in multi-version CI run 49427766809 (commit 142c0aa3a09cddc21ddb9d134769cc3c64b72de8). Artifact: `chaos-client-minecraft-26.4`, ID `16825923835`.
+The current 26.4 source compiles and packages in multi-version CI run [49444147910](https://github.com/Senpauwka/ChaosClient/actions/runs/49444147910) (build commit `6216e329e76024d08e28ca2ea1fd9f71a99dca9a`). Artifact: `chaos-client-minecraft-26.4`, ID `16834983210`, SHA-256 `7c19c0eaf052154d6936632439f2f9ca29711153117619a4bc63cac372994d25`.
 
 The old BufferSource/ShapeRenderer renderer was replaced with Minecraft 26.4's vanilla Gizmos API. A successful build is not runtime acceptance; complete the checks below in the exact game version.
 
