@@ -27,12 +27,12 @@ import net.minecraft.resources.Identifier;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.lwjgl.glfw.GLFW;
 
 public final class ChaosClient264 implements ClientModInitializer {
     public static final String MOD_ID = "chaosclient";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final ModuleManager264 MODULES = new ModuleManager264();
+    private static final int KEY_RIGHT_SHIFT = 344; // GLFW key code; avoid a direct LWJGL compile dependency.
 
     private static KeyMapping openGuiKey;
     private static KeyMapping coordinatesKey;
@@ -66,7 +66,7 @@ public final class ChaosClient264 implements ClientModInitializer {
                 Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         openGuiKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.open_gui", InputConstants.Type.KEYBOARD,
-                GLFW.GLFW_KEY_RIGHT_SHIFT, category));
+                KEY_RIGHT_SHIFT, category));
         coordinatesKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.toggle_coordinates", InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_N, category));
