@@ -8,6 +8,10 @@ import net.minecraft.text.Text;
 import org.lwjgl.glfw.GLFW;
 
 public final class MapScreen119 extends Screen {
+    private boolean draggingMap;
+    private double dragRemainderX;
+    private double dragRemainderZ;
+
     public MapScreen119() {
         super(Text.literal("Chaos Client Map"));
     }
@@ -96,6 +100,56 @@ public final class MapScreen119 extends Screen {
     }
 
     @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && isInsideMap(mouseX, mouseY)) {
+            draggingMap = true;
+            dragRemainderX = 0.0D;
+            dragRemainderZ = 0.0D;
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button,
+                                double dragX, double dragY) {
+        if (draggingMap && button == 0) {
+            int mapSize = mapSize();
+            double blocksPerPixel = 128.0D * Minimap119.getBlocksPerPixel() / mapSize;
+            dragRemainderX -= dragX * blocksPerPixel;
+            dragRemainderZ -= dragY * blocksPerPixel;
+            int moveX = (int) dragRemainderX;
+            int moveZ = (int) dragRemainderZ;
+            dragRemainderX -= moveX;
+            dragRemainderZ -= moveZ;
+            Minimap119.panBlocks(moveX, moveZ);
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0 && draggingMap) {
+            draggingMap = false;
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    private boolean isInsideMap(double mouseX, double mouseY) {
+        int size = mapSize();
+        int left = (width - size) / 2;
+        int top = (height - size) / 2;
+        return mouseX >= left && mouseX < left + size
+                && mouseY >= top && mouseY < top + size;
+    }
+
+    private int mapSize() {
+        return Math.max(64, Math.min(width - 48, height - 144));
+    }
+
+    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
         if (amount > 0.0) {
             Minimap119.zoomIn();
@@ -110,6 +164,7 @@ public final class MapScreen119 extends Screen {
 
     @Override
     public void removed() {
+        draggingMap = false;
         Minimap119.resetPan();
         super.removed();
     }
