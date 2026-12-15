@@ -46,7 +46,7 @@ public final class MapScreen119 extends Screen {
                 width / 2, mapY + mapSize + 20, 0xFFAAAAAA);
 
         drawCenteredTextWithShadow(matrices, textRenderer,
-                Text.literal("B — add waypoint • Delete — remove nearest (within 64 blocks) • Waypoints: "
+                Text.literal("Insert — add waypoint • Delete — remove nearest (within 64 blocks) • Waypoints: "
                         + Minimap119.getWaypointCount()).asOrderedText(),
                 width / 2, mapY + mapSize + 34, 0xFFFFD60A);
 
@@ -60,7 +60,7 @@ public final class MapScreen119 extends Screen {
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         MinecraftClient client = MinecraftClient.getInstance();
-        if (keyCode == GLFW.GLFW_KEY_B) {
+        if (keyCode == GLFW.GLFW_KEY_INSERT) {
             Minimap119.addWaypoint(client);
             return true;
         }
