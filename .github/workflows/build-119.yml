@@ -1,16 +1,6 @@
 name: Build Chaos Client — Minecraft 1.19.0
 
 on:
-  push:
-    branches:
-      - work/multiversion-foundation
-    paths:
-      - "versions/1.19/**"
-      - ".github/workflows/build-119.yml"
-  pull_request:
-    paths:
-      - "versions/1.19/**"
-      - ".github/workflows/build-119.yml"
   workflow_dispatch:
 
 concurrency:

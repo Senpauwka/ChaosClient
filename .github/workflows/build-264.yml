@@ -1,16 +1,6 @@
 name: Build Chaos Client — Minecraft 26.4
 
 on:
-  push:
-    branches:
-      - work/multiversion-foundation
-    paths:
-      - "versions/26.4/**"
-      - ".github/workflows/build-264.yml"
-  pull_request:
-    paths:
-      - "versions/26.4/**"
-      - ".github/workflows/build-264.yml"
   workflow_dispatch:
 
 concurrency:

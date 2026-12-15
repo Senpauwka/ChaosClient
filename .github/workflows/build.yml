@@ -2,8 +2,6 @@ name: Build Chaos Client
 # CI build pipeline
 
 on:
-  push:
-    branches: [main, work/multiversion-foundation]
   workflow_dispatch:
 
 permissions:
