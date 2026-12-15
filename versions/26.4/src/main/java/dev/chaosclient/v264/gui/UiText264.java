@@ -41,7 +41,7 @@ public final class UiText264 {
             case "map.zoom" -> ru ? "Масштаб: " : "Zoom: ";
             case "map.blocks_per_pixel" -> ru ? " блоков/пиксель" : " blocks/pixel";
             case "map.scroll" -> ru ? "Колесо: масштаб • Перетаскивание: перемещение • Стрелки: шаг • Home: центр" : "Scroll: zoom • Drag: pan • Arrows: step • Home: center";
-            case "map.waypoint_add" -> ru ? "B — добавить метку" : "B — add waypoint";
+            case "map.waypoint_add" -> ru ? "Insert — добавить метку" : "Insert — add waypoint";
             case "map.waypoint_remove" -> ru ? "Delete — удалить ближайшую метку (64 блока)" : "Delete — remove nearest waypoint (64 blocks)";
             case "map.waypoints" -> ru ? "Метки: " : "Waypoints: ";
             case "map.waypoint" -> ru ? "Метка" : "Waypoint";
