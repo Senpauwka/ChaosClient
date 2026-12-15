@@ -220,6 +220,10 @@ public final class ChaosClient264 implements ClientModInitializer {
                     if (minimapModule instanceof Minimap264 minimapHud && minimapHud.isEnabled()) {
                         minimapHud.renderHud(graphics, client);
                     }
+                    ClientModule264 trackerModule = MODULES.get("ContainerTracker");
+                    if (trackerModule instanceof ContainerTracker264 tracker && tracker.isEnabled()) {
+                        tracker.renderHud(graphics, client);
+                    }
                     ClientModule264 peekModule = MODULES.get("ShulkerPeek");
                     if (peekModule instanceof ShulkerPeek264 peek && peek.isEnabled()) {
                         peek.render(graphics, client);
