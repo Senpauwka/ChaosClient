@@ -11,6 +11,8 @@ Use the latest successful `chaos-client-minecraft-1.19.0` artifact from the [1.1
 - F8 — open/close the fullscreen map.
 - Fullscreen map: mouse wheel or `+` / `-` — zoom.
 - Fullscreen map: left mouse drag or arrow keys — pan; Home — reset to player.
+- Fullscreen map: Insert — add waypoint; Delete / Backspace — remove the nearest waypoint within 64 blocks.
+- Insert is used instead of B so adding a waypoint does not also toggle AutoJump.
 
 ## Runtime checks
 
