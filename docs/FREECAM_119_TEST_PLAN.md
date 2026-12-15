@@ -3,10 +3,10 @@
 ## Build under test
 
 - Branch: `work/multiversion-foundation`
-- GitHub Actions run: [49311284084](https://github.com/Senpauwka/ChaosClient/actions/runs/49311284084)
+- GitHub Actions run: [49443479996](https://github.com/Senpauwka/ChaosClient/actions/runs/49443479996)
 - Artifact: `chaos-client-minecraft-1.19.0`
-- Build SHA: `0471fd005f95b23d43de7d6caa0f86154d1e934a`
-- SHA-256: `5f8ca621040f55d4906524829d1307e33b76bf8d4b244cc7692dc75884e65be9`
+- Build commit: `f850f839ae773be786d5b8a330809b2138e65b98`
+- Artifact SHA-256: `6aac442d0a082c34c878b871645a7991ee238401b9971ab97b52dbe6da8307d1`
 
 Compilation and artifact upload succeeded. This does not yet prove runtime behavior.
 
