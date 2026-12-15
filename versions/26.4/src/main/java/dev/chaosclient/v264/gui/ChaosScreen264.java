@@ -51,7 +51,7 @@ public final class ChaosScreen264 extends Screen {
                     categoryWidth, 23).build());
         }
 
-        addRenderableWidget(Button.builder(Component.literal("×"), button -> onClose())
+        addRenderableWidget(Button.builder(Component.literal("⚙"), button -> Minecraft.getInstance().gui.setScreen(new ClientSettingsScreen264(this)))
                 .bounds(left + panelWidth - 44, top + 12, 30, 24).build());
 
         List<ClientModule264> modules = modulesIn(selectedCategory);
@@ -61,7 +61,7 @@ public final class ChaosScreen264 extends Screen {
 
         for (ClientModule264 module : modules) {
             addRenderableWidget(Button.builder(
-                    Component.literal(module.getName() + "  " + (module.isEnabled() ? "ON" : "OFF")),
+                    Component.literal(module.getName() + "  " + UiText264.text(module.isEnabled() ? "state.on" : "state.off")),
                     button -> {
                         module.toggle();
                         ClientConfig264.save(ChaosClient264.MODULES);
@@ -70,19 +70,19 @@ public final class ChaosScreen264 extends Screen {
                             Minecraft.getInstance().gui.setScreen(null);
                         }
                         button.setMessage(Component.literal(
-                                module.getName() + "  " + (module.isEnabled() ? "ON" : "OFF")));
+                                module.getName() + "  " + UiText264.text(module.isEnabled() ? "state.on" : "state.off")));
                     }).bounds(left + 14, rowY, 158, Math.min(26, rowStep - 3)).build());
             rowY += rowStep;
         }
 
         if (selectedCategory == ModuleCategory264.MOVEMENT) {
             addRenderableWidget(Button.builder(
-                    Component.literal("Module settings"),
+                    Component.literal(UiText264.text("module_settings")),
                     button -> Minecraft.getInstance().gui.setScreen(new ModuleSettingsScreen264(this)))
                     .bounds(left + 14, top + panelHeight - 38, 150, 24).build());
         }
 
-        addRenderableWidget(Button.builder(Component.literal("Close"), button -> onClose())
+        addRenderableWidget(Button.builder(Component.literal(UiText264.text("close")), button -> onClose())
                 .bounds(left + panelWidth - 104, top + panelHeight - 38, 90, 24).build());
     }
 
@@ -95,13 +95,7 @@ public final class ChaosScreen264 extends Screen {
     }
 
     private static String categoryName(ModuleCategory264 category) {
-        return switch (category) {
-            case COMBAT -> "Combat";
-            case MOVEMENT -> "Movement";
-            case WORLD -> "World";
-            case PLAYER -> "Player";
-            case TROLLING -> "Trolling";
-        };
+        return UiText264.text("category." + category.name().toLowerCase(java.util.Locale.ROOT));
     }
 
     private void refresh() {
@@ -117,24 +111,25 @@ public final class ChaosScreen264 extends Screen {
         int top = (height - panelHeight) / 2;
 
         graphics.fill(left, top, left + panelWidth, top + panelHeight, 0xF0101016);
-        graphics.fill(left, top, left + panelWidth, top + 4, 0xFFFF304F);
+        graphics.fill(left, top, left + panelWidth, top + 4, ClientConfig264.accentColor());
         graphics.fill(left + 12, top + 88, left + panelWidth - 12, top + 89, 0xFF35353D);
         super.extractRenderState(graphics);
 
-        graphics.text(font, "CHAOS CLIENT", left + 16, top + 15, 0xFFFFFFFF, true);
-        graphics.text(font, "26.4  /  MULTI-VERSION CLIENT", left + 16, top + 33, 0xFFB5B5BE, false);
-        graphics.text(font, "CATEGORY: " + categoryName(selectedCategory).toUpperCase(),
+        graphics.text(font, UiText264.text("title"), left + 16, top + 15, 0xFFFFFFFF, true);
+        graphics.text(font, UiText264.text("subtitle"), left + 16, top + 33, 0xFFB5B5BE, false);
+        graphics.text(font, UiText264.text("category_label") + categoryName(selectedCategory).toUpperCase(),
                 left + 16, top + 101, 0xFFFF4655, true);
 
         List<ClientModule264> modules = modulesIn(selectedCategory);
         if (modules.isEmpty()) {
-            graphics.text(font, "Nothing here yet.", left + 16, top + 126, 0xFFE0E0E0, false);
+            graphics.text(font, UiText264.text("nothing"), left + 16, top + 126, 0xFFE0E0E0, false);
         } else {
             int rowStep = Math.min(42, Math.max(27,
                     (panelHeight - 166) / Math.max(1, modules.size())));
             int y = top + 122;
             for (ClientModule264 module : modules) {
-                String original = module.getDescription();
+                String original = UiText264.moduleDescription(module.getName());
+                if (original.isEmpty()) original = module.getDescription();
                 String description = original;
                 int maxWidth = panelWidth - 204;
                 while (font.width(description) > maxWidth && description.length() > 4) {
@@ -149,7 +144,7 @@ public final class ChaosScreen264 extends Screen {
             }
         }
 
-        graphics.text(font, "Right Shift: open/close", left + 16,
+        graphics.text(font, UiText264.text("open_close"), left + 16,
                 top + panelHeight - 15, 0xFF85858F, false);
     }
 
