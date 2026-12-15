@@ -4,6 +4,8 @@ import dev.chaosclient.v264.config.ClientConfig264;
 import dev.chaosclient.v264.core.ClientModule264;
 import dev.chaosclient.v264.core.ModuleManager264;
 import dev.chaosclient.v264.modules.Coordinates264;
+import dev.chaosclient.v264.modules.AutoSprint264;
+import dev.chaosclient.v264.modules.AutoJump264;
 import dev.chaosclient.v264.modules.Direction264;
 import dev.chaosclient.v264.modules.Minimap264;
 import dev.chaosclient.v264.modules.Freecam264;
@@ -55,6 +57,8 @@ public final class ChaosClient264 implements ClientModInitializer {
         MODULES.register(new Direction264());
         MODULES.register(new Freecam264());
         MODULES.register(new InvMove264());
+        MODULES.register(new AutoSprint264());
+        MODULES.register(new AutoJump264());
         MODULES.register(new ShulkerPeek264());
         MODULES.register(new ContainerTracker264());
         Minimap264 minimap = new Minimap264();
