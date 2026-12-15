@@ -208,7 +208,16 @@ public final class ContainerTrackerModule extends ClientModule {
 
     private void tickTracking(Minecraft client) {
         if (client.level == null) {
-            if (activeLevel != null) save();
+            if (activeLevel != null) {
+                if (!client.isLocalServer()) {
+                    for (Entry entry : entries.values()) {
+                        entry.status = Status.UNKNOWN;
+                        entry.everOpened = false;
+                    }
+                    dirty = true;
+                }
+                save();
+            }
             activeLevel = null;
             activeWorldKey = "";
             entries.clear();
@@ -256,10 +265,42 @@ public final class ContainerTrackerModule extends ClientModule {
 
         int chunkX = chunk.getPos().x();
         int chunkZ = chunk.getPos().z();
-        for (Entry entry : entries.values()) {
-            if ((entry.pos.getX() >> 4) == chunkX && (entry.pos.getZ() >> 4) == chunkZ) {
-                entry.status = Status.UNKNOWN;
+        boolean changed = false;
+        java.util.Iterator<Map.Entry<BlockPos, Entry>> iterator = entries.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<BlockPos, Entry> tracked = iterator.next();
+            BlockPos pos = tracked.getKey();
+            if ((pos.getX() >> 4) != chunkX || (pos.getZ() >> 4) != chunkZ) continue;
+
+            Entry previous = tracked.getValue();
+            BlockState currentState = chunk.getBlockState(pos);
+            Kind currentKind = kindOf(currentState);
+            if (currentKind == null) {
+                if (previous.kind == Kind.SHULKER) {
+                    if (previous.status != Status.REPLACED_OPENED
+                            && previous.status != Status.REPLACED_UNOPENED
+                            && (previous.status != Status.UNKNOWN || previous.everOpened)) {
+                        previous.status = Status.UNKNOWN;
+                        previous.everOpened = false;
+                        changed = true;
+                    }
+                } else {
+                    iterator.remove();
+                    changed = true;
+                }
+                continue;
             }
+
+            String currentId = blockId(currentState);
+            if (currentKind != previous.kind || !currentId.equals(previous.blockId)) {
+                previous.kind = currentKind;
+                previous.blockId = currentId;
+                previous.status = Status.UNKNOWN;
+                previous.everOpened = false;
+                changed = true;
+            }
+            // Preserve confirmed history only when the same block is still present.
+            // Multiplayer unloads are marked UNKNOWN by onChunkUnload below.
         }
 
         for (Map.Entry<BlockPos, BlockEntity> blockEntityEntry : chunk.getBlockEntities().entrySet()) {
@@ -267,18 +308,15 @@ public final class ContainerTrackerModule extends ClientModule {
             BlockPos pos = new BlockPos(originalPos.getX(), originalPos.getY(), originalPos.getZ());
             BlockState state = chunk.getBlockState(pos);
             Kind kind = kindOf(state);
-            if (kind == null) continue;
-
-            String id = blockId(state);
-            Entry old = entries.get(pos);
-            boolean uncertain = old == null || old.status == Status.UNKNOWN;
-            boolean opened = old != null && !uncertain && old.everOpened;
-            Status status = uncertain ? Status.UNKNOWN : opened ? Status.OPENED : Status.UNOPENED;
-            Entry refreshed = new Entry(pos, kind, status, opened, id);
-            entries.put(new BlockPos(pos.getX(), pos.getY(), pos.getZ()), refreshed);
+            if (kind == null || entries.containsKey(pos)) continue;
+            entries.put(pos, new Entry(pos, kind, Status.UNKNOWN, false, blockId(state)));
+            changed = true;
         }
 
-        dirty = true;
+        if (changed) {
+            dirty = true;
+            save();
+        }
         rebuildRenderMarkers(client);
     }
 
@@ -286,12 +324,21 @@ public final class ContainerTrackerModule extends ClientModule {
         Minecraft client = Minecraft.getInstance();
         if (world != client.level || world != activeLevel) return;
 
-        int chunkX = chunk.getPos().x();
-        int chunkZ = chunk.getPos().z();
-        for (Entry entry : entries.values()) {
-            if ((entry.pos.getX() >> 4) == chunkX && (entry.pos.getZ() >> 4) == chunkZ) {
-                entry.status = Status.UNKNOWN;
+        if (!client.isLocalServer()) {
+            int chunkX = chunk.getPos().x();
+            int chunkZ = chunk.getPos().z();
+            boolean changed = false;
+            for (Entry entry : entries.values()) {
+                if ((entry.pos.getX() >> 4) == chunkX && (entry.pos.getZ() >> 4) == chunkZ
+                        && (entry.status != Status.UNKNOWN || entry.everOpened)) {
+                    entry.status = Status.UNKNOWN;
+                    entry.everOpened = false;
+                    changed = true;
+                }
+            }
+            if (changed) {
                 dirty = true;
+                save();
             }
         }
         rebuildRenderMarkers(client);
