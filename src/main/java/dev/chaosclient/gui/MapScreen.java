@@ -10,6 +10,9 @@ import org.lwjgl.glfw.GLFW;
 
 public final class MapScreen extends Screen {
     private final MinimapModule minimap;
+    private boolean draggingMap;
+    private double dragRemainderX;
+    private double dragRemainderZ;
 
     public MapScreen(MinimapModule minimap) {
         super(Component.literal("Chaos Client Map"));
@@ -51,6 +54,56 @@ public final class MapScreen extends Screen {
         String close = "F8 / ESC — close";
         graphics.text(font, close, width / 2 - font.width(close) / 2,
                 height - 18, 0xFFAAAAAA, false);
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && isInsideMap(mouseX, mouseY)) {
+            draggingMap = true;
+            dragRemainderX = 0.0D;
+            dragRemainderZ = 0.0D;
+            return true;
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    public boolean mouseDragged(double mouseX, double mouseY, int button,
+                                double dragX, double dragY) {
+        if (draggingMap && button == 0) {
+            int mapSize = mapSize();
+            double blocksPerPixel = 128.0D * minimap.getBlocksPerPixel() / mapSize;
+            dragRemainderX -= dragX * blocksPerPixel;
+            dragRemainderZ -= dragY * blocksPerPixel;
+            int moveX = (int) dragRemainderX;
+            int moveZ = (int) dragRemainderZ;
+            dragRemainderX -= moveX;
+            dragRemainderZ -= moveZ;
+            minimap.panBlocks(moveX, moveZ);
+            return true;
+        }
+        return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        if (button == 0 && draggingMap) {
+            draggingMap = false;
+            return true;
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    private boolean isInsideMap(double mouseX, double mouseY) {
+        int size = mapSize();
+        int left = (width - size) / 2;
+        int top = (height - size) / 2;
+        return mouseX >= left && mouseX < left + size
+                && mouseY >= top && mouseY < top + size;
+    }
+
+    private int mapSize() {
+        return Math.max(64, Math.min(width - 48, height - 144));
     }
 
     @Override
@@ -111,12 +164,14 @@ public final class MapScreen extends Screen {
 
     @Override
     public void removed() {
+        draggingMap = false;
         minimap.resetPan();
         super.removed();
     }
 
     @Override
     public void onClose() {
+        draggingMap = false;
         minimap.resetPan();
         super.onClose();
     }
