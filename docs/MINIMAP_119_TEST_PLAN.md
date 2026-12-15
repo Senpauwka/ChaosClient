@@ -29,6 +29,7 @@ Use the latest successful `chaos-client-minecraft-1.19.0` artifact from the [1.1
 11. Re-enable it. The map should recover after its next refresh.
 12. Walk to the edge of loaded chunks. Unloaded areas should be neutral/dark, not fabricated terrain; the map must not force-load chunks.
 13. Change dimension, disconnect, and reconnect. Verify the map updates to the current world and does not retain the old world's terrain.
+14. Press Insert to add a waypoint. Verify it appears on the map and AutoJump does not toggle; press Delete near it to remove it. Restart the game and confirm remaining waypoints persist for that world.
 
 ## Current scope and limits
 
