@@ -11,10 +11,10 @@ Target: exact Minecraft 26.4, Java 25, Fabric Loader 0.20.1, Fabric API 0.169.4+
 
 ## Safety and settings
 1. Focus a text field in a supported screen; verify movement is suppressed while typing.
-2. Toggle text-field guard with P; verify configured behavior and persistence.
-3. Toggle modded-screen support with O; verify vanilla handled screens always work and supported third-party handled screens only work when enabled.
-4. Cycle sneak mode with U between OFF and MAINTAIN; verify Shift behavior matches the selected mode.
-5. Toggle background tint with L; verify only the container background is affected and item slots/tooltips remain legible.
+2. Toggle text-field guard with Y; verify configured behavior and persistence.
+3. Toggle modded-screen support with V; verify vanilla handled screens always work and supported third-party handled screens only work when enabled.
+4. Cycle sneak mode with B between OFF and MAINTAIN; verify Shift behavior matches the selected mode.
+5. Toggle background tint with T; verify only the container background is affected and item slots/tooltips remain legible.
 6. Toggle the module with I; verify movement can be disabled and re-enabled.
 7. Restart the game and verify module state and all settings persist in config/chaosclient/26.4.properties.
 
