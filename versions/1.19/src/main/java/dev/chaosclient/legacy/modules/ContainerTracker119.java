@@ -22,7 +22,7 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.WorldRenderer;
-import net.minecraft.client.gui.screen.ingame.GenericContainerScreen;
+import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.screen.ingame.ShulkerBoxScreen;
 import net.minecraft.util.math.Direction;
 import net.minecraft.client.util.math.MatrixStack;
@@ -166,7 +166,7 @@ public final class ContainerTracker119 extends LegacyModule {
         instance.pendingOpenKind = null;
         boolean matchingScreen = expectedKind == Kind.SHULKER
                 ? client.currentScreen instanceof ShulkerBoxScreen
-                : client.currentScreen instanceof GenericContainerScreen;
+                : client.currentScreen instanceof HandledScreen<?>;
         if (age < 0L || age > PENDING_OPEN_TIMEOUT_NANOS || !matchingScreen) {
             return;
         }
