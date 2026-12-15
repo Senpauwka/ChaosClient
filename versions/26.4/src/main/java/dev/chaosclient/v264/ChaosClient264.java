@@ -13,6 +13,8 @@ import dev.chaosclient.v264.modules.TriggerBot264;
 import dev.chaosclient.v264.modules.WaterWalk264;
 import dev.chaosclient.v264.modules.WallCling264;
 import dev.chaosclient.v264.modules.MomentumRoll264;
+import dev.chaosclient.v264.modules.ChatMacro264;
+import dev.chaosclient.v264.modules.Scaffold264;
 import dev.chaosclient.v264.modules.Direction264;
 import dev.chaosclient.v264.modules.Minimap264;
 import dev.chaosclient.v264.modules.Freecam264;
@@ -59,6 +61,8 @@ public final class ChaosClient264 implements ClientModInitializer {
     private static KeyMapping containerTrackerKey;
     private static KeyMapping waterWalkKey;
     private static KeyMapping momentumRollKey;
+    private static KeyMapping chatMacroKey;
+    private static KeyMapping scaffoldKey;
 
     @Override
     public void onInitializeClient() {
@@ -75,6 +79,8 @@ public final class ChaosClient264 implements ClientModInitializer {
         MODULES.register(new WaterWalk264());
         MODULES.register(new WallCling264());
         MODULES.register(new MomentumRoll264());
+        MODULES.register(new ChatMacro264());
+        MODULES.register(new Scaffold264());
         MODULES.register(new ShulkerPeek264());
         MODULES.register(new ContainerTracker264());
         Minimap264 minimap = new Minimap264();
@@ -132,6 +138,12 @@ public final class ChaosClient264 implements ClientModInitializer {
         momentumRollKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.momentum_roll", InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_R, category));
+        chatMacroKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.chat_macro", InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_H, category));
+        scaffoldKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.toggle_scaffold", InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_L, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openGuiKey.consumeClick()) {
@@ -154,6 +166,13 @@ public final class ChaosClient264 implements ClientModInitializer {
                     momentumRoll.performRoll(client);
                 }
             }
+            while (chatMacroKey.consumeClick()) {
+                ClientModule264 macro = MODULES.get("ChatMacro");
+                if (macro instanceof ChatMacro264 chatMacro) {
+                    chatMacro.sendNextMessage(client);
+                }
+            }
+            while (scaffoldKey.consumeClick()) toggle("Scaffold");
             while (shulkerAccessKey.consumeClick()) openShulkerAccess(client);
             while (invMoveSneakKey.consumeClick()) ClientConfig264.cycleInvMoveSneakMode(MODULES);
             while (invMoveModdedKey.consumeClick()) ClientConfig264.setInvMoveAllowModdedScreens(
