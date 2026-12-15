@@ -34,6 +34,10 @@ Compilation and artifact upload do not prove runtime behavior.
 
 A container first discovered in an already-generated chunk is **unknown**, not confirmed unopened. This is intentional: the client cannot infer what happened before it began observing that container.
 
+## Additional vanilla containers
+
+The tracker also recognizes barrels, furnaces, blast furnaces, smokers, dispensers, droppers, hoppers, and brewing stands. They use the ordinary-container green (unopened) / yellow (opened) classification. Chiseled bookshelves are not part of the 1.19.0 target.
+
 ## Runtime checks
 
 1. Place an ordinary chest while tracking is active. Confirm green.
