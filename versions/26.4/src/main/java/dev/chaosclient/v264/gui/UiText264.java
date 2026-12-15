@@ -43,8 +43,7 @@ public final class UiText264 {
             case "theme.purple" -> ru ? "Чёрный / фиолетовый" : "Black / Purple";
             case "theme.blue" -> ru ? "Чёрный / синий" : "Black / Blue";
             case "sneak.OFF" -> ru ? "Выкл." : "Off";
-            case "sneak.HOLD" -> ru ? "Удержание" : "Hold";
-            case "sneak.TOGGLE" -> ru ? "Переключение" : "Toggle";
+            case "sneak.MAINTAIN" -> ru ? "Поддерживать приседание" : "Maintain sneak";
             default -> key;
         };
     }
