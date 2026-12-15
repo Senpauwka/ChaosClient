@@ -96,7 +96,7 @@ public final class ModuleSettingsScreen264 extends Screen {
     }
 
     private static String onOff(boolean enabled) {
-        return enabled ? "ON" : "OFF";
+        return UiText264.text(enabled ? "state.on" : "state.off");
     }
 
     private void refresh() {
@@ -112,7 +112,7 @@ public final class ModuleSettingsScreen264 extends Screen {
         graphics.fill(left, top, left + 380, top + 3, ClientConfig264.accentColor());
         super.extractRenderState(graphics);
         graphics.text(font, UiText264.text("module_settings_title"), left + 12, top + 14, 0xFFFFFFFF, true);
-        graphics.text(font, UiText264.text("inventory_movement"), left + 12, top + 32, 0xFFFF4655, true);
+        graphics.text(font, UiText264.text("inventory_movement"), left + 12, top + 32, ClientConfig264.accentColor(), true);
         graphics.text(font, UiText264.text("momentum_roll"), left + 12, top + 178, 0xFFFF4655, true);
         graphics.text(font, UiText264.text("roll_distance") + ": " + String.format(Locale.ROOT, "%.2f",
                 ClientConfig264.momentumRollDistance()), left + 104, top + 195, 0xFFE2E2E8, false);
