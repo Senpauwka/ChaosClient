@@ -45,6 +45,12 @@ public final class UiText264 {
             case "map.waypoint_remove" -> ru ? "Delete — удалить ближайшую метку (64 блока)" : "Delete — remove nearest waypoint (64 blocks)";
             case "map.waypoints" -> ru ? "Метки: " : "Waypoints: ";
             case "map.close" -> ru ? "F8 / ESC — закрыть" : "F8 / ESC — close";
+            case "tracker.title" -> ru ? "КОНТЕЙНЕРЫ В РАДИУСЕ" : "CONTAINERS NEARBY";
+            case "tracker.new" -> ru ? "Новые" : "New";
+            case "tracker.opened" -> ru ? "Открытые" : "Opened";
+            case "tracker.changed" -> ru ? "Заменённые" : "Replaced";
+            case "tracker.unknown" -> ru ? "Неизвестно" : "Unknown";
+            case "tracker.ender" -> ru ? "Эндер-сундуки" : "Ender chests";
             case "language" -> ru ? "Язык интерфейса" : "UI language";
             case "theme" -> ru ? "Цветовая тема" : "Color theme";
             case "theme.red" -> ru ? "Чёрный / красный" : "Black / Red";
