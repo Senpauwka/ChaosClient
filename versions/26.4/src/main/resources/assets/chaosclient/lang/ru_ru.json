@@ -13,5 +13,7 @@
   "key.chaosclient.invmove_background_tint": "Скрыть затемнение инвентаря",
   "key.chaosclient.shulker_access": "Открыть Shulker Access",
   "key.chaosclient.shulker_peek": "Переключить ShulkerPeek",
-  "key.chaosclient.toggle_container_tracker": "Переключить трекер контейнеров"
+  "key.chaosclient.toggle_container_tracker": "Переключить трекер контейнеров",
+  "key.chaosclient.toggle_water_walk": "Переключить WaterWalk",
+  "key.chaosclient.momentum_roll": "Выполнить Momentum Roll"
 }
