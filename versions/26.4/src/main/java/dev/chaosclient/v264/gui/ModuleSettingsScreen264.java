@@ -24,7 +24,7 @@ public final class ModuleSettingsScreen264 extends Screen {
         int left = width / 2 - 190;
         int top = height / 2 - 190;
 
-        addRenderableWidget(Button.builder(Component.literal("InvMove: " + onOff(invMoveEnabled())),
+        addRenderableWidget(Button.builder(Component.literal(UiText264.text("invmove") + ": " + onOff(invMoveEnabled())),
                 button -> {
                     ClientModule264 module = ChaosClient264.MODULES.get("InvMove");
                     if (module != null) {
@@ -34,27 +34,27 @@ public final class ModuleSettingsScreen264 extends Screen {
                     refresh();
                 }).bounds(left + 10, top + 48, 360, 22).build());
 
-        addRenderableWidget(Button.builder(Component.literal("Sneak mode: " + ClientConfig264.invMoveSneakMode()),
+        addRenderableWidget(Button.builder(Component.literal(UiText264.text("sneak_mode") + ": " + UiText264.text("sneak." + ClientConfig264.invMoveSneakMode().name())),
                 button -> {
                     ClientConfig264.cycleInvMoveSneakMode(ChaosClient264.MODULES);
                     refresh();
                 }).bounds(left + 10, top + 76, 360, 22).build());
 
-        addRenderableWidget(Button.builder(Component.literal("Allow modded screens: "
+        addRenderableWidget(Button.builder(Component.literal(UiText264.text("modded_screens") + ": "
                 + onOff(ClientConfig264.invMoveAllowModdedScreens())), button -> {
             ClientConfig264.setInvMoveAllowModdedScreens(
                     !ClientConfig264.invMoveAllowModdedScreens(), ChaosClient264.MODULES);
             refresh();
         }).bounds(left + 10, top + 104, 360, 22).build());
 
-        addRenderableWidget(Button.builder(Component.literal("Text field guard: "
+        addRenderableWidget(Button.builder(Component.literal(UiText264.text("text_guard") + ": "
                 + onOff(ClientConfig264.invMoveTextFieldGuard())), button -> {
             ClientConfig264.setInvMoveTextFieldGuard(
                     !ClientConfig264.invMoveTextFieldGuard(), ChaosClient264.MODULES);
             refresh();
         }).bounds(left + 10, top + 132, 360, 22).build());
 
-        addRenderableWidget(Button.builder(Component.literal("Hide background tint: "
+        addRenderableWidget(Button.builder(Component.literal(UiText264.text("background_tint") + ": "
                 + onOff(ClientConfig264.invMoveHideBackgroundTint())), button -> {
             ClientConfig264.setInvMoveHideBackgroundTint(
                     !ClientConfig264.invMoveHideBackgroundTint(), ChaosClient264.MODULES);
@@ -79,14 +79,14 @@ public final class ModuleSettingsScreen264 extends Screen {
             refresh();
         }).bounds(left + 52, top + 216, 38, 22).build());
 
-        addRenderableWidget(Button.builder(Component.literal("WallCling repulsion: "
+        addRenderableWidget(Button.builder(Component.literal(UiText264.text("wall_repulsion") + ": "
                 + onOff(ClientConfig264.wallClingRepulsion())), button -> {
             ClientConfig264.setWallClingRepulsion(
                     !ClientConfig264.wallClingRepulsion(), ChaosClient264.MODULES);
             refresh();
         }).bounds(left + 10, top + 244, 360, 22).build());
 
-        addRenderableWidget(Button.builder(Component.literal("Back"), button -> onClose())
+        addRenderableWidget(Button.builder(Component.literal(UiText264.text("back")), button -> onClose())
                 .bounds(left + 274, top + 350, 96, 22).build());
     }
 
@@ -109,18 +109,18 @@ public final class ModuleSettingsScreen264 extends Screen {
         int left = width / 2 - 190;
         int top = height / 2 - 190;
         graphics.fill(left, top, left + 380, top + 380, 0xF0101014);
-        graphics.fill(left, top, left + 380, top + 3, 0xFFFF304F);
+        graphics.fill(left, top, left + 380, top + 3, ClientConfig264.accentColor());
         super.extractRenderState(graphics);
-        graphics.text(font, "MODULE SETTINGS", left + 12, top + 14, 0xFFFFFFFF, true);
-        graphics.text(font, "INVENTORY MOVEMENT", left + 12, top + 32, 0xFFFF4655, true);
-        graphics.text(font, "MOMENTUM ROLL", left + 12, top + 178, 0xFFFF4655, true);
-        graphics.text(font, "Distance: " + String.format(Locale.ROOT, "%.2f",
+        graphics.text(font, UiText264.text("module_settings_title"), left + 12, top + 14, 0xFFFFFFFF, true);
+        graphics.text(font, UiText264.text("inventory_movement"), left + 12, top + 32, 0xFFFF4655, true);
+        graphics.text(font, UiText264.text("momentum_roll"), left + 12, top + 178, 0xFFFF4655, true);
+        graphics.text(font, UiText264.text("roll_distance") + ": " + String.format(Locale.ROOT, "%.2f",
                 ClientConfig264.momentumRollDistance()), left + 104, top + 195, 0xFFE2E2E8, false);
-        graphics.text(font, "Cooldown: " + String.format(Locale.ROOT, "%.2f s",
+        graphics.text(font, UiText264.text("roll_cooldown") + ": " + String.format(Locale.ROOT, "%.2f s",
                 ClientConfig264.momentumRollCooldownTicks() / 20.0D),
                 left + 104, top + 223, 0xFFE2E2E8, false);
-        graphics.text(font, "WALL CLING", left + 12, top + 234, 0xFFFF4655, true);
-        graphics.text(font, "Changes are saved automatically.", left + 12,
+        graphics.text(font, UiText264.text("wall_cling"), left + 12, top + 234, 0xFFFF4655, true);
+        graphics.text(font, UiText264.text("saved"), left + 12,
                 top + 326, 0xFFB5B5BE, false);
     }
 
