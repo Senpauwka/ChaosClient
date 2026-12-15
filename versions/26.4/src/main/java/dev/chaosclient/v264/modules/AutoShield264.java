@@ -2,6 +2,8 @@ package dev.chaosclient.v264.modules;
 
 import dev.chaosclient.v264.core.ClientModule264;
 import dev.chaosclient.v264.core.ModuleCategory264;
+import dev.chaosclient.v264.mixin.KeyMappingAccessor264;
+import dev.chaosclient.v264.mixin.MouseHandlerAccessor264;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.LivingEntity;
@@ -78,12 +80,12 @@ public final class AutoShield264 extends ClientModule264 {
     private boolean isPhysicalUsePressed(Minecraft client) {
         if (client == null || client.options.keyUse.isUnbound()) return false;
 
-        InputConstants.Key key = client.options.keyUse.getKey();
+        InputConstants.Key key = ((KeyMappingAccessor264) client.options.keyUse).chaosclient$getBoundKey();
         if (key.getType() == InputConstants.Type.MOUSE) {
             return switch (key.getValue()) {
-                case 0 -> client.mouseHandler.isLeftPressed();
-                case 1 -> client.mouseHandler.isRightPressed();
-                case 2 -> client.mouseHandler.isMiddlePressed();
+                case 0 -> ((MouseHandlerAccessor264) client.mouseHandler).chaosclient$isLeftPressed();
+                case 1 -> ((MouseHandlerAccessor264) client.mouseHandler).chaosclient$isRightPressed();
+                case 2 -> ((MouseHandlerAccessor264) client.mouseHandler).chaosclient$isMiddlePressed();
                 default -> false;
             };
         }
