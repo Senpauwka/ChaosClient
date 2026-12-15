@@ -10,7 +10,7 @@ Use the latest successful `chaos-client-minecraft-1.19.0` artifact from the [1.1
 - Menu → `Minimap: ON/OFF` — show or hide the HUD minimap.
 - F8 — open/close the fullscreen map.
 - Fullscreen map: mouse wheel or `+` / `-` — zoom.
-- Fullscreen map: arrow keys — pan; Home — reset to player.
+- Fullscreen map: left mouse drag or arrow keys — pan; Home — reset to player.
 
 ## Runtime checks
 
@@ -21,7 +21,7 @@ Use the latest successful `chaos-client-minecraft-1.19.0` artifact from the [1.1
 5. Walk in each cardinal direction. The map should recenter on the player and update without a large frame hitch.
 6. Open the fullscreen map with F8. It must not pause the game; the player should remain safe and stationary while the screen is open.
 7. Zoom with the mouse wheel and with plus/minus. Verify the four scales: 1, 2, 4, and 8 blocks per pixel.
-8. Pan in all four directions with the arrow keys. Confirm the player marker moves relative to the terrain; press Home to center the map on the player again. Close the map and verify the HUD minimap recenters.
+8. Pan in all four directions with the arrow keys, then drag the map with the left mouse button. Confirm the player marker moves relative to terrain; press Home to center the map on the player again. Close the map and verify the HUD minimap recenters.
 9. Close with F8 and with Escape. Verify the HUD map remains visible while the module is enabled.
 10. Disable Minimap from the Chaos Client menu. The HUD map should disappear and F8 should not open the fullscreen map.
 11. Re-enable it. The map should recover after its next refresh.
@@ -30,4 +30,4 @@ Use the latest successful `chaos-client-minecraft-1.19.0` artifact from the [1.1
 
 ## Current scope and limits
 
-This is the first terrain-map implementation. It samples vanilla block map colors and a surface heightmap from chunks already loaded by the game. It does not yet include waypoints, player/entity markers, cave layers, or persistent explored-world tiles. At high zoom levels, areas outside the server/client's loaded chunk range intentionally appear unknown.
+The map samples vanilla block map colors and surface height from already-loaded chunks; it never force-loads distant chunks. It supports four zoom levels, arrow-key and mouse-drag panning, persistent per-world/per-dimension waypoints, and locally saved explored terrain samples. It does not yet include player/entity markers, cave layers, or a full unbounded world atlas. Areas never sampled remain unknown.
