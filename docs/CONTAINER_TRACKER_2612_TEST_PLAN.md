@@ -30,7 +30,7 @@ The tracker also recognizes barrels, furnaces, blast furnaces, smokers, dispense
 6. Place a shulker box while its chunk is loaded. Confirm purple before opening and blue after opening. A shulker first discovered in a loaded chunk must be gray until its history becomes known.
 7. Break an unopened shulker while the chunk remains loaded; confirm the white replacement marker.
 8. Open and then break a shulker while the chunk remains loaded; confirm the red replacement marker.
-9. Replace a tracked container with a different container at the same coordinate. Confirm its observed history is carried forward only when the replacement transition was seen.
+9. Replace an opened chest with a different container type (for example, a barrel). Confirm the new container starts unopened/green because its block ID changed; do not inherit the previous container's opened state. If the transition was not observed, its history must be unknown.
 10. Leave the area until the chunk unloads, then return. Confirm uncertain history becomes gray rather than being asserted as opened/unopened or broken/replaced.
 11. Open containers on a multiplayer server. Confirm only a successful matching container screen marks the clicked block as opened.
 12. Disconnect, reconnect, and confirm the per-world history file reloads without cross-world or cross-dimension contamination.
