@@ -11,6 +11,7 @@ import dev.chaosclient.v264.modules.InvMove264;
 import dev.chaosclient.v264.modules.ShulkerPeek264;
 import dev.chaosclient.v264.modules.ContainerTracker264;
 import dev.chaosclient.v264.gui.ShulkerScreen264;
+import dev.chaosclient.v264.gui.ChaosScreen264;
 import dev.chaosclient.v264.mixin.AbstractContainerScreenAccessor264;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.tags.ItemTags;
@@ -32,6 +33,7 @@ public final class ChaosClient264 implements ClientModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final ModuleManager264 MODULES = new ModuleManager264();
 
+    private static KeyMapping openGuiKey;
     private static KeyMapping coordinatesKey;
     private static KeyMapping directionKey;
     private static KeyMapping toggleMinimapKey;
@@ -61,6 +63,9 @@ public final class ChaosClient264 implements ClientModInitializer {
 
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main"));
+        openGuiKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.open_gui", InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_RIGHT_SHIFT, category));
         coordinatesKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.toggle_coordinates", InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_N, category));
@@ -102,6 +107,13 @@ public final class ChaosClient264 implements ClientModInitializer {
                 InputConstants.KEY_F6, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            while (openGuiKey.consumeClick()) {
+                if (client.gui.screen() instanceof ChaosScreen264) {
+                    client.gui.setScreen(null);
+                } else if (client.gui.screen() == null) {
+                    client.gui.setScreen(new ChaosScreen264());
+                }
+            }
             while (coordinatesKey.consumeClick()) toggle("Coordinates");
             while (directionKey.consumeClick()) toggle("Direction");
             while (freecamKey.consumeClick()) toggle("Freecam");
