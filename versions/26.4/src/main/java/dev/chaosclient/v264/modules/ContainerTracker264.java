@@ -284,6 +284,15 @@ public final class ContainerTracker264 extends ClientModule264 {
             Entry previous = tracked.getValue();
             BlockState currentState = chunk.getBlockState(pos);
             Kind currentKind = kindOf(currentState);
+            if (currentKind != null && (previous.status == Status.REPLACED_OPENED
+                    || previous.status == Status.REPLACED_UNOPENED)) {
+                previous.kind = currentKind;
+                previous.blockId = blockId(currentState);
+                previous.status = Status.UNKNOWN;
+                previous.everOpened = false;
+                changed = true;
+                continue;
+            }
             if (currentKind == null) {
                 if (previous.kind == Kind.SHULKER) {
                     if (previous.status != Status.REPLACED_OPENED
