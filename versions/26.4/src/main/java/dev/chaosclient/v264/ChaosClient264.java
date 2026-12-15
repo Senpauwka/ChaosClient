@@ -10,6 +10,9 @@ import dev.chaosclient.v264.modules.AutoTool264;
 import dev.chaosclient.v264.modules.AutoShield264;
 import dev.chaosclient.v264.modules.ProjectileAim264;
 import dev.chaosclient.v264.modules.TriggerBot264;
+import dev.chaosclient.v264.modules.WaterWalk264;
+import dev.chaosclient.v264.modules.WallCling264;
+import dev.chaosclient.v264.modules.MomentumRoll264;
 import dev.chaosclient.v264.modules.Direction264;
 import dev.chaosclient.v264.modules.Minimap264;
 import dev.chaosclient.v264.modules.Freecam264;
@@ -54,6 +57,8 @@ public final class ChaosClient264 implements ClientModInitializer {
     private static KeyMapping shulkerAccessKey;
     private static KeyMapping shulkerPeekKey;
     private static KeyMapping containerTrackerKey;
+    private static KeyMapping waterWalkKey;
+    private static KeyMapping momentumRollKey;
 
     @Override
     public void onInitializeClient() {
@@ -67,6 +72,9 @@ public final class ChaosClient264 implements ClientModInitializer {
         MODULES.register(new AutoShield264());
         MODULES.register(new ProjectileAim264());
         MODULES.register(new TriggerBot264());
+        MODULES.register(new WaterWalk264());
+        MODULES.register(new WallCling264());
+        MODULES.register(new MomentumRoll264());
         MODULES.register(new ShulkerPeek264());
         MODULES.register(new ContainerTracker264());
         Minimap264 minimap = new Minimap264();
@@ -99,7 +107,7 @@ public final class ChaosClient264 implements ClientModInitializer {
                 InputConstants.KEY_I, category));
         invMoveSneakKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.invmove_sneak_mode", InputConstants.Type.KEYBOARD,
-                InputConstants.KEY_U, category));
+                InputConstants.KEY_B, category));
         invMoveModdedKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.invmove_modded_screens", InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_V, category));
@@ -108,7 +116,7 @@ public final class ChaosClient264 implements ClientModInitializer {
                 InputConstants.KEY_Y, category));
         invMoveBackgroundKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.invmove_background_tint", InputConstants.Type.KEYBOARD,
-                InputConstants.KEY_L, category));
+                InputConstants.KEY_T, category));
         shulkerAccessKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.shulker_access", InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_O, category));
@@ -118,6 +126,12 @@ public final class ChaosClient264 implements ClientModInitializer {
         containerTrackerKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.chaosclient.toggle_container_tracker", InputConstants.Type.KEYBOARD,
                 InputConstants.KEY_F6, category));
+        waterWalkKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.toggle_water_walk", InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_U, category));
+        momentumRollKey = KeyMappingHelper.registerKeyMapping(new KeyMapping(
+                "key.chaosclient.momentum_roll", InputConstants.Type.KEYBOARD,
+                InputConstants.KEY_R, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openGuiKey.consumeClick()) {
@@ -133,6 +147,13 @@ public final class ChaosClient264 implements ClientModInitializer {
             while (invMoveKey.consumeClick()) toggle("InvMove");
             while (shulkerPeekKey.consumeClick()) toggle("ShulkerPeek");
             while (containerTrackerKey.consumeClick()) toggle("ContainerTracker");
+            while (waterWalkKey.consumeClick()) toggle("WaterWalk");
+            while (momentumRollKey.consumeClick()) {
+                ClientModule264 roll = MODULES.get("MomentumRoll");
+                if (roll instanceof MomentumRoll264 momentumRoll) {
+                    momentumRoll.performRoll(client);
+                }
+            }
             while (shulkerAccessKey.consumeClick()) openShulkerAccess(client);
             while (invMoveSneakKey.consumeClick()) ClientConfig264.cycleInvMoveSneakMode(MODULES);
             while (invMoveModdedKey.consumeClick()) ClientConfig264.setInvMoveAllowModdedScreens(
