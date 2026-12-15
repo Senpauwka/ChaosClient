@@ -44,6 +44,7 @@ public final class UiText264 {
             case "map.waypoint_add" -> ru ? "B — добавить метку" : "B — add waypoint";
             case "map.waypoint_remove" -> ru ? "Delete — удалить ближайшую метку (64 блока)" : "Delete — remove nearest waypoint (64 blocks)";
             case "map.waypoints" -> ru ? "Метки: " : "Waypoints: ";
+            case "map.waypoint" -> ru ? "Метка" : "Waypoint";
             case "map.close" -> ru ? "F8 / ESC — закрыть" : "F8 / ESC — close";
             case "tracker.title" -> ru ? "КОНТЕЙНЕРЫ В РАДИУСЕ" : "CONTAINERS NEARBY";
             case "tracker.new" -> ru ? "Новые" : "New";
