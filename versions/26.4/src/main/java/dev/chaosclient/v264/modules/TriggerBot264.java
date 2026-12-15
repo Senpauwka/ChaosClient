@@ -56,7 +56,7 @@ public final class TriggerBot264 extends ClientModule264 {
 
         if (bestTarget != null) {
             client.gameMode.attack(player, bestTarget);
-            player.swing(InteractionHand.MAIN_HAND);
+            player.swing(InteractionHand.MAIN_HAND, player.getMainHandItem().getAttackAnimation(), false);
         }
     }
 }
