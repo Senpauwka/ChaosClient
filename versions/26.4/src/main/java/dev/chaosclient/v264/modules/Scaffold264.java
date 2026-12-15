@@ -86,9 +86,9 @@ public final class Scaffold264 extends ClientModule264 {
         for (Direction direction : SEARCH_ORDER) {
             BlockPos support = target.relative(direction);
             var state = client.level.getBlockState(support);
-            if (state.isAir() || !state.blocksMotion()) continue;
-
             Direction face = direction.getOpposite();
+            if (state.isAir() || !state.isFaceSturdy(client.level, support, face)) continue;
+
             Vec3 hitPosition = Vec3.atCenterOf(support).add(
                     face.getStepX() * 0.5D,
                     face.getStepY() * 0.5D,
