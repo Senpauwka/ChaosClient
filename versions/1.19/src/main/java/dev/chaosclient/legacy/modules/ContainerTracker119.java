@@ -680,10 +680,13 @@ public final class ContainerTracker119 extends LegacyModule {
             return new float[]{0.55F, 0.55F, 0.55F, 0.9F};
         }
 
-        if (record.kind == Kind.CHEST) {
-            return record.status == Status.OPENED
-                    ? new float[]{1.0F, 0.78F, 0.08F, 0.95F}
-                    : new float[]{0.08F, 0.9F, 0.18F, 0.95F};
+        if (record.kind != Kind.SHULKER) {
+            return switch (record.status) {
+                case OPENED -> new float[]{1.0F, 0.78F, 0.08F, 0.95F};
+                case REPLACED_OPENED -> new float[]{1.0F, 0.12F, 0.12F, 0.95F};
+                case REPLACED_UNOPENED -> new float[]{1.0F, 1.0F, 1.0F, 0.95F};
+                default -> new float[]{0.08F, 0.9F, 0.18F, 0.95F};
+            };
         }
 
         return switch (record.status) {
