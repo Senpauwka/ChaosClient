@@ -20,6 +20,9 @@ public final class ClientConfig264 {
     private static boolean invMoveTextFieldGuard = true;
     private static boolean invMoveHideBackgroundTint;
     private static SneakMode invMoveSneakMode = SneakMode.OFF;
+    private static double momentumRollDistance = 2.10D;
+    private static int momentumRollCooldownTicks = 20;
+    private static boolean wallClingRepulsion = true;
 
     private ClientConfig264() {}
 
@@ -43,12 +46,44 @@ public final class ClientConfig264 {
             invMoveHideBackgroundTint = Boolean.parseBoolean(DATA.getProperty("invMove.hideBackgroundTint", "false"));
             try { invMoveSneakMode = SneakMode.valueOf(DATA.getProperty("invMove.sneakMode", "OFF")); }
             catch (IllegalArgumentException ignored) { invMoveSneakMode = SneakMode.OFF; }
+            momentumRollDistance = parseDouble(DATA.getProperty("momentumRoll.distance"), 2.10D, 0.5D, 6.0D);
+            momentumRollCooldownTicks = parseInt(DATA.getProperty("momentumRoll.cooldownTicks"), 20, 0, 200);
+            wallClingRepulsion = Boolean.parseBoolean(DATA.getProperty("wallCling.repulsion", "true"));
         } catch (Exception exception) {
             configReadOnly = true;
             ChaosClient264Log.warn("Could not load client config; defaults remain active and the file is preserved", exception);
         }
     }
 
+
+    private static double parseDouble(String value, double fallback, double min, double max) {
+        try { return Math.max(min, Math.min(max, Double.parseDouble(value))); }
+        catch (RuntimeException ignored) { return fallback; }
+    }
+
+    private static int parseInt(String value, int fallback, int min, int max) {
+        try { return Math.max(min, Math.min(max, Integer.parseInt(value))); }
+        catch (RuntimeException ignored) { return fallback; }
+    }
+
+    public static double momentumRollDistance() { return momentumRollDistance; }
+    public static int momentumRollCooldownTicks() { return momentumRollCooldownTicks; }
+    public static boolean wallClingRepulsion() { return wallClingRepulsion; }
+
+    public static void adjustMomentumRollDistance(double delta, ModuleManager264 modules) {
+        momentumRollDistance = Math.max(0.5D, Math.min(6.0D, momentumRollDistance + delta));
+        save(modules);
+    }
+
+    public static void adjustMomentumRollCooldownTicks(int delta, ModuleManager264 modules) {
+        momentumRollCooldownTicks = Math.max(0, Math.min(200, momentumRollCooldownTicks + delta));
+        save(modules);
+    }
+
+    public static void setWallClingRepulsion(boolean value, ModuleManager264 modules) {
+        wallClingRepulsion = value;
+        save(modules);
+    }
 
     public static boolean invMoveAllowModdedScreens() { return invMoveAllowModdedScreens; }
     public static boolean invMoveTextFieldGuard() { return invMoveTextFieldGuard; }
@@ -79,6 +114,9 @@ public final class ClientConfig264 {
         next.setProperty("invMove.textFieldGuard", Boolean.toString(invMoveTextFieldGuard));
         next.setProperty("invMove.hideBackgroundTint", Boolean.toString(invMoveHideBackgroundTint));
         next.setProperty("invMove.sneakMode", invMoveSneakMode.name());
+        next.setProperty("momentumRoll.distance", Double.toString(momentumRollDistance));
+        next.setProperty("momentumRoll.cooldownTicks", Integer.toString(momentumRollCooldownTicks));
+        next.setProperty("wallCling.repulsion", Boolean.toString(wallClingRepulsion));
         Path temp = FILE.resolveSibling(FILE.getFileName() + ".tmp");
         try {
             Files.createDirectories(FILE.getParent());
