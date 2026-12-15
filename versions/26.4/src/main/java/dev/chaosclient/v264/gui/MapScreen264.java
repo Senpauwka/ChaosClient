@@ -134,7 +134,7 @@ public final class MapScreen264 extends Screen {
     public boolean keyPressed(KeyEvent event) {
         int keyCode = event.key();
         Minecraft client = Minecraft.getInstance();
-        if (keyCode == InputConstants.KEY_B) {
+        if (keyCode == InputConstants.KEY_INSERT) {
             minimap.addWaypoint(client);
             return true;
         }
