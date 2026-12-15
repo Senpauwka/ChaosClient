@@ -106,6 +106,8 @@ public final class ContainerTracker264 extends ClientModule264 {
     @Override
     protected void onDisable() {
         renderActive = false;
+        if (!activeSingleplayer) markAllUncertain();
+        clearPendingOpen();
         save();
         renderMarkers = List.of();
     }
