@@ -51,7 +51,8 @@ public final class ContainerTracker119 extends LegacyModule {
     private enum Kind {
         CHEST,
         ENDER_CHEST,
-        SHULKER
+        SHULKER,
+        CONTAINER
     }
 
     private enum Status {
@@ -703,6 +704,19 @@ public final class ContainerTracker119 extends LegacyModule {
         }
         if (block instanceof ChestBlock) {
             return Kind.CHEST;
+        }
+
+        String id = blockId(state);
+        if (id.equals("minecraft:barrel")
+                || id.equals("minecraft:furnace")
+                || id.equals("minecraft:blast_furnace")
+                || id.equals("minecraft:smoker")
+                || id.equals("minecraft:dispenser")
+                || id.equals("minecraft:dropper")
+                || id.equals("minecraft:hopper")
+                || id.equals("minecraft:brewing_stand")
+                || id.equals("minecraft:chiseled_bookshelf")) {
+            return Kind.CONTAINER;
         }
         return null;
     }
