@@ -23,6 +23,8 @@ public final class ClientConfig264 {
     private static double momentumRollDistance = 2.10D;
     private static int momentumRollCooldownTicks = 20;
     private static boolean wallClingRepulsion = true;
+    private static String uiLanguage = "RU";
+    private static String uiTheme = "RED";
 
     private ClientConfig264() {}
 
@@ -49,6 +51,8 @@ public final class ClientConfig264 {
             momentumRollDistance = parseDouble(DATA.getProperty("momentumRoll.distance"), 2.10D, 0.5D, 6.0D);
             momentumRollCooldownTicks = parseInt(DATA.getProperty("momentumRoll.cooldownTicks"), 20, 0, 200);
             wallClingRepulsion = Boolean.parseBoolean(DATA.getProperty("wallCling.repulsion", "true"));
+            uiLanguage = validChoice(DATA.getProperty("ui.language", "RU"), "RU", "EN");
+            uiTheme = validChoice(DATA.getProperty("ui.theme", "RED"), "RED", "PURPLE", "BLUE");
         } catch (Exception exception) {
             configReadOnly = true;
             ChaosClient264Log.warn("Could not load client config; defaults remain active and the file is preserved", exception);
@@ -69,6 +73,39 @@ public final class ClientConfig264 {
     public static double momentumRollDistance() { return momentumRollDistance; }
     public static int momentumRollCooldownTicks() { return momentumRollCooldownTicks; }
     public static boolean wallClingRepulsion() { return wallClingRepulsion; }
+
+    private static String validChoice(String value, String fallback, String... allowed) {
+        if (value != null) {
+            for (String choice : allowed) if (choice.equalsIgnoreCase(value)) return choice;
+        }
+        return fallback;
+    }
+
+    public static String uiLanguage() { return uiLanguage; }
+    public static String uiTheme() { return uiTheme; }
+
+    public static void cycleUiLanguage(ModuleManager264 modules) {
+        uiLanguage = "RU".equals(uiLanguage) ? "EN" : "RU";
+        save(modules);
+    }
+
+    public static void cycleUiTheme(ModuleManager264 modules) {
+        uiTheme = switch (uiTheme) {
+            case "RED" -> "PURPLE";
+            case "PURPLE" -> "BLUE";
+            default -> "RED";
+        };
+        save(modules);
+    }
+
+    public static int accentColor() {
+        return switch (uiTheme) {
+            case "PURPLE" -> 0xFFB36BFF;
+            case "BLUE" -> 0xFF4C9BFF;
+            default -> 0xFFFF304F;
+        };
+    }
+
 
     public static void adjustMomentumRollDistance(double delta, ModuleManager264 modules) {
         momentumRollDistance = Math.max(0.5D, Math.min(6.0D, momentumRollDistance + delta));
@@ -117,6 +154,8 @@ public final class ClientConfig264 {
         next.setProperty("momentumRoll.distance", Double.toString(momentumRollDistance));
         next.setProperty("momentumRoll.cooldownTicks", Integer.toString(momentumRollCooldownTicks));
         next.setProperty("wallCling.repulsion", Boolean.toString(wallClingRepulsion));
+        next.setProperty("ui.language", uiLanguage);
+        next.setProperty("ui.theme", uiTheme);
         Path temp = FILE.resolveSibling(FILE.getFileName() + ".tmp");
         try {
             Files.createDirectories(FILE.getParent());
