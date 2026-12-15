@@ -64,6 +64,15 @@ CI confirms compilation and packaging. It does **not** confirm runtime behavior.
 - [ ] F4 restores the player camera without moving the player to the camera position.
 - [ ] Test menu open/close, death, respawn, dimension change, disconnect, and reconnect.
 
+## Inventory movement (InvMove-style)
+
+- [ ] Open player inventory and a chest; WASD movement remains responsive.
+- [ ] Jump and sprint work while a handled inventory screen is open.
+- [ ] Typing in chat, anvil rename, or another text field does not move the player.
+- [ ] Shift-clicking and sneak state do not become stuck or trigger unintended slot interactions.
+- [ ] Close the screen; movement returns to normal immediately.
+- [ ] Settings persist after restart; modded screens remain blocked unless explicitly allowed.
+
 ## Shulker features
 
 - [ ] Enable ShulkerPeek; held shulkers show their contents.
