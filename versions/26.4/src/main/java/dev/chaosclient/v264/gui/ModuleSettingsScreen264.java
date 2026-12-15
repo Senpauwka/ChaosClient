@@ -61,36 +61,23 @@ public final class ModuleSettingsScreen264 extends Screen {
             refresh();
         }).bounds(left + 10, top + 160, 360, 22).build());
 
-        addRenderableWidget(Button.builder(Component.literal("Roll distance: "
-                        + String.format(Locale.ROOT, "%.2f", ClientConfig264.momentumRollDistance())),
-                button -> {
-                    ClientConfig264.adjustMomentumRollDistance(-0.25D, ChaosClient264.MODULES);
-                    refresh();
-                }).bounds(left + 10, top + 188, 274, 22).build());
-        addRenderableWidget(Button.builder(Component.literal("+"), button -> {
-            ClientConfig264.adjustMomentumRollDistance(0.25D, ChaosClient264.MODULES);
-            refresh();
-        }).bounds(left + 290, top + 188, 38, 22).build());
         addRenderableWidget(Button.builder(Component.literal("−"), button -> {
             ClientConfig264.adjustMomentumRollDistance(-0.25D, ChaosClient264.MODULES);
             refresh();
-        }).bounds(left + 332, top + 188, 38, 22).build());
-
-        addRenderableWidget(Button.builder(Component.literal("Roll cooldown: "
-                        + String.format(Locale.ROOT, "%.2f s",
-                        ClientConfig264.momentumRollCooldownTicks() / 20.0D)),
-                button -> {
-                    ClientConfig264.adjustMomentumRollCooldownTicks(-4, ChaosClient264.MODULES);
-                    refresh();
-                }).bounds(left + 10, top + 216, 274, 22).build());
+        }).bounds(left + 10, top + 188, 38, 22).build());
         addRenderableWidget(Button.builder(Component.literal("+"), button -> {
-            ClientConfig264.adjustMomentumRollCooldownTicks(4, ChaosClient264.MODULES);
+            ClientConfig264.adjustMomentumRollDistance(0.25D, ChaosClient264.MODULES);
             refresh();
-        }).bounds(left + 290, top + 216, 38, 22).build());
+        }).bounds(left + 52, top + 188, 38, 22).build());
+
         addRenderableWidget(Button.builder(Component.literal("−"), button -> {
             ClientConfig264.adjustMomentumRollCooldownTicks(-4, ChaosClient264.MODULES);
             refresh();
-        }).bounds(left + 332, top + 216, 38, 22).build());
+        }).bounds(left + 10, top + 216, 38, 22).build());
+        addRenderableWidget(Button.builder(Component.literal("+"), button -> {
+            ClientConfig264.adjustMomentumRollCooldownTicks(4, ChaosClient264.MODULES);
+            refresh();
+        }).bounds(left + 52, top + 216, 38, 22).build());
 
         addRenderableWidget(Button.builder(Component.literal("WallCling repulsion: "
                 + onOff(ClientConfig264.wallClingRepulsion())), button -> {
@@ -127,9 +114,14 @@ public final class ModuleSettingsScreen264 extends Screen {
         graphics.text(font, "MODULE SETTINGS", left + 12, top + 14, 0xFFFFFFFF, true);
         graphics.text(font, "INVENTORY MOVEMENT", left + 12, top + 32, 0xFFFF4655, true);
         graphics.text(font, "MOMENTUM ROLL", left + 12, top + 178, 0xFFFF4655, true);
+        graphics.text(font, "Distance: " + String.format(Locale.ROOT, "%.2f",
+                ClientConfig264.momentumRollDistance()), left + 104, top + 195, 0xFFE2E2E8, false);
+        graphics.text(font, "Cooldown: " + String.format(Locale.ROOT, "%.2f s",
+                ClientConfig264.momentumRollCooldownTicks() / 20.0D),
+                left + 104, top + 223, 0xFFE2E2E8, false);
         graphics.text(font, "WALL CLING", left + 12, top + 234, 0xFFFF4655, true);
         graphics.text(font, "Changes are saved automatically.", left + 12,
-                top + 356, 0xFFB5B5BE, false);
+                top + 326, 0xFFB5B5BE, false);
     }
 
     @Override
