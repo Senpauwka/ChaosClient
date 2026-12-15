@@ -454,7 +454,7 @@ public final class ContainerTracker264 extends ClientModule264 {
         }
 
         int x = 8;
-        int y = client.getWindow().getGuiScaledHeight() - 34;
+        int y = 34;
         String title = dev.chaosclient.v264.gui.UiText264.text("tracker.title");
         String summary = dev.chaosclient.v264.gui.UiText264.text("tracker.new") + ": " + fresh
                 + "   " + dev.chaosclient.v264.gui.UiText264.text("tracker.opened") + ": " + opened
