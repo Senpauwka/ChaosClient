@@ -159,6 +159,13 @@ public final class Minimap119 extends LegacyModule {
         instance.forceUpdate = true;
     }
 
+    public static void panBlocks(int horizontalBlocks, int verticalBlocks) {
+        if (instance == null || (horizontalBlocks == 0 && verticalBlocks == 0)) return;
+        instance.panX += horizontalBlocks;
+        instance.panZ += verticalBlocks;
+        instance.forceUpdate = true;
+    }
+
     public static void resetPan() {
         if (instance != null && (instance.panX != 0 || instance.panZ != 0)) {
             instance.panX = 0;
