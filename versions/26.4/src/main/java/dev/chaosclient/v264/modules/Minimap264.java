@@ -491,6 +491,10 @@ public final class Minimap264 extends ClientModule264 {
         return FabricLoader.getInstance().getConfigDir().resolve("chaosclient/map-waypoints").resolve(id + ".json");
     }
 
+    public static String seedWorldIdentity(Minecraft client) {
+        return worldKey(client);
+    }
+
     private static String worldKey(Minecraft client) {
         String base;
         if (client.isLocalServer()) {
