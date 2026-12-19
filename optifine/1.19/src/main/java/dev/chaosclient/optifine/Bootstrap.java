@@ -16,7 +16,12 @@ public final class Bootstrap {
   instrumentation.addTransformer(new KeyboardTransformer(), true);
   log("Keyboard transformer registered; waiting for official class eeu");
  }
- public static void onKey(int key, int action) { if (key == 344 && action == 1) log("Right Shift key event received by Chaos Client bootstrap"); }
+ public static void onKey(int key, int action) {
+  if (key == 344 && action == 1) {
+   log("Right Shift key event received by Chaos Client bootstrap");
+   ChaosScreenFactory.toggle();
+  }
+ }
  static void log(String message) {
   String line = "[" + Instant.now() + "] " + message + System.lineSeparator();
   try { Path target = logFile == null ? Path.of("chaosclient-optifine.log") : logFile; Files.writeString(target, line, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.WRITE, StandardOpenOption.APPEND); }
