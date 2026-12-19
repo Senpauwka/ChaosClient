@@ -28,14 +28,15 @@ public final class Scaffold264 extends ClientModule264 {
 
     @Override
     protected void onTick(Minecraft client) {
-        if (client.player == null || client.level == null || client.gameMode == null
-                || client.getConnection() == null || client.gui.screen() != null
-                || client.player.isUsingItem() || client.options.keyUse.isDown()) return;
-
         if (cooldown > 0) {
             cooldown--;
             return;
         }
+
+        if (client.player == null || client.level == null || client.gameMode == null
+                || client.getConnection() == null || client.gui.screen() != null
+                || client.player.isSpectator() || client.player.hasVehicle()
+                || client.player.isUsingItem() || client.options.keyUse.isDown()) return;
 
         var player = client.player;
         if (!player.input.hasForwardImpulse() || player.isShiftKeyDown()
