@@ -39,6 +39,11 @@ Open the main Chaos Client menu while inside a world and choose **Seed Analysis*
 ## Integrity checks
 
 - A damaged or incompatible file must open read-only and remain untouched.
+- A file larger than 2 MiB must open read-only without being loaded into memory or overwritten.
+- Repeated observation IDs must make the file read-only, even when their structure/chunk coordinates differ.
+- Repeated structure + chunk coordinates must make the file read-only, even when IDs differ.
+- A MANUAL record with confidence other than UNVERIFIED must be rejected.
+- A CLIENT_OBSERVED record with confidence other than LOW must be rejected.
 - A failed disk write must not leave the in-memory list claiming that an add/remove/clear operation succeeded.
 - Opening the same world/dimension store from the screen and collector must return the same cached instance; cache eviction must not leave the collector writing through an obsolete snapshot.
 - The storage path must be under the local Fabric config directory and include the exact game version.
