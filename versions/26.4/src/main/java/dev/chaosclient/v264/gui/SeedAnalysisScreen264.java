@@ -1,6 +1,6 @@
-package dev.chaosclient.gui;
+package dev.chaosclient.v264.gui;
 
-import dev.chaosclient.analysis.SeedObservationStore264;
+import dev.chaosclient.v264.analysis.SeedObservationStore264;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
