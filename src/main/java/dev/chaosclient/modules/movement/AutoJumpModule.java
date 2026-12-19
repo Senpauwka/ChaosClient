@@ -11,12 +11,13 @@ public final class AutoJumpModule extends ClientModule {
 
     @Override
     protected void onTick(Minecraft client) {
-        if (client.player == null || client.player.input == null) {
+        if (client.player == null || client.player.input == null || client.screen != null
+                || client.player.isSpectator()) {
             return;
         }
 
         if (client.player.onGround()
-                && client.player.input.hasForwardImpulse()
+                && client.player.input.forwardImpulse > 0.0F
                 && !client.player.isShiftKeyDown()) {
             client.player.jumpFromGround();
         }
