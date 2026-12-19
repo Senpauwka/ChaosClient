@@ -34,7 +34,7 @@ The current implementation includes a client-thread disconnect recovery hook. Di
 ## Runtime checks
 
 1. Stand on a solid, flat surface and enable Freecam with F4.
-2. Move the camera in all four horizontal directions, then up and down. Test normal and accelerated speed.
+2. Move the camera in all four horizontal directions, then up and down. Test normal and accelerated speed. Repeat horizontal movement while looking steeply up and down; WASD must remain horizontal, with Space / Shift controlling altitude.
 3. Rotate the camera through a full turn and look vertically in both directions.
 4. Confirm the player remains at the starting position while the camera moves.
 5. Disable Freecam. Confirm the view returns to the player and the player is not moved to the camera's location.

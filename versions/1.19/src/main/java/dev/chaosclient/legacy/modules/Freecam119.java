@@ -73,20 +73,23 @@ public final class Freecam119 extends LegacyModule {
         double verticalInput = (client.options.jumpKey.isPressed() ? 1.0 : 0.0)
                 - (client.options.sneakKey.isPressed() ? 1.0 : 0.0);
 
-        Vec3d forward = camera.getRotationVec(1.0F);
         double yawRadians = Math.toRadians(camera.getYaw());
-        Vec3d right = new Vec3d(Math.cos(yawRadians), 0.0, Math.sin(yawRadians));
+        double forwardX = -Math.sin(yawRadians);
+        double forwardZ = Math.cos(yawRadians);
+        double rightX = Math.cos(yawRadians);
+        double rightZ = Math.sin(yawRadians);
 
-        Vec3d movement = forward.multiply(forwardInput)
-                .add(right.multiply(sidewaysInput))
-                .add(0.0, verticalInput, 0.0);
-
-        if (movement.lengthSquared() > 1.0) {
-            movement = movement.normalize();
+        double moveX = forwardX * forwardInput + rightX * sidewaysInput;
+        double moveZ = forwardZ * forwardInput + rightZ * sidewaysInput;
+        Vec3d horizontalMovement = new Vec3d(moveX, 0.0, moveZ);
+        if (horizontalMovement.lengthSquared() > 1.0) {
+            horizontalMovement = horizontalMovement.normalize();
         }
 
         double speed = client.options.sprintKey.isPressed() ? FAST_SPEED : NORMAL_SPEED;
-        Vec3d nextPosition = camera.getPos().add(movement.multiply(speed));
+        Vec3d nextPosition = camera.getPos()
+                .add(horizontalMovement.multiply(speed))
+                .add(0.0, verticalInput * speed, 0.0);
         // This camera entity is intentionally not added to the world, so it
         // does not receive the normal entity tick/interpolation updates.
         // Set its position directly to keep the view in sync every client tick.
