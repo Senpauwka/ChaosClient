@@ -51,7 +51,7 @@ public final class SeedAnalysisScreen extends Screen {
                 .bounds(left + 230, top + 101, 140, 22).build());
 
         List<SeedObservationStore.Observation> entries = store.observations();
-        int visible = Math.min(6, entries.size());
+        int visible = Math.min(5, entries.size());
         for (int i = 0; i < visible; i++) {
             SeedObservationStore.Observation observation = entries.get(i);
             addRenderableWidget(Button.builder(Component.literal("Remove"), b -> {
@@ -127,7 +127,7 @@ public final class SeedAnalysisScreen extends Screen {
                 left + 18, top + 130, store.isReadOnly() ? 0xFFFF6B6B : 0xFF9CCC65, true);
 
         List<SeedObservationStore.Observation> entries = store.observations();
-        int visible = Math.min(6, entries.size());
+        int visible = Math.min(5, entries.size());
         if (visible == 0) {
             graphics.text(font, "No observations yet.", left + 18, top + 158, 0xFFE0E0E0, false);
         }
