@@ -43,3 +43,30 @@ For every supported target:
 - Regression tests proving no network calls occur during collection, solving, save, load, export, or import.
 
 No seed result may be labelled verified unless it passes independent observations using the exact target version's generation model.
+
+
+## Information-accounting source review — 19 December 2026
+
+A clean-room review of the public upstream implementation clarifies that its progress display is not a simple count of structures:
+
+- Regular information is calculated from the version-specific structure feature's placement parameter: uniform placements use the square of their offset, while triangular placements use the square of their peak; the result is a base-2 logarithm.
+- Liftable information is a separate pool. The upstream model adds the placement-offset contribution for its older structure family and shipwrecks.
+- Pillager outposts are excluded from the regular pool and contribute to the liftable pool.
+- For modern versions, the upstream accounting function excludes decorator observations from this structure-bit calculation.
+- The public README describes common contribution values of 9 bits for igloos, desert pyramids, jungle temples, swamp huts, and outposts; 8 for shipwrecks; and 9 regular bits for ocean monuments. Its commonly cited milestones are 32 regular bits and 40 liftable bits.
+
+References:
+- Public behavior and contribution table: https://github.com/19MisterX98/SeedcrackerX#118x-and-higher
+- Upstream information-accounting implementation for review of the mathematical model: https://github.com/19MisterX98/SeedcrackerX/blob/master/src/main/java/kaptainwutax/seedcrackerX/cracker/storage/DataStorage.java
+- Upstream version-specific feature registration: https://github.com/19MisterX98/SeedcrackerX/blob/master/src/main/java/kaptainwutax/seedcrackerX/Features.java
+
+This review is a behavioral and mathematical reference only. Do not copy upstream source or bundle its binary. Before Chaos Client displays numeric progress, it must independently pin the exact placement parameters for each target version and prove them with generated-world fixtures. The 1.19.0 and 26.1.2 targets are within the upstream's published compatibility ranges; the current upstream version list does not establish 26.4 support. Do not borrow 26.1.2 constants for 26.4.
+
+### Rules for Chaos Client's own accounting
+
+1. Keep regular and liftable totals separate; never combine them into one percentage.
+2. Count only observations that have passed the target-version plausibility/identity checks. UNVERIFIED manual entries and CLIENT_OBSERVED / LOW entries do not contribute.
+3. Deduplicate by exact structure identity and generation-origin chunk before summing information.
+4. Calculate each contribution from a version adapter's verified placement model, not from hard-coded per-type labels alone.
+5. If any structure family or target version lacks verified placement data, show progress as unavailable for that subset; do not silently substitute another version's values.
+6. Reaching a bit threshold is only permission to attempt candidate reduction. It is not proof that a seed has been found.
