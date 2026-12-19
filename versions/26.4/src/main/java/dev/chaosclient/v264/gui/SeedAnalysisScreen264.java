@@ -98,7 +98,7 @@ public final class SeedAnalysisScreen264 extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         int panelWidth = Math.min(500, width - 24);
         int left = (width - panelWidth) / 2;
         int top = Math.max(12, (height - 330) / 2);
