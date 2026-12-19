@@ -24,7 +24,7 @@ jobs:
           gradle-version: '8.10.2'
       - name: Build standalone agent
         working-directory: optifine/1.19
-        run: gradle --no-daemon clean jar
+        run: gradle --no-daemon clean agentSmokeTest
       - uses: actions/upload-artifact@v4
         with:
           name: chaos-client-optifine-1.19-bootstrap

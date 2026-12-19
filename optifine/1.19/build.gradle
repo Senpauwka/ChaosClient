@@ -11,3 +11,12 @@ jar {
  duplicatesStrategy = DuplicatesStrategy.EXCLUDE
  from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
 }
+
+tasks.register('agentSmokeTest', JavaExec) {
+    dependsOn tasks.named('jar'), tasks.named('testClasses')
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'AgentHarness'
+    jvmArgs "-javaagent:${tasks.named('jar').get().archiveFile.get().asFile.absolutePath}"
+    workingDir = layout.buildDirectory.dir('agent-smoke-test').get().asFile
+    doFirst { workingDir.mkdirs() }
+}
