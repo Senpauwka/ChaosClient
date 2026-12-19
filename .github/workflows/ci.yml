@@ -76,6 +76,8 @@ jobs:
           pattern: chaos-client-minecraft-*
           path: release-assets
           merge-multiple: true
+      - name: Remove sources JARs
+        run: find release-assets -type f -name '*-sources.jar' -delete
       - name: Verify release assets
         shell: bash
         run: |
