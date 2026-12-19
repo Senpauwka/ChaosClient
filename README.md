@@ -16,7 +16,7 @@ The multi-version workflow `.github/workflows/ci.yml` builds each target indepen
 | **Minecraft 1.19.0** | Exact legacy target; isolated project with 17 matching module classes, Freecam, InvMove-style movement, map, waypoints, Shulker Access/Peek and container tracker. | **Last confirmed pass:** CI run [50520223185](https://github.com/Senpauwka/ChaosClient/actions/runs/50520223185), commit `6d928148`. Later changes have not been build-verified. |
 | **Minecraft 26.4** | All 17 core modules are registered, plus InvMove, category ClickGUI, settings, Shulker Access and Seed Analysis observation workflow. | **Last confirmed pass:** CI run [50520223185](https://github.com/Senpauwka/ChaosClient/actions/runs/50520223185), commit `6d928148`. Later changes have not been build-verified. |
 
-CI run 50520223185 is the latest confirmed three-target compile/package pass. Subsequent runs (407–413) ended before reporting any job steps; GitHub exposed no build logs, so these failures cannot currently be attributed to compilation or to a specific source change. **The current branch head is not build-verified, and no target is runtime-verified or release-ready.** Work remains on `work/multiversion-foundation`; it has not been merged into `main`.
+CI run 50520223185 is the latest confirmed three-target compile/package pass. Subsequent runs (407–416) ended before reporting any job steps; GitHub exposed no build logs, so these failures cannot currently be attributed to compilation or to a specific source change. **The current branch head is not build-verified, and no target is runtime-verified or release-ready.** Work remains on `work/multiversion-foundation`; it has not been merged into `main`.
 
 ## Exact targets and toolchains
 
