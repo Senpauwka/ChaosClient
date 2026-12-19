@@ -33,9 +33,12 @@ public final class ChaosScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Seed Analysis"),b->{
             Minecraft client = Minecraft.getInstance();
             if (client.level != null && client.player != null) {
-                SeedObservationStore store = SeedObservationStore.open(
-                        MinimapModule.seedWorldIdentity(client), client.level.dimension().toString());
-                client.setScreen(new SeedAnalysisScreen(this, store));
+                String worldIdentity = MinimapModule.seedWorldIdentity(client);
+                if (worldIdentity != null) {
+                    SeedObservationStore store = SeedObservationStore.open(
+                            worldIdentity, client.level.dimension().toString());
+                    client.setScreen(new SeedAnalysisScreen(this, store));
+                }
             }
         }).bounds(left+pw-190,top+12,132,25).build());
         addRenderableWidget(Button.builder(Component.literal("⚙"),b->Minecraft.getInstance().setScreen(new ClientSettingsScreen(this)))
