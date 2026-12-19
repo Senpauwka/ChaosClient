@@ -23,7 +23,7 @@ Use the latest successful `chaos-client-<commit>` artifact from the [Build Chaos
 7. Disable with F4. Confirm the view returns to the player at the original server-side position; no teleport to the camera position.
 8. Open and close an inventory or ClickGUI while Freecam is active. Camera movement should pause while a screen is open and resume after closing it.
 9. Verify other Chaos Client modules do not run while Freecam is active.
-10. Attempt activation while in water, riding a vehicle, fall-flying, using an item, spectator mode, or with another screen open. Activation should be rejected safely.
+10. Attempt activation while airborne without creative flight, in water, riding a vehicle, fall-flying, using an item, spectator mode, or with another screen open. Activation should be rejected safely. Grounded players and players already flying with creative abilities may activate Freecam.
 11. Test death, respawn, dimension change, disconnect, and reconnect. The camera must return to the player/default view without a crash or stale detached camera.
 12. Repeat on a multiplayer server and inspect server-side player position. Client-side Freecam must not move the server-side player.
 

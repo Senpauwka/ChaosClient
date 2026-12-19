@@ -13,7 +13,7 @@ Target: exact Minecraft 26.4, Java 25, Fabric Loader 0.20.1, Fabric API 0.169.4+
 ## Safety and interaction isolation
 1. While active, attempt block mining, block placement, item use, entity attack and entity interaction; verify none reach the server.
 2. Verify chat and ordinary GUI opening/closing do not leave the camera detached.
-3. Try activation while spectator, riding, in water, in lava, elytra-flying, using an item, or with a screen open; activation must be rejected.
+3. Try activation while airborne without creative flight, spectator, riding, in water, in lava, elytra-flying, using an item, or with a screen open; activation must be rejected. Grounded players and players already flying with creative abilities may activate Freecam.
 4. Verify no camera entity is spawned into the world or visible to other players.
 
 ## Lifecycle recovery

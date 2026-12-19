@@ -41,6 +41,8 @@ public final class Freecam264 extends ClientModule264 {
         }
 
         detachedCamera.setNoGravity(true);
+        detachedCamera.setInvisible(true);
+        detachedCamera.setInvulnerable(true);
         detachedCamera.setPos(player.getX(),
                 player.getEyeY() - detachedCamera.getEyeHeight(), player.getZ());
         detachedCamera.setYRot(player.getYRot());
@@ -57,7 +59,7 @@ public final class Freecam264 extends ClientModule264 {
     @Override
     protected void onDisable() {
         Minecraft client = Minecraft.getInstance();
-        if (camera != null && client.getCameraEntity() == camera) {
+        if (camera != null && client.getCameraEntity() == camera && client.player != null) {
             client.setCameraEntity(client.player);
         }
         camera = null;
@@ -88,8 +90,9 @@ public final class Freecam264 extends ClientModule264 {
 
     private boolean canStart(Minecraft client) {
         LocalPlayer player = client.player;
+        boolean stablePosition = player != null && (player.onGround() || player.getAbilities().flying);
         return player != null && client.level != null && client.gameMode != null
-                && client.gui.screen() == null
+                && stablePosition && client.gui.screen() == null
                 && !player.isSpectator()
                 && !player.isPassenger()
                 && !player.isInWater()

@@ -56,7 +56,7 @@ public final class FreecamModule extends ClientModule {
     @Override
     protected void onDisable() {
         Minecraft client = Minecraft.getInstance();
-        if (camera != null && client.getCameraEntity() == camera) {
+        if (camera != null && client.getCameraEntity() == camera && client.player != null) {
             client.setCameraEntity(client.player);
         }
         camera = null;
@@ -87,8 +87,9 @@ public final class FreecamModule extends ClientModule {
 
     private boolean canStart(Minecraft client) {
         LocalPlayer player = client.player;
+        boolean stablePosition = player != null && (player.onGround() || player.getAbilities().flying);
         return player != null && client.level != null && client.gameMode != null
-                && client.screen == null
+                && stablePosition && client.screen == null
                 && !player.isSpectator()
                 && !player.isPassenger()
                 && !player.isInWater()
