@@ -23,6 +23,8 @@ public final class ChaosScreen119 extends Screen {
     private ButtonWidget freecamButton;
     private ButtonWidget wallClingButton;
     private ButtonWidget momentumRollButton;
+    private ButtonWidget rollDistanceButton;
+    private ButtonWidget rollCooldownButton;
     private ButtonWidget scaffoldButton;
     private ButtonWidget autoShieldButton;
     private ButtonWidget triggerBotButton;
@@ -128,7 +130,28 @@ public final class ChaosScreen119 extends Screen {
                     refreshLabels();
                 }));
 
-        addDrawableChild(new ButtonWidget(width / 2 - 100, top + row * 11 + 4, 200, 20,
+        rollDistanceButton = addDrawableChild(new ButtonWidget(left, top + row * 11, buttonWidth, buttonHeight,
+                rollDistanceLabel(), button -> {
+                    LegacyModule module = ChaosClient119.MODULES.get("MomentumRoll");
+                    if (module instanceof dev.chaosclient.legacy.modules.MomentumRoll119 roll) {
+                        double next = roll.getRollDistance() >= 6.0 ? 0.5 : Math.min(6.0, roll.getRollDistance() + 0.25);
+                        roll.setRollDistance(next);
+                        LegacyConfig119.setMomentumRollDistance(next, ChaosClient119.MODULES);
+                        refreshLabels();
+                    }
+                }));
+        rollCooldownButton = addDrawableChild(new ButtonWidget(right, top + row * 11, buttonWidth, buttonHeight,
+                rollCooldownLabel(), button -> {
+                    LegacyModule module = ChaosClient119.MODULES.get("MomentumRoll");
+                    if (module instanceof dev.chaosclient.legacy.modules.MomentumRoll119 roll) {
+                        int next = roll.getConfiguredCooldownTicks() >= 200 ? 0 : Math.min(200, roll.getConfiguredCooldownTicks() + 5);
+                        roll.setConfiguredCooldownTicks(next);
+                        LegacyConfig119.setMomentumRollCooldownTicks(next, ChaosClient119.MODULES);
+                        refreshLabels();
+                    }
+                }));
+
+        addDrawableChild(new ButtonWidget(width / 2 - 100, top + row * 12, 200, 20,
                 Text.literal("Done"), button -> close()));
     }
 
@@ -154,6 +177,18 @@ public final class ChaosScreen119 extends Screen {
         };
         String state = module != null && module.isEnabled() ? "ON" : "OFF";
         return Text.literal(displayName + ": " + state);
+    }
+
+    private Text rollDistanceLabel() {
+        LegacyModule module = ChaosClient119.MODULES.get("MomentumRoll");
+        double value = module instanceof dev.chaosclient.legacy.modules.MomentumRoll119 roll ? roll.getRollDistance() : 2.10;
+        return Text.literal(String.format(java.util.Locale.ROOT, "Roll: %.2f", value));
+    }
+
+    private Text rollCooldownLabel() {
+        LegacyModule module = ChaosClient119.MODULES.get("MomentumRoll");
+        int ticks = module instanceof dev.chaosclient.legacy.modules.MomentumRoll119 roll ? roll.getConfiguredCooldownTicks() : 20;
+        return Text.literal(String.format(java.util.Locale.ROOT, "Cooldown: %.2fs", ticks / 20.0));
     }
 
     private Text inventoryMovementLabel() {
@@ -195,6 +230,8 @@ public final class ChaosScreen119 extends Screen {
         minimapButton.setMessage(label("Minimap"));
         wallClingButton.setMessage(label("WallCling"));
         momentumRollButton.setMessage(label("MomentumRoll"));
+        rollDistanceButton.setMessage(rollDistanceLabel());
+        rollCooldownButton.setMessage(rollCooldownLabel());
         scaffoldButton.setMessage(label("Scaffold"));
         autoShieldButton.setMessage(label("AutoShield"));
         triggerBotButton.setMessage(label("TriggerBot"));

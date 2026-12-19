@@ -84,6 +84,11 @@ public final class ChaosClient119 implements ClientModInitializer {
         MODULES.register(new TriggerBot119());
         MODULES.register(new ProjectileAim119());
         LegacyConfig119.load(MODULES);
+        LegacyModule rollSettings = MODULES.get("MomentumRoll");
+        if (rollSettings instanceof MomentumRoll119 roll) {
+            roll.setRollDistance(LegacyConfig119.getMomentumRollDistance());
+            roll.setConfiguredCooldownTicks(LegacyConfig119.getMomentumRollCooldownTicks());
+        }
 
         openMenu = registerKey("key.chaosclient.open_gui", GLFW.GLFW_KEY_RIGHT_SHIFT);
         toggleSprint = registerKey("key.chaosclient.toggle_autosprint", GLFW.GLFW_KEY_V);
