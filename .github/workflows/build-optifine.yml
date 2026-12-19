@@ -22,7 +22,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      - name: Build and smoke-test standalone agent
+      - name: Build and verify standalone Right Shift hook
         working-directory: optifine/1.19
         run: gradle --no-daemon clean agentSmokeTest
       - uses: actions/upload-artifact@v4
