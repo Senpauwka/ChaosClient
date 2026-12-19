@@ -1,25 +1,46 @@
-# Chaos Client — standalone OptiFine bootstrap (Minecraft 1.19.0)
+# Chaos Client — standalone OptiFine (Minecraft 1.19.0)
 
-Separate path for a standalone OptiFine profile: no Fabric, Forge, or OptiFabric.
+This is a separate build for the regular standalone OptiFine profile. It does not require Fabric, Forge, or OptiFabric.
 
-## First milestone
-A Java agent is attached through `-javaagent`. It instruments the Minecraft 1.19.0 keyboard handler and writes Right Shift events to `chaosclient-optifine.log`. This is a bootstrap test only; the in-game ClickGUI and modules are not yet ported.
+## Current milestone
 
-## Build
-Use Java 17 and Gradle from this directory: `gradle clean jar`.
-Output: `build/libs/chaos-client-optifine-1.19-0.1.0.jar`.
+- A Java agent attaches through `-javaagent`.
+- The agent hooks the Minecraft 1.19.0 keyboard callback.
+- Right Shift opens and closes a generated Chaos Client `Screen`.
+- Escape uses the normal Minecraft screen close behavior.
+- The current screen is an initial ClickGUI shell with the Chaos Client panel and category layout. Functional module controls are the next implementation step.
+
+The build has an automated smoke test that launches a small mapped-client test harness, verifies the Right Shift hook, creates the custom screen, checks its rendered labels/panels, and verifies that Right Shift closes it. This does not replace a real launch test against the user's installed OptiFine build.
+
+## Build and smoke test
+
+Use Java 17 and Gradle 8.10.2 from this directory:
+
+```bash
+gradle --no-daemon clean agentSmokeTest
+```
+
+Output:
+
+`build/libs/chaos-client-optifine-1.19-0.1.0.jar`
 
 ## Attach to standalone OptiFine
-Add to the profile JVM arguments (replace with the actual absolute JAR path):
+
+Add this to the profile JVM arguments, replacing the path with the actual absolute JAR path:
+
 ```
 -javaagent:/absolute/path/chaos-client-optifine-1.19-0.1.0.jar
 ```
-Launch the regular standalone OptiFine 1.19.0 profile. After the title screen appears, press Right Shift once and inspect `chaosclient-optifine.log` in the game directory.
 
-Success requires both lines:
+Launch the regular standalone OptiFine 1.19.0 profile and press Right Shift in-game. The agent writes `chaosclient-optifine.log` in the game working directory.
+
+Expected log entries:
+
 - `SUCCESS: injected key hook into eeu.a(JIIII)V`
 - `Right Shift key event received by Chaos Client bootstrap`
+- `Chaos Client custom Screen class generated`
+- `Chaos Client screen opened`
 
-If the injection line is absent, that exact OptiFine build has a different runtime layout and the transformer must be adapted. This hook is version-specific.
+Press Right Shift again to close the menu. Escape should also close it.
 
-For Minecraft 1.19.0, official mappings identify the keyboard class as `eeu` and callback as `a(JIIII)V`. Later versions need separate mapping-specific hooks.
+If the injection line is absent, that exact OptiFine build has a different runtime layout and the version-specific hook must be adapted. The official 1.19.0 mappings identify the keyboard class as `eeu`, the callback as `a(JIIII)V`, MinecraftClient as `eev`, and Screen as `ekj`.
