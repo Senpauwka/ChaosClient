@@ -5,7 +5,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.math.Vec3d;
 
 public final class MomentumRoll119 extends LegacyModule {
-    private static final double BURST_SPEED = 1.65;
+    private static final double ROLL_DISTANCE = 2.10;
     private static final int COOLDOWN_TICKS = 20;
     private int cooldown;
 
@@ -25,7 +25,9 @@ public final class MomentumRoll119 extends LegacyModule {
         var player = client.player;
         if (!player.isOnGround() || player.isSpectator() || player.hasVehicle()
                 || player.isTouchingWater() || player.isInLava()
-                || player.isUsingItem() || player.isRemoved()) return;
+                || player.isUsingItem() || player.isRemoved()
+                || player.getHungerManager().getFoodLevel() <= 0
+                || client.options.attackKey.isPressed()) return;
 
         float forward = player.input.movementForward;
         float sideways = player.input.movementSideways;
@@ -37,18 +39,20 @@ public final class MomentumRoll119 extends LegacyModule {
         );
 
         if (direction.lengthSquared() < 0.0001) {
-            Vec3d look = player.getRotationVec(1.0F);
-            direction = new Vec3d(look.x, 0.0, look.z);
+            direction = new Vec3d(-Math.sin(yaw), 0.0, Math.cos(yaw));
         }
-        if (direction.lengthSquared() < 0.0001) return;
-
         direction = direction.normalize();
-        Vec3d current = player.getVelocity();
-        player.setVelocity(
-                direction.x * BURST_SPEED,
-                Math.max(current.y, 0.12),
-                direction.z * BURST_SPEED
+
+        Vec3d velocity = player.getVelocity();
+        Vec3d horizontal = new Vec3d(
+                velocity.x + direction.x * ROLL_DISTANCE,
+                0.0,
+                velocity.z + direction.z * ROLL_DISTANCE
         );
+        double cap = ROLL_DISTANCE + 0.65;
+        if (horizontal.length() > cap) horizontal = horizontal.normalize().multiply(cap);
+
+        player.setVelocity(horizontal.x, velocity.y, horizontal.z);
         cooldown = COOLDOWN_TICKS;
     }
 }

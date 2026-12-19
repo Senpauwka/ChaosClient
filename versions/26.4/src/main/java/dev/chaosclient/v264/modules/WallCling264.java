@@ -33,7 +33,7 @@ public final class WallCling264 extends ClientModule264 {
         Vec3 velocity = player.getDeltaMovement();
         if (client.options.keyJump.isDown()) {
             if (ClientConfig264.wallClingRepulsion()
-                    && player.input.hasForwardImpulse() && cooldown == 0) {
+                    && player.input.forwardImpulse > 0.0F && cooldown == 0) {
                 Vec3 away = new Vec3(-velocity.x, 0.0D, -velocity.z);
                 if (away.lengthSqr() < 0.0001D) {
                     Vec3 look = player.getLookAngle();
