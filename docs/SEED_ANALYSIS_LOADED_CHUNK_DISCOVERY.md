@@ -18,7 +18,7 @@ The finder is deliberately conservative:
 - It reads only structure starts contained in that already-loaded chunk.
 - It ignores unknown and non-vanilla structure IDs.
 - It ignores empty structure starts.
-- It caches the active per-world/per-dimension store to avoid reopening and parsing the JSON file for every chunk.
+- The screen and collector share the same in-memory store instance for each world/dimension, using a bounded 32-entry cache. This prevents a stale collector snapshot from overwriting manual screen edits. The collector reacquires the shared store on each chunk event so cache eviction cannot leave it holding an obsolete instance.
 - It uses hashed local storage and sends no data over the network.
 
 This does not yet detect structures by looking at their blocks. It also does not calculate information gain or a seed.

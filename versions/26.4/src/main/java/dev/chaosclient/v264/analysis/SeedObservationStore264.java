@@ -19,6 +19,8 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Local-only observation storage. Coordinates are chunk coordinates, never block positions.
@@ -30,6 +32,8 @@ public final class SeedObservationStore264 {
     private static final int MAX_OBSERVATIONS = 4096;
     private static final int MAX_CHUNK_COORDINATE = 1_875_000;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static final int MAX_CACHED_STORES = 32;
+    private static final Map<Path, SeedObservationStore264> OPEN_STORES = new LinkedHashMap<>(16, 0.75f, true);
 
     public enum StructureType {
         IGLOO, DESERT_PYRAMID, JUNGLE_TEMPLE, SWAMP_HUT,
@@ -69,8 +73,19 @@ public final class SeedObservationStore264 {
         String dimensionHash = sha256(dimension);
         Path file = FabricLoader.getInstance().getConfigDir()
                 .resolve("chaosclient").resolve("seed-analysis")
-                .resolve(GAME_VERSION).resolve(worldHash + "-" + dimensionHash + ".json");
-        return new SeedObservationStore264(file, dimension);
+                .resolve(GAME_VERSION).resolve(worldHash + "-" + dimensionHash + ".json")
+                .toAbsolutePath().normalize();
+        synchronized (OPEN_STORES) {
+            SeedObservationStore264 cached = OPEN_STORES.get(file);
+            if (cached != null) return cached;
+            SeedObservationStore264 created = new SeedObservationStore264(file, dimension);
+            OPEN_STORES.put(file, created);
+            while (OPEN_STORES.size() > MAX_CACHED_STORES) {
+                Path eldest = OPEN_STORES.keySet().iterator().next();
+                OPEN_STORES.remove(eldest);
+            }
+            return created;
+        }
     }
 
     public synchronized List<Observation> observations() {
