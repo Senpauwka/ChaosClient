@@ -1,0 +1,13 @@
+plugins { id 'java' }
+group = 'dev.chaosclient'
+version = '0.1.0'
+repositories { mavenCentral() }
+dependencies { implementation 'org.ow2.asm:asm:9.7.1'; implementation 'org.ow2.asm:asm-tree:9.7.1' }
+java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+tasks.withType(JavaCompile).configureEach { options.release = 17; options.encoding = 'UTF-8' }
+jar {
+ archiveBaseName = 'chaos-client-optifine-1.19'
+ manifest { attributes('Premain-Class': 'dev.chaosclient.optifine.Bootstrap', 'Can-Redefine-Classes': 'true', 'Can-Retransform-Classes': 'true') }
+ duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+ from { configurations.runtimeClasspath.collect { it.isDirectory() ? it : zipTree(it) } }
+}
