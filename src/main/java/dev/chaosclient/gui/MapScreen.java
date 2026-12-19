@@ -48,7 +48,7 @@ public final class MapScreen extends Screen {
         graphics.text(font, zoom, width / 2 - font.width(zoom) / 2,
                 mapY + mapSize + 20, 0xFFAAAAAA, false);
 
-        String controls = "B — add waypoint • Delete — remove nearest (within 64 blocks) • Waypoints: " + minimap.getWaypoints().size();
+        String controls = "Insert — add waypoint • Delete — remove nearest (within 64 blocks) • Waypoints: " + minimap.getWaypoints().size();
         graphics.text(font, controls, width / 2 - font.width(controls) / 2,
                 mapY + mapSize + 34, 0xFFFFD60A, false);
 
