@@ -15,6 +15,7 @@ Target: exact Minecraft 26.4, Java 25, Fabric Loader 0.20.1, Fabric API 0.169.4+
 2. Verify chat and ordinary GUI opening/closing do not leave the camera detached.
 3. Try activation while airborne without creative flight, spectator, riding, in water, in lava, elytra-flying, using an item, or with a screen open; activation must be rejected. Grounded players and players already flying with creative abilities may activate Freecam.
 4. Verify no camera entity is spawned into the world or visible to other players.
+5. With Freecam active, hold movement, attack, use and module-toggle keys. Verify AutoSprint, AutoJump, AutoTool, AutoShield, TriggerBot, ProjectileAim, WaterWalk, WallCling, MomentumRoll and Scaffold do not modify the anchored player or trigger their actions. Verify Freecam camera controls remain responsive.
 
 ## Lifecycle recovery
 1. Die while Freecam is active; verify it disables and restores the correct camera.
@@ -37,6 +38,7 @@ Target: exact Minecraft 26.4, Java 25, Fabric Loader 0.20.1, Fabric API 0.169.4+
 | Player position remains anchored | ⬜ | |
 | Interactions blocked | ⬜ | |
 | Invalid activation states rejected | ⬜ | |
+| Other modules suspended during Freecam | ⬜ | |
 | Death / respawn cleanup | ⬜ | |
 | Dimension / world transition cleanup | ⬜ | |
 | Disconnect / reconnect cleanup | ⬜ | |

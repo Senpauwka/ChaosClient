@@ -1,5 +1,6 @@
 package dev.chaosclient.v264.core;
 
+import dev.chaosclient.v264.modules.Freecam264;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -29,6 +30,13 @@ public final class ModuleManager264 {
     }
 
     public void tick(Minecraft client) {
-        for (ClientModule264 module : modules) module.tick(client);
+        for (ClientModule264 module : modules) {
+            // Freecam owns the input/camera session. Other modules must not
+            // alter the anchored player or consume the same movement/combat keys.
+            if (Freecam264.isActive() && !(module instanceof Freecam264)) {
+                continue;
+            }
+            module.tick(client);
+        }
     }
 }
