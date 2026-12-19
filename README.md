@@ -13,7 +13,7 @@ The multi-version workflow `.github/workflows/ci.yml` builds each target indepen
 | Target | Source-level status | Latest confirmed build |
 |---|---|---|
 | **Minecraft 26.1.2** | Existing 17-module client plus the current AutoTool, Scaffold, combat and movement parity work on `work/multiversion-foundation`. | **Last confirmed pass:** CI run [50520223185](https://github.com/Senpauwka/ChaosClient/actions/runs/50520223185), commit `6d928148`. Later changes have not been build-verified. |
-| **Minecraft 1.19.0** | Exact legacy target; isolated project with 17 matching module classes, Freecam, InvMove-style movement, map, waypoints, Shulker Access/Peek and container tracker. | **Last confirmed pass:** CI run [50520223185](https://github.com/Senpauwka/ChaosClient/actions/runs/50520223185), commit `6d928148`. Later changes have not been build-verified. |
+| **Minecraft 1.19.0** | Exact legacy target; isolated project with 17 matching module classes, Freecam, configurable InvMove-style movement, MomentumRoll and WallCling settings, map, waypoints, Shulker Access/Peek and container tracker. | **Last confirmed pass:** CI run [50520223185](https://github.com/Senpauwka/ChaosClient/actions/runs/50520223185), commit `6d928148`. Later changes have not been build-verified. |
 | **Minecraft 26.4** | All 17 core modules are registered, plus InvMove, category ClickGUI, settings, Shulker Access and Seed Analysis observation workflow. | **Last confirmed pass:** CI run [50520223185](https://github.com/Senpauwka/ChaosClient/actions/runs/50520223185), commit `6d928148`. Later changes have not been build-verified. |
 
 CI run 50520223185 is the latest confirmed three-target compile/package pass. Subsequent runs (407–416) ended before reporting any job steps; GitHub exposed no build logs, so these failures cannot currently be attributed to compilation or to a specific source change. **The current branch head is not build-verified, and no target is runtime-verified or release-ready.** Work remains on `work/multiversion-foundation`; it has not been merged into `main`.
@@ -56,6 +56,7 @@ Each target has an independent Gradle project and version-specific Minecraft/Fab
 - [Container Tracker 26.1.2 test plan](docs/CONTAINER_TRACKER_2612_TEST_PLAN.md)
 - [Container Tracker 26.4 test plan](docs/CONTAINER_TRACKER_264_TEST_PLAN.md)
 - [Freecam 1.19 test plan](docs/FREECAM_119_TEST_PLAN.md)
+- [InvMove 1.19 test plan](docs/INVMOVE_119_TEST_PLAN.md)
 - [Freecam 26.1.2 test plan](docs/FREECAM_2612_TEST_PLAN.md)
 - [Freecam 26.4 test plan](docs/FREECAM_264_TEST_PLAN.md)
 - [Minimap and exploration test plans](docs/MINIMAP_EXPLORATION_TEST_PLAN.md)
