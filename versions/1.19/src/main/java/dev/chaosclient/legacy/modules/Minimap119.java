@@ -519,6 +519,10 @@ public final class Minimap119 extends LegacyModule {
         }
     }
 
+    public static String seedWorldIdentity(MinecraftClient client) {
+        return createWaypointWorldKey(client);
+    }
+
     private static String createWaypointWorldKey(MinecraftClient client) {
         String identity;
         if (client.isInSingleplayer()) {
