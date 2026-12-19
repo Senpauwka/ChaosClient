@@ -10,7 +10,9 @@
     "ContainerBackgroundMixin",
     "MinecraftScreenMixin",
     "ContainerTrackerPacketMixin",
-    "ContainerTrackerInteractionMixin"
+    "ContainerTrackerInteractionMixin",
+    "KeyMappingAccessor",
+    "MouseHandlerAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
