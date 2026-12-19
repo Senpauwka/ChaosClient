@@ -99,6 +99,24 @@ public final class SeedObservationStore264 {
         return false;
     }
 
+    /** Records a structure start read from an already-loaded client chunk. */
+    public synchronized boolean addClientObserved(StructureType structure, int chunkX, int chunkZ) {
+        if (readOnly || structure == null || !validChunk(chunkX) || !validChunk(chunkZ)
+                || observations.size() >= MAX_OBSERVATIONS) return false;
+        for (Observation existing : observations) {
+            if (existing.structure() == structure && existing.chunkX() == chunkX
+                    && existing.chunkZ() == chunkZ) return false;
+        }
+        Observation added = new Observation(
+                java.util.UUID.randomUUID().toString(), structure, chunkX, chunkZ,
+                dimension, GAME_VERSION, Source.CLIENT_OBSERVED, Confidence.LOW,
+                Instant.now().toEpochMilli());
+        observations.add(added);
+        if (save()) return true;
+        observations.remove(added);
+        return false;
+    }
+
     public synchronized boolean remove(String observationId) {
         if (readOnly || observationId == null) return false;
         int index = -1;

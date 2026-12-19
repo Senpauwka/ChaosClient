@@ -1,5 +1,6 @@
 package dev.chaosclient.legacy.modules;
 
+import dev.chaosclient.legacy.analysis.SeedStructureCollector119;
 import dev.chaosclient.legacy.ChaosClient119;
 import dev.chaosclient.legacy.core.LegacyModule;
 import com.google.gson.Gson;
@@ -83,6 +84,7 @@ public final class Minimap119 extends LegacyModule {
 
     public Minimap119() {
         super("Minimap", true);
+        SeedStructureCollector119.register();
         instance = this;
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             if (instance != null) {

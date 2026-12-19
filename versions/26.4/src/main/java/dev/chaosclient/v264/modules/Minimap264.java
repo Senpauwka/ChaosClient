@@ -1,5 +1,6 @@
 package dev.chaosclient.v264.modules;
 
+import dev.chaosclient.v264.analysis.SeedStructureCollector264;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.chaosclient.v264.ChaosClient264;
 import dev.chaosclient.v264.core.ClientModule264;
@@ -70,6 +71,7 @@ public final class Minimap264 extends ClientModule264 {
 
     public Minimap264() {
         super("Minimap", "Terrain minimap and fullscreen world map", ModuleCategory264.WORLD);
+        SeedStructureCollector264.register();
         setEnabled(true);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             saveWaypoints();

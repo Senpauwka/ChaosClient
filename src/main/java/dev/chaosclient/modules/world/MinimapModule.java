@@ -1,5 +1,6 @@
 package dev.chaosclient.modules.world;
 
+import dev.chaosclient.analysis.SeedStructureCollector;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.chaosclient.ChaosClient;
 import dev.chaosclient.core.ClientModule;
@@ -73,6 +74,7 @@ public final class MinimapModule extends ClientModule {
 
     public MinimapModule() {
         super("Minimap", "Terrain minimap and fullscreen world map", ModuleCategory.WORLD);
+        SeedStructureCollector.register();
         setEnabled(true);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             saveWaypoints();
