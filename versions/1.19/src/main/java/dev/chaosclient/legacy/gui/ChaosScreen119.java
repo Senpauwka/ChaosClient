@@ -25,6 +25,7 @@ public final class ChaosScreen119 extends Screen {
     private ButtonWidget momentumRollButton;
     private ButtonWidget rollDistanceButton;
     private ButtonWidget rollCooldownButton;
+    private ButtonWidget wallRepulsionButton;
     private ButtonWidget scaffoldButton;
     private ButtonWidget autoShieldButton;
     private ButtonWidget triggerBotButton;
@@ -151,7 +152,18 @@ public final class ChaosScreen119 extends Screen {
                     }
                 }));
 
-        addDrawableChild(new ButtonWidget(width / 2 - 100, top + row * 12, 200, 20,
+        wallRepulsionButton = addDrawableChild(new ButtonWidget(left, top + row * 12, buttonWidth, buttonHeight,
+                wallRepulsionLabel(), button -> {
+                    LegacyModule module = ChaosClient119.MODULES.get("WallCling");
+                    if (module instanceof dev.chaosclient.legacy.modules.WallCling119 wall) {
+                        boolean enabled = !wall.isRepulsionEnabled();
+                        wall.setRepulsionEnabled(enabled);
+                        LegacyConfig119.setWallClingRepulsionEnabled(enabled, ChaosClient119.MODULES);
+                        refreshLabels();
+                    }
+                }));
+
+        addDrawableChild(new ButtonWidget(width / 2 - 100, top + row * 13, 200, 20,
                 Text.literal("Done"), button -> close()));
     }
 
@@ -177,6 +189,13 @@ public final class ChaosScreen119 extends Screen {
         };
         String state = module != null && module.isEnabled() ? "ON" : "OFF";
         return Text.literal(displayName + ": " + state);
+    }
+
+    private Text wallRepulsionLabel() {
+        LegacyModule module = ChaosClient119.MODULES.get("WallCling");
+        boolean enabled = module instanceof dev.chaosclient.legacy.modules.WallCling119 wall
+                && wall.isRepulsionEnabled();
+        return Text.literal("Wall kick: " + (enabled ? "ON" : "OFF"));
     }
 
     private Text rollDistanceLabel() {
@@ -232,6 +251,7 @@ public final class ChaosScreen119 extends Screen {
         momentumRollButton.setMessage(label("MomentumRoll"));
         rollDistanceButton.setMessage(rollDistanceLabel());
         rollCooldownButton.setMessage(rollCooldownLabel());
+        wallRepulsionButton.setMessage(wallRepulsionLabel());
         scaffoldButton.setMessage(label("Scaffold"));
         autoShieldButton.setMessage(label("AutoShield"));
         triggerBotButton.setMessage(label("TriggerBot"));

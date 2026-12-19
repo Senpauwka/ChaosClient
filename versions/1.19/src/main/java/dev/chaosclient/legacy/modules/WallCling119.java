@@ -12,6 +12,7 @@ public final class WallCling119 extends LegacyModule {
     private static final int KICK_COOLDOWN_TICKS = 10;
 
     private int kickCooldown;
+    private boolean repulsionEnabled = true;
 
     public WallCling119() {
         super("WallCling", false);
@@ -31,7 +32,7 @@ public final class WallCling119 extends LegacyModule {
 
         Vec3d velocity = player.getVelocity();
         if (client.options.jumpKey.isPressed()) {
-            if (client.options.forwardKey.isPressed() && kickCooldown == 0) {
+            if (repulsionEnabled && client.options.forwardKey.isPressed() && kickCooldown == 0) {
                 Vec3d away = new Vec3d(-velocity.x, 0.0, -velocity.z);
                 if (away.lengthSquared() < 0.0001) {
                     Vec3d look = player.getRotationVec(1.0F);

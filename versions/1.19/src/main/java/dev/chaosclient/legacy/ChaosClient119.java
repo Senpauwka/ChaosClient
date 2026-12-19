@@ -85,6 +85,10 @@ public final class ChaosClient119 implements ClientModInitializer {
         MODULES.register(new ProjectileAim119());
         LegacyConfig119.load(MODULES);
         LegacyModule rollSettings = MODULES.get("MomentumRoll");
+        LegacyModule wallSettings = MODULES.get("WallCling");
+        if (wallSettings instanceof WallCling119 wallCling) {
+            wallCling.setRepulsionEnabled(LegacyConfig119.isWallClingRepulsionEnabled());
+        }
         if (rollSettings instanceof MomentumRoll119 roll) {
             roll.setRollDistance(LegacyConfig119.getMomentumRollDistance());
             roll.setConfiguredCooldownTicks(LegacyConfig119.getMomentumRollCooldownTicks());

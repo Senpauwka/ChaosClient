@@ -30,6 +30,7 @@ public final class LegacyConfig119 {
 
     private static double momentumRollDistance = 2.10;
     private static int momentumRollCooldownTicks = 20;
+    private static boolean wallClingRepulsion = true;
 
     private static boolean inventoryMovementEnabled = true;
     private static SneakMode inventoryMovementSneakMode = SneakMode.OFF;
@@ -75,6 +76,11 @@ public final class LegacyConfig119 {
 
             if (root.has("features") && root.get("features").isJsonObject()) {
                 JsonObject features = root.getAsJsonObject("features");
+                JsonElement wallRepulsion = features.get("wallClingRepulsion");
+                if (wallRepulsion != null && wallRepulsion.isJsonPrimitive()
+                        && wallRepulsion.getAsJsonPrimitive().isBoolean()) {
+                    wallClingRepulsion = wallRepulsion.getAsBoolean();
+                }
                 JsonElement rollDistance = features.get("momentumRollDistance");
                 if (rollDistance != null && rollDistance.isJsonPrimitive()
                         && rollDistance.getAsJsonPrimitive().isNumber()) {
@@ -127,6 +133,13 @@ public final class LegacyConfig119 {
             System.err.println("[Chaos Client] Could not load settings; original file preserved: "
                     + exception.getMessage());
         }
+    }
+
+    public static boolean isWallClingRepulsionEnabled() { return wallClingRepulsion; }
+
+    public static void setWallClingRepulsionEnabled(boolean enabled, LegacyModuleManager modules) {
+        wallClingRepulsion = enabled;
+        save(modules);
     }
 
     public static double getMomentumRollDistance() { return momentumRollDistance; }
@@ -228,6 +241,7 @@ public final class LegacyConfig119 {
             root.add("modules", savedModules);
 
             JsonObject features = new JsonObject();
+            features.addProperty("wallClingRepulsion", wallClingRepulsion);
             features.addProperty("momentumRollDistance", momentumRollDistance);
             features.addProperty("momentumRollCooldownTicks", momentumRollCooldownTicks);
             features.addProperty("inventoryMovementEnabled", inventoryMovementEnabled);
