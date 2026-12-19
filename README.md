@@ -58,6 +58,7 @@ Each target has an independent Gradle project and version-specific Minecraft/Fab
 - [Freecam 26.1.2 test plan](docs/FREECAM_2612_TEST_PLAN.md)
 - [Freecam 26.4 test plan](docs/FREECAM_264_TEST_PLAN.md)
 - [Minimap and exploration test plans](docs/MINIMAP_EXPLORATION_TEST_PLAN.md)
+- [Combat modules test plan](docs/COMBAT_MODULES_TEST_PLAN.md)
 
 ## Build policy
 

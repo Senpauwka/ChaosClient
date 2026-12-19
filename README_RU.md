@@ -58,6 +58,7 @@ Chaos Client — Fabric-клиент с отдельными сборками д
 - [Тест Freecam 26.1.2](docs/FREECAM_2612_TEST_PLAN.md)
 - [Тест Freecam 26.4](docs/FREECAM_264_TEST_PLAN.md)
 - [Тесты мини-карты и исследования](docs/MINIMAP_EXPLORATION_TEST_PLAN.md)
+- [Тест боевых модулей](docs/COMBAT_MODULES_TEST_PLAN.md)
 
 ## Правила сборки и выпуска
 
