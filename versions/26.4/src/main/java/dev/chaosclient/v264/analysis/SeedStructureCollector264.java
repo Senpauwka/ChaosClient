@@ -7,6 +7,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /** Reads structure starts only from chunks that the client has already received. */
 public final class SeedStructureCollector264 {
     private SeedStructureCollector264() {}
@@ -19,14 +22,16 @@ public final class SeedStructureCollector264 {
             if (identity == null) return;
             String dimension = world.dimension().toString();
             SeedObservationStore264 store = SeedObservationStore264.open(identity, dimension);
+            List<SeedObservationStore264.ObservedStructure> found = new ArrayList<>();
             for (var entry : chunk.getAllStarts().entrySet()) {
                 StructureStart start = entry.getValue();
                 if (start == null || start.getPieces().isEmpty()) continue;
                 Identifier id = client.level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getKey(entry.getKey());
                 if (id == null || !"minecraft".equals(id.getNamespace())) continue;
                 SeedObservationStore264.StructureType type = fromPath(id.getPath());
-                if (type != null) store.addClientObserved(type, start.getChunkPos().x(), start.getChunkPos().z());
+                if (type != null) found.add(new SeedObservationStore264.ObservedStructure(type, start.getChunkPos().x(), start.getChunkPos().z()));
             }
+            store.addClientObservedBatch(found);
         });
     }
 

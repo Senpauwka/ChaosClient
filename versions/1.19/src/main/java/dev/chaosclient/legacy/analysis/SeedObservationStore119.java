@@ -43,6 +43,8 @@ public final class SeedObservationStore119 {
         SHIPWRECK, PILLAGER_OUTPOST, OCEAN_MONUMENT
     }
 
+    public record ObservedStructure(StructureType structure, int chunkX, int chunkZ) {}
+
     public enum Source { MANUAL, CLIENT_OBSERVED }
     public enum Confidence { UNVERIFIED, LOW, MEDIUM, HIGH, VERIFIED }
 
@@ -119,30 +121,53 @@ public final class SeedObservationStore119 {
 
     /** Records a structure start read from an already-loaded client chunk. */
     public synchronized boolean addClientObserved(StructureType structure, int chunkX, int chunkZ) {
-        if (readOnly || structure == null || !validChunk(chunkX) || !validChunk(chunkZ)) return false;
-        for (int i = 0; i < observations.size(); i++) {
-            Observation existing = observations.get(i);
-            if (existing.structure() != structure || existing.chunkX() != chunkX
-                    || existing.chunkZ() != chunkZ) continue;
-            if (existing.source() == Source.CLIENT_OBSERVED) return false;
+        return addClientObservedBatch(List.of(new ObservedStructure(structure, chunkX, chunkZ))) > 0;
+    }
 
-            Observation promoted = new Observation(
-                    existing.id(), structure, chunkX, chunkZ, dimension, GAME_VERSION,
-                    Source.CLIENT_OBSERVED, Confidence.LOW, Instant.now().toEpochMilli());
-            observations.set(i, promoted);
-            if (save()) return true;
-            observations.set(i, existing);
-            return false;
+    /**
+     * Applies all discoveries from one loaded chunk and writes the store only once.
+     * This keeps filesystem work out of the per-structure loop on the client thread.
+     */
+    public synchronized int addClientObservedBatch(List<ObservedStructure> found) {
+        if (readOnly || found == null || found.isEmpty()) return 0;
+        List<Observation> previous = new ArrayList<>(observations);
+        int changed = 0;
+        for (ObservedStructure item : found) {
+            if (item == null || item.structure() == null
+                    || !validChunk(item.chunkX()) || !validChunk(item.chunkZ())) continue;
+
+            int existingIndex = -1;
+            for (int i = 0; i < observations.size(); i++) {
+                Observation existing = observations.get(i);
+                if (existing.structure() == item.structure()
+                        && existing.chunkX() == item.chunkX()
+                        && existing.chunkZ() == item.chunkZ()) {
+                    existingIndex = i;
+                    break;
+                }
+            }
+            if (existingIndex >= 0) {
+                Observation existing = observations.get(existingIndex);
+                if (existing.source() == Source.CLIENT_OBSERVED) continue;
+                observations.set(existingIndex, new Observation(
+                        existing.id(), item.structure(), item.chunkX(), item.chunkZ(),
+                        dimension, GAME_VERSION, Source.CLIENT_OBSERVED, Confidence.LOW,
+                        Instant.now().toEpochMilli()));
+                changed++;
+                continue;
+            }
+            if (observations.size() >= MAX_OBSERVATIONS) break;
+            observations.add(new Observation(
+                    java.util.UUID.randomUUID().toString(), item.structure(),
+                    item.chunkX(), item.chunkZ(), dimension, GAME_VERSION,
+                    Source.CLIENT_OBSERVED, Confidence.LOW, Instant.now().toEpochMilli()));
+            changed++;
         }
-        if (observations.size() >= MAX_OBSERVATIONS) return false;
-        Observation added = new Observation(
-                java.util.UUID.randomUUID().toString(), structure, chunkX, chunkZ,
-                dimension, GAME_VERSION, Source.CLIENT_OBSERVED, Confidence.LOW,
-                Instant.now().toEpochMilli());
-        observations.add(added);
-        if (save()) return true;
-        observations.remove(added);
-        return false;
+        if (changed == 0) return 0;
+        if (save()) return changed;
+        observations.clear();
+        observations.addAll(previous);
+        return 0;
     }
 
     public synchronized boolean remove(String observationId) {

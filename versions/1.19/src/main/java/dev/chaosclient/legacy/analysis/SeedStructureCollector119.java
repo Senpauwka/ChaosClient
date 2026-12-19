@@ -4,6 +4,9 @@ import dev.chaosclient.legacy.modules.Minimap119;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.structure.StructureStart;
+
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.registry.BuiltinRegistries;
 
@@ -19,14 +22,16 @@ public final class SeedStructureCollector119 {
             if (identity == null) return;
             String dimension = world.getRegistryKey().getValue().toString();
             SeedObservationStore119 store = SeedObservationStore119.open(identity, dimension);
+            List<SeedObservationStore119.ObservedStructure> found = new ArrayList<>();
             for (var entry : chunk.getStructureStarts().entrySet()) {
                 StructureStart start = entry.getValue();
                 if (start == null || start.getChildren().isEmpty()) continue;
                 Identifier id = BuiltinRegistries.STRUCTURE.getId(entry.getKey());
                 if (id == null || !"minecraft".equals(id.getNamespace())) continue;
                 SeedObservationStore119.StructureType type = fromPath(id.getPath());
-                if (type != null) store.addClientObserved(type, start.getPos().x, start.getPos().z);
+                if (type != null) found.add(new SeedObservationStore119.ObservedStructure(type, start.getPos().x, start.getPos().z));
             }
+            store.addClientObservedBatch(found);
         });
     }
 
