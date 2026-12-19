@@ -101,12 +101,22 @@ public final class SeedObservationStore264 {
 
     /** Records a structure start read from an already-loaded client chunk. */
     public synchronized boolean addClientObserved(StructureType structure, int chunkX, int chunkZ) {
-        if (readOnly || structure == null || !validChunk(chunkX) || !validChunk(chunkZ)
-                || observations.size() >= MAX_OBSERVATIONS) return false;
-        for (Observation existing : observations) {
-            if (existing.structure() == structure && existing.chunkX() == chunkX
-                    && existing.chunkZ() == chunkZ) return false;
+        if (readOnly || structure == null || !validChunk(chunkX) || !validChunk(chunkZ)) return false;
+        for (int i = 0; i < observations.size(); i++) {
+            Observation existing = observations.get(i);
+            if (existing.structure() != structure || existing.chunkX() != chunkX
+                    || existing.chunkZ() != chunkZ) continue;
+            if (existing.source() == Source.CLIENT_OBSERVED) return false;
+
+            Observation promoted = new Observation(
+                    existing.id(), structure, chunkX, chunkZ, dimension, GAME_VERSION,
+                    Source.CLIENT_OBSERVED, Confidence.LOW, Instant.now().toEpochMilli());
+            observations.set(i, promoted);
+            if (save()) return true;
+            observations.set(i, existing);
+            return false;
         }
+        if (observations.size() >= MAX_OBSERVATIONS) return false;
         Observation added = new Observation(
                 java.util.UUID.randomUUID().toString(), structure, chunkX, chunkZ,
                 dimension, GAME_VERSION, Source.CLIENT_OBSERVED, Confidence.LOW,

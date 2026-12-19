@@ -22,3 +22,5 @@ The finder is deliberately conservative:
 - It uses hashed local storage and sends no data over the network.
 
 This does not yet detect structures by looking at their blocks. It also does not calculate information gain or a seed.
+
+If a user manually entered the same structure and origin chunk before the client discovers it, the automatic observation promotes that existing record to `CLIENT_OBSERVED` with `LOW` confidence. It keeps the record ID and rolls back the promotion if persistence fails. This prevents a manual placeholder from masking a later client-side observation.
