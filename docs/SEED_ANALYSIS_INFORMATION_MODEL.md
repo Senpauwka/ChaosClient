@@ -8,8 +8,9 @@ Define the information-accounting milestone before implementation. This document
 
 The public SeedCrackerX implementation uses a version-specific feature-placement model rather than counting each structure as one point:
 
-- Uniform placement contribution: \(log_2(offset^2)\).
-- Triangular placement contribution: \(log_2(peak^2)\).
+- Uniform placement contribution: \(log_2(offset^2)\). For the reviewed old-structure placement (spacing 32, separation 8), offset is 24 and the contribution is 9.169925 bits.
+- Shipwreck placement (spacing 24, separation 4 in the reviewed version maps) has offset 20 and contributes 8.643856 bits to each applicable pool.
+- Triangular placement contribution: \(log_2(peak^2)\). For the reviewed monument placement (spacing 32, separation 5), peak is 27 and the contribution is 9.509775 bits.
 - Liftable information is accumulated separately from regular information.
 - Pillager outposts contribute to the liftable pool, not the regular pool.
 - Shipwrecks contribute to both the regular and liftable pools.
@@ -19,15 +20,15 @@ Its public documentation describes the following common values and milestones:
 
 | Structure | Regular pool | Liftable pool |
 |---|---:|---:|
-| Igloo | 9 | 9 |
-| Desert Pyramid | 9 | 9 |
-| Jungle Temple | 9 | 9 |
-| Swamp Hut | 9 | 9 |
-| Shipwreck | 8 | 8 |
-| Pillager Outpost | — | 9 |
-| Ocean Monument | 9 | — |
+| Igloo | 9.169925 | 9.169925 |
+| Desert Pyramid | 9.169925 | 9.169925 |
+| Jungle Temple | 9.169925 | 9.169925 |
+| Swamp Hut | 9.169925 | 9.169925 |
+| Shipwreck | 8.643856 | 8.643856 |
+| Pillager Outpost | — | 9.169925 |
+| Ocean Monument | 9.509775 | — |
 
-Common reference milestones: 32 regular bits and 40 liftable bits. These are upstream behavior references, not proof that a Chaos Client adapter has the right constants.
+Common reference milestones: 32 regular bits and 40 liftable bits. These are upstream behavior references, not proof that a Chaos Client adapter has the right constants. The integer values often shown in the public README are rounded descriptions; the reviewed accounting formula produces fractional values and Chaos Client should preserve that precision.
 
 ## Chaos Client counting rules
 

@@ -70,3 +70,16 @@ This review is a behavioral and mathematical reference only. Do not copy upstrea
 4. Calculate each contribution from a version adapter's verified placement model, not from hard-coded per-type labels alone.
 5. If any structure family or target version lacks verified placement data, show progress as unavailable for that subset; do not silently substitute another version's values.
 6. Reaching a bit threshold is only permission to attempt candidate reduction. It is not proof that a seed has been found.
+
+
+### Exact placement parameters reviewed
+
+The historical 1.19 SeedCrackerX 2.13 dependency points to mc_feature commit `ef939c0dd7d66ab1bd290d6aab1e42a12cb3dbf1`; the later 2.16.0 dependency points to `755d3611ac1c499c28289ccca5b738af6a5859b7`. In both reviewed snapshots, the relevant feature model has:
+
+- Old structures: spacing 32, separation 8, uniform offset 24. This covers igloo, desert pyramid, jungle pyramid, swamp hut, and pillager outpost.
+- Shipwreck: version map uses spacing 24, separation 4 from 1.16 onward, offset 20.
+- Monument: spacing 32, separation 5, triangular peak 27.
+
+The formula therefore yields 9.169925 bits for offset 24, 8.643856 bits for offset 20, and 9.509775 bits for peak 27. Pillager outpost remains excluded from the regular pool and included in the liftable pool. These are source-derived model values, not yet validated Chaos Client runtime values.
+
+Caution: the public README currently lists 26.1–26.1.2 against SeedCrackerX 2.16.0, but the 2.16.0 tag's build metadata reports Minecraft 26.2. Treat that published table as a compatibility claim with a metadata discrepancy, not as a substitute for our exact-version fixtures. The 1.19.0 release metadata explicitly targets 1.19.
