@@ -16,7 +16,7 @@ public final class AutoSprintModule extends ClientModule {
             return;
         }
 
-        if (client.player.input.forwardImpulse > 0.0F && !client.player.isShiftKeyDown()) {
+        if (client.options.keyUp.isDown() && !client.player.isShiftKeyDown()) {
             client.player.setSprinting(true);
         }
     }

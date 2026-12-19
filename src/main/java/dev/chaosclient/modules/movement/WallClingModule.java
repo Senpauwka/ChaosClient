@@ -32,7 +32,7 @@ public final class WallClingModule extends ClientModule {
 
         Vec3 velocity = player.getDeltaMovement();
         if (client.options.keyJump.isDown()) {
-            if (repulsionEnabled && player.input.forwardImpulse > 0.0F && cooldown == 0) {
+            if (repulsionEnabled && client.options.keyUp.isDown() && cooldown == 0) {
                 Vec3 away = new Vec3(-velocity.x, 0.0D, -velocity.z);
                 if (away.lengthSqr() < 0.0001D) {
                     Vec3 look = player.getLookAngle();

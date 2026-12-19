@@ -17,7 +17,7 @@ public final class AutoJumpModule extends ClientModule {
         }
 
         if (client.player.onGround()
-                && client.player.input.forwardImpulse > 0.0F
+                && client.options.keyUp.isDown()
                 && !client.player.isShiftKeyDown()) {
             client.player.jumpFromGround();
         }

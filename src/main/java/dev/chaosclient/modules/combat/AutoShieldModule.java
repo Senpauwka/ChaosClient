@@ -90,7 +90,7 @@ public final class AutoShieldModule extends ClientModule {
                 default -> false;
             };
         }
-        return InputConstants.isKeyDown(key.getValue());
+        return InputConstants.isKeyDown(client.getWindow(), key.getValue());
     }
 
     private void releaseForcedUse(Minecraft client) {
