@@ -16,7 +16,7 @@ public final class AutoSprint264 extends ClientModule264 {
             return;
         }
 
-        if (client.player.input.forwardImpulse > 0.0F && !client.player.isShiftKeyDown()) {
+        if (client.options.keyUp.isDown() && !client.player.isShiftKeyDown()) {
             client.player.setSprinting(true);
         }
     }

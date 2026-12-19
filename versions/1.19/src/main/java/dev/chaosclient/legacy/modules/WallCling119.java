@@ -18,6 +18,14 @@ public final class WallCling119 extends LegacyModule {
         super("WallCling", false);
     }
 
+    public boolean isRepulsionEnabled() {
+        return repulsionEnabled;
+    }
+
+    public void setRepulsionEnabled(boolean enabled) {
+        repulsionEnabled = enabled;
+    }
+
     @Override
     protected void onTick(MinecraftClient client) {
         if (kickCooldown > 0) kickCooldown--;
