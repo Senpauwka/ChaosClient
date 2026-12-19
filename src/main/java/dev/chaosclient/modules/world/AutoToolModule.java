@@ -10,6 +10,7 @@ import net.minecraft.world.phys.BlockHitResult;
 public final class AutoToolModule extends ClientModule {
     private int previousSlot = -1;
     private int automaticSlot = -1;
+    private boolean manualOverride;
 
     public AutoToolModule() {
         super(
@@ -45,9 +46,10 @@ public final class AutoToolModule extends ClientModule {
         if (automaticSlot >= 0 && selectedSlot != automaticSlot) {
             previousSlot = -1;
             automaticSlot = -1;
+            manualOverride = true;
         }
 
-        if (bestSlot == selectedSlot) {
+        if (manualOverride || bestSlot == selectedSlot) {
             return;
         }
 
@@ -90,6 +92,7 @@ public final class AutoToolModule extends ClientModule {
     private void restorePreviousSlot(Minecraft client) {
         if (previousSlot < 0) {
             automaticSlot = -1;
+            manualOverride = false;
             return;
         }
 
@@ -100,6 +103,7 @@ public final class AutoToolModule extends ClientModule {
 
         previousSlot = -1;
         automaticSlot = -1;
+        manualOverride = false;
     }
 
     @Override
