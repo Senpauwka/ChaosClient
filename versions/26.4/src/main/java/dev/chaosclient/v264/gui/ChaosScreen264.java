@@ -5,6 +5,7 @@ import dev.chaosclient.v264.config.ClientConfig264;
 import dev.chaosclient.v264.core.ClientModule264;
 import dev.chaosclient.v264.core.ModuleCategory264;
 import dev.chaosclient.v264.modules.Minimap264;
+import dev.chaosclient.v264.analysis.SeedObservationStore264;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
@@ -50,6 +51,15 @@ public final class ChaosScreen264 extends Screen {
                     }).bounds(left + 12 + i * (categoryWidth + 6), top + 54,
                     categoryWidth, 23).build());
         }
+
+        addRenderableWidget(Button.builder(Component.literal("Seed Analysis"), button -> {
+            Minecraft client = Minecraft.getInstance();
+            if (client.level != null && client.player != null) {
+                SeedObservationStore264 store = SeedObservationStore264.open(
+                        Minimap264.seedWorldIdentity(client), client.level.dimension().toString());
+                client.gui.setScreen(new SeedAnalysisScreen264(this, store));
+            }
+        }).bounds(left + panelWidth - 190, top + 12, 132, 24).build());
 
         addRenderableWidget(Button.builder(Component.literal("⚙"), button -> Minecraft.getInstance().gui.setScreen(new ClientSettingsScreen264(this)))
                 .bounds(left + panelWidth - 44, top + 12, 30, 24).build());
