@@ -32,7 +32,7 @@ Chaos Client — Fabric-клиент с отдельными сборками д
 
 - **26.1.2:** 17 зарегистрированных модулей — AutoShield, ProjectileAim, TriggerBot, AutoJump, AutoSprint, WaterWalk, MomentumRoll, WallCling, ChatMacro, Freecam, AutoTool, Coordinates, Direction, Scaffold, ShulkerPeek, Minimap и ContainerTracker. InvMove-подобное движение встроено в настройки клиента.
 - **1.19.0:** соответствующие версии всех 17 модулей, собственные адаптеры карты и трекера, InvMove-подобное движение и отдельный экран Shulker Access.
-- **26.4:** сейчас реализованы Coordinates, Direction, Freecam, InvMove, Minimap, ShulkerPeek и ContainerTracker, а также экран Shulker Access. Не перенесены 11 модулей из набора 26.1.2: AutoShield, ProjectileAim, TriggerBot, AutoJump, AutoSprint, WaterWalk, MomentumRoll, WallCling, ChatMacro, AutoTool и Scaffold. Также впереди полноценный ClickGUI/экран настроек и Seed Analysis.
+- **26.4:** реализованы и зарегистрированы все 17 модулей из набора 26.1.2: AutoShield, ProjectileAim, TriggerBot, AutoJump, AutoSprint, WaterWalk, MomentumRoll, WallCling, ChatMacro, Freecam, AutoTool, Coordinates, Direction, Scaffold, ShulkerPeek, Minimap и ContainerTracker. InvMove вынесен в дополнительный отдельный модуль. Также присутствуют категорийный ClickGUI, переключение модулей, экран настроек, Shulker Access и сбор наблюдений Seed Analysis. Остались проверка полного соответствия поведения модулей, игровые испытания и реализация генерации кандидатов/решателя Seed Analysis. Ни одна версия пока не считается проверенной в игре.
 
 ## Следующие этапы
 

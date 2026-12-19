@@ -232,7 +232,7 @@ public final class ChaosClient264 implements ClientModInitializer {
                     }
                 });
 
-        LOGGER.info("Chaos Client 26.4 foundation initialized with Coordinates, Direction, Minimap, Freecam, InvMove, Shulker and Container Tracker modules");
+        LOGGER.info("Chaos Client 26.4 initialized with {} registered modules", MODULES.all().size());
     }
 
 

@@ -32,7 +32,7 @@ Each target has an independent Gradle project and version-specific Minecraft/Fab
 
 - **26.1.2:** 17 registered modules — AutoShield, ProjectileAim, TriggerBot, AutoJump, AutoSprint, WaterWalk, MomentumRoll, WallCling, ChatMacro, Freecam, AutoTool, Coordinates, Direction, Scaffold, ShulkerPeek, Minimap and ContainerTracker. InvMove-style movement is integrated into the client settings.
 - **1.19.0:** matching version-specific implementations of those 17 modules, plus InvMove-style movement, its own map and tracker adapters, and a dedicated Shulker Access screen.
-- **26.4:** currently has Coordinates, Direction, Freecam, InvMove, Minimap, ShulkerPeek and ContainerTracker, plus the Shulker Access screen. It is still missing 11 modules from the 26.1.2 inventory: AutoShield, ProjectileAim, TriggerBot, AutoJump, AutoSprint, WaterWalk, MomentumRoll, WallCling, ChatMacro, AutoTool and Scaffold. A full ClickGUI/settings interface and Seed Analysis are also outstanding.
+- **26.4:** all 17 modules matching the 26.1.2 inventory are now implemented and registered: AutoShield, ProjectileAim, TriggerBot, AutoJump, AutoSprint, WaterWalk, MomentumRoll, WallCling, ChatMacro, Freecam, AutoTool, Coordinates, Direction, Scaffold, ShulkerPeek, Minimap and ContainerTracker. InvMove is exposed as an additional module. The category-based ClickGUI, module toggles, settings screen, Shulker Access and Seed Analysis observation workflow are present. Remaining work is feature-by-feature parity review, runtime validation and Seed Analysis candidate generation/solving; no target is marked game-tested.
 
 ## Next development priorities
 
