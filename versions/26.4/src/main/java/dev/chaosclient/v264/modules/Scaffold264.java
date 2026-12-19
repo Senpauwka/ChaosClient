@@ -35,7 +35,7 @@ public final class Scaffold264 extends ClientModule264 {
 
         if (client.player == null || client.level == null || client.gameMode == null
                 || client.getConnection() == null || client.gui.screen() != null
-                || client.player.isSpectator() || client.player.hasVehicle()
+                || client.player.isSpectator() || client.player.isPassenger()
                 || client.player.isUsingItem() || client.options.keyUse.isDown()) return;
 
         var player = client.player;
