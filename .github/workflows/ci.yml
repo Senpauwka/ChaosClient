@@ -77,7 +77,7 @@ jobs:
           path: release-assets
           merge-multiple: true
       - name: Remove sources JARs
-        run: find release-assets -type f -name '*-sources.jar' -delete
+        run: find release-assets -type f \( -name '*-sources.jar' -o -name '*-dev.jar' \) -delete
       - name: Verify release assets
         shell: bash
         run: |
