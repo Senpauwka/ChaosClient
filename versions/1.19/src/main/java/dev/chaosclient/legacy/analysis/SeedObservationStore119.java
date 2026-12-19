@@ -59,7 +59,7 @@ public final class SeedObservationStore119 {
      * World identity is hashed before it is used in a filename and is never written to disk.
      * Supply a stable local-world or server identity; do not include a player name or credentials.
      */
-    public static SeedObservationStore open(String worldIdentity, String dimension) {
+    public static SeedObservationStore119 open(String worldIdentity, String dimension) {
         if (worldIdentity == null || worldIdentity.isBlank())
             throw new IllegalArgumentException("World identity must not be blank");
         if (dimension == null || dimension.isBlank())
