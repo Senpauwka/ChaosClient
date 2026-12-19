@@ -10,15 +10,23 @@ import net.minecraft.util.registry.BuiltinRegistries;
 /** Reads structure starts only from chunks that the client has already received. */
 public final class SeedStructureCollector119 {
     private SeedStructureCollector119() {}
+    private static String activeKey;
+    private static SeedObservationStore119 activeStore;
 
     public static void register() {
         ClientChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
             MinecraftClient client = MinecraftClient.getInstance();
-            if (client.world != world || client.player == null) return;
+            if (client.world != world) return;
             String identity = Minimap119.seedWorldIdentity(client);
             if (identity == null) return;
             String dimension = world.getRegistryKey().getValue().toString();
-            SeedObservationStore119 store = SeedObservationStore119.open(identity, dimension);
+            String dimension = dimension;
+            String key = identity + "|" + dimension;
+            if (!key.equals(activeKey)) {
+                activeStore = SeedObservationStore119.open(identity, dimension);
+                activeKey = key;
+            }
+            SeedObservationStore119 store = activeStore;
             for (var entry : chunk.getStructureStarts().entrySet()) {
                 StructureStart start = entry.getValue();
                 if (start == null || start.getChildren().isEmpty()) continue;

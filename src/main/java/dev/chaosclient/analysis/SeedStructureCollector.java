@@ -10,14 +10,22 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 /** Reads structure starts only from chunks that the client has already received. */
 public final class SeedStructureCollector {
     private SeedStructureCollector() {}
+    private static String activeKey;
+    private static SeedObservationStore activeStore;
 
     public static void register() {
         ClientChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
             Minecraft client = Minecraft.getInstance();
-            if (client.level != world || client.player == null) return;
+            if (client.level != world) return;
             String identity = MinimapModule.seedWorldIdentity(client);
             if (identity == null) return;
-            SeedObservationStore store = SeedObservationStore.open(identity, world.dimension().toString());
+            String dimension = world.dimension().toString();
+            String key = identity + "|" + dimension;
+            if (!key.equals(activeKey)) {
+                activeStore = SeedObservationStore.open(identity, dimension);
+                activeKey = key;
+            }
+            SeedObservationStore store = activeStore;
             for (var entry : chunk.getAllStarts().entrySet()) {
                 StructureStart start = entry.getValue();
                 if (start == null || start.getPieces().isEmpty()) continue;

@@ -25,7 +25,9 @@ SeedCrackerX's official version table lists a 1.19–1.19.2 release line and a 2
 
 ## Observation collection
 
-- Collect only structures/chunks the client has already received or loaded; never force-load distant chunks.
+- Collect only structures/chunks the client has already received or loaded; never force-load distant chunks. The first finder reads structure-start records already present in each newly loaded client chunk; it does not scan blocks or infer a structure from its visible footprint.
+- Store the structure's generation-origin chunk from its start record, not the chunk currently loading and not every chunk intersecting the bounding box.
+- Automatically discovered records are tagged `CLIENT_OBSERVED` with `LOW` confidence until independent version-specific checks exist. Only the seven explicitly mapped vanilla structure IDs are accepted; unknown and modded structure IDs are ignored.
 - Allow manual coordinate entry for observations that cannot be recognized automatically.
 - Record structure type, exact generation version, dimension, observed position/chunk, confidence, source, and timestamp.
 - Distinguish a structure's visible bounding box from its true generation origin chunk. Complex structures may span or offset across chunk boundaries.

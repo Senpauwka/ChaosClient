@@ -1,0 +1,24 @@
+# Seed Analysis — loaded-chunk structure discovery
+
+The first automatic finder reads structure-start metadata already present in client chunks. It does not scan blocks, inspect distant chunks, or infer origin coordinates from the visible structure footprint.
+
+Supported vanilla IDs:
+- `minecraft:igloo`
+- `minecraft:desert_pyramid`
+- `minecraft:jungle_temple`
+- `minecraft:swamp_hut`
+- `minecraft:shipwreck`
+- `minecraft:pillager_outpost`
+- `minecraft:ocean_monument`
+
+Each observation stores the origin chunk recorded by the structure start. The currently loading chunk is not assumed to be the origin. Records are tagged `CLIENT_OBSERVED` and `LOW` confidence; they are not solver-ready or verified. Duplicate structure/origin pairs are rejected by the same local store used for manual entries.
+
+The finder is deliberately conservative:
+- It runs only on client chunk-load events.
+- It reads only structure starts contained in that already-loaded chunk.
+- It ignores unknown and non-vanilla structure IDs.
+- It ignores empty structure starts.
+- It caches the active per-world/per-dimension store to avoid reopening and parsing the JSON file for every chunk.
+- It uses hashed local storage and sends no data over the network.
+
+This does not yet detect structures by looking at their blocks. It also does not calculate information gain or a seed.
