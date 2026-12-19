@@ -5,8 +5,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.util.math.Vec3d;
 
 public final class MomentumRoll119 extends LegacyModule {
-    private static final double ROLL_DISTANCE = 2.10;
-    private static final int COOLDOWN_TICKS = 20;
+    private double rollDistance = 2.10;
+    private int configuredCooldownTicks = 20;
     private int cooldown;
 
     public MomentumRoll119() {
@@ -17,6 +17,14 @@ public final class MomentumRoll119 extends LegacyModule {
     protected void onTick(MinecraftClient client) {
         if (cooldown > 0) cooldown--;
     }
+
+    public double getRollDistance() { return rollDistance; }
+
+    public int getConfiguredCooldownTicks() { return configuredCooldownTicks; }
+
+    public void setRollDistance(double value) { rollDistance = Math.max(0.5, Math.min(6.0, value)); }
+
+    public void setConfiguredCooldownTicks(int value) { configuredCooldownTicks = Math.max(0, Math.min(200, value)); }
 
     public void performRoll(MinecraftClient client) {
         if (!isEnabled() || client.player == null || client.world == null
@@ -45,14 +53,14 @@ public final class MomentumRoll119 extends LegacyModule {
 
         Vec3d velocity = player.getVelocity();
         Vec3d horizontal = new Vec3d(
-                velocity.x + direction.x * ROLL_DISTANCE,
+                velocity.x + direction.x * rollDistance,
                 0.0,
-                velocity.z + direction.z * ROLL_DISTANCE
+                velocity.z + direction.z * rollDistance
         );
-        double cap = ROLL_DISTANCE + 0.65;
+        double cap = rollDistance + 0.65;
         if (horizontal.length() > cap) horizontal = horizontal.normalize().multiply(cap);
 
         player.setVelocity(horizontal.x, velocity.y, horizontal.z);
-        cooldown = COOLDOWN_TICKS;
+        cooldown = configuredCooldownTicks;
     }
 }

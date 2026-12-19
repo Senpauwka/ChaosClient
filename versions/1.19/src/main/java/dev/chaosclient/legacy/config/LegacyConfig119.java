@@ -23,10 +23,13 @@ public final class LegacyConfig119 {
         MAINTAIN
     }
 
-    private static final int SCHEMA_VERSION = 4;
+    private static final int SCHEMA_VERSION = 5;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir()
             .resolve("chaosclient").resolve("settings-1.19.json");
+
+    private static double momentumRollDistance = 2.10;
+    private static int momentumRollCooldownTicks = 20;
 
     private static boolean inventoryMovementEnabled = true;
     private static SneakMode inventoryMovementSneakMode = SneakMode.OFF;
@@ -72,6 +75,17 @@ public final class LegacyConfig119 {
 
             if (root.has("features") && root.get("features").isJsonObject()) {
                 JsonObject features = root.getAsJsonObject("features");
+                JsonElement rollDistance = features.get("momentumRollDistance");
+                if (rollDistance != null && rollDistance.isJsonPrimitive()
+                        && rollDistance.getAsJsonPrimitive().isNumber()) {
+                    double value = rollDistance.getAsDouble();
+                    if (Double.isFinite(value)) momentumRollDistance = clamp(value, 0.5, 6.0);
+                }
+                JsonElement rollCooldown = features.get("momentumRollCooldownTicks");
+                if (rollCooldown != null && rollCooldown.isJsonPrimitive()
+                        && rollCooldown.getAsJsonPrimitive().isNumber()) {
+                    momentumRollCooldownTicks = clamp(rollCooldown.getAsInt(), 0, 200);
+                }
                 JsonElement movement = features.get("inventoryMovementEnabled");
                 if (movement != null && movement.isJsonPrimitive()
                         && movement.getAsJsonPrimitive().isBoolean()) {
@@ -113,6 +127,28 @@ public final class LegacyConfig119 {
             System.err.println("[Chaos Client] Could not load settings; original file preserved: "
                     + exception.getMessage());
         }
+    }
+
+    public static double getMomentumRollDistance() { return momentumRollDistance; }
+
+    public static int getMomentumRollCooldownTicks() { return momentumRollCooldownTicks; }
+
+    public static void setMomentumRollDistance(double value, LegacyModuleManager modules) {
+        momentumRollDistance = clamp(value, 0.5, 6.0);
+        save(modules);
+    }
+
+    public static void setMomentumRollCooldownTicks(int value, LegacyModuleManager modules) {
+        momentumRollCooldownTicks = clamp(value, 0, 200);
+        save(modules);
+    }
+
+    private static double clamp(double value, double min, double max) {
+        return Math.max(min, Math.min(max, value));
+    }
+
+    private static int clamp(int value, int min, int max) {
+        return Math.max(min, Math.min(max, value));
     }
 
     public static boolean isInventoryMovementEnabled() {
@@ -192,6 +228,8 @@ public final class LegacyConfig119 {
             root.add("modules", savedModules);
 
             JsonObject features = new JsonObject();
+            features.addProperty("momentumRollDistance", momentumRollDistance);
+            features.addProperty("momentumRollCooldownTicks", momentumRollCooldownTicks);
             features.addProperty("inventoryMovementEnabled", inventoryMovementEnabled);
             features.addProperty("inventoryMovementSneakMode", inventoryMovementSneakMode.name());
             features.addProperty("inventoryMovementAllowModdedScreens", inventoryMovementAllowModdedScreens);
