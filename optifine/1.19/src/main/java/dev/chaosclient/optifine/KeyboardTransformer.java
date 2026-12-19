@@ -13,7 +13,8 @@ public final class KeyboardTransformer implements ClassFileTransformer {
   try {
    ClassNode node = new ClassNode(); new ClassReader(bytes).accept(node, 0);
    for (MethodNode method : node.methods) if (TARGET_METHOD.equals(method.name) && TARGET_DESC.equals(method.desc)) {
-    InsnList hook = new InsnList(); hook.add(new VarInsnNode(Opcodes.ILOAD, 2)); hook.add(new VarInsnNode(Opcodes.ILOAD, 4));
+    // Instance method: this=0, long window=1-2, key=3, scancode=4, action=5, modifiers=6.
+    InsnList hook = new InsnList(); hook.add(new VarInsnNode(Opcodes.ILOAD, 3)); hook.add(new VarInsnNode(Opcodes.ILOAD, 5));
     hook.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "dev/chaosclient/optifine/Bootstrap", "onKey", "(II)V", false));
     method.instructions.insert(hook); ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS); node.accept(writer); transformed = true;
     Bootstrap.log("SUCCESS: injected key hook into " + className + "." + TARGET_METHOD + TARGET_DESC); return writer.toByteArray();
