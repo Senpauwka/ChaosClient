@@ -1,6 +1,8 @@
 package dev.chaosclient.gui;
 
 import dev.chaosclient.ChaosClient;
+import dev.chaosclient.analysis.SeedObservationStore;
+import dev.chaosclient.modules.world.MinimapModule;
 import dev.chaosclient.core.ClientModule;
 import dev.chaosclient.core.ModuleCategory;
 import net.minecraft.client.Minecraft;
@@ -28,6 +30,14 @@ public final class ChaosScreen extends Screen {
                 selectedCategory=category;refresh();
             }).bounds(left+12+i*(categoryWidth+6),top+54,categoryWidth,23).build());
         }
+        addRenderableWidget(Button.builder(Component.literal("Seed Analysis"),b->{
+            Minecraft client = Minecraft.getInstance();
+            if (client.level != null && client.player != null) {
+                SeedObservationStore store = SeedObservationStore.open(
+                        MinimapModule.seedWorldIdentity(client), client.level.dimension().toString());
+                client.setScreen(new SeedAnalysisScreen(this, store));
+            }
+        }).bounds(left+pw-190,top+12,132,25).build());
         addRenderableWidget(Button.builder(Component.literal("⚙"),b->Minecraft.getInstance().setScreen(new ClientSettingsScreen(this)))
                 .bounds(left+pw-48,top+12,32,25).build());
         List<ClientModule> modules=ChaosClient.MODULES.getModules(selectedCategory);
