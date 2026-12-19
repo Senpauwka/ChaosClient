@@ -2,6 +2,9 @@ package dev.chaosclient.legacy.gui;
 
 import dev.chaosclient.legacy.ChaosClient119;
 import dev.chaosclient.legacy.config.LegacyConfig119;
+import dev.chaosclient.legacy.analysis.SeedObservationStore119;
+import dev.chaosclient.legacy.modules.Minimap119;
+import net.minecraft.client.MinecraftClient;
 import dev.chaosclient.legacy.core.LegacyModule;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
@@ -44,6 +47,19 @@ public final class ChaosScreen119 extends Screen {
         int row = 22;
         int buttonWidth = 98;
         int buttonHeight = 20;
+
+        addDrawableChild(new ButtonWidget(width / 2 - 100, top - 24, 200, 20,
+                Text.literal("Seed Analysis"), button -> {
+            MinecraftClient client = MinecraftClient.getInstance();
+            if (client.world != null && client.player != null) {
+                String worldIdentity = Minimap119.seedWorldIdentity(client);
+                if (worldIdentity != null) {
+                    SeedObservationStore119 store = SeedObservationStore119.open(
+                            worldIdentity, client.world.getRegistryKey().getValue().toString());
+                    client.setScreen(new SeedAnalysisScreen119(this, store));
+                }
+            }
+        }));
 
         sprintButton = addDrawableChild(new ButtonWidget(left, top, buttonWidth, buttonHeight,
                 label("AutoSprint"), button -> toggle("AutoSprint")));
