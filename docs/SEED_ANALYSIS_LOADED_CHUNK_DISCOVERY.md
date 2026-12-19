@@ -11,7 +11,7 @@ Supported vanilla IDs:
 - `minecraft:pillager_outpost`
 - `minecraft:ocean_monument`
 
-Each observation stores the origin chunk recorded by the structure start. The currently loading chunk is not assumed to be the origin. Records are tagged `CLIENT_OBSERVED` and `LOW` confidence; they are not solver-ready or verified. Duplicate structure/origin pairs are rejected by the same local store used for manual entries.
+Each observation stores the origin chunk recorded by the structure start (`getPos` on 1.19.0, `getChunkPos` on modern targets). The currently loading chunk is not assumed to be the origin. Records are tagged `CLIENT_OBSERVED` and `LOW` confidence; they are not solver-ready or verified. Duplicate structure/origin pairs are rejected by the same local store used for manual entries.
 
 The finder is deliberately conservative:
 - It runs only on client chunk-load events.

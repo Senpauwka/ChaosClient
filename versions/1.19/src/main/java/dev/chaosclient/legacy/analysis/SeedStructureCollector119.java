@@ -32,7 +32,7 @@ public final class SeedStructureCollector119 {
                 Identifier id = BuiltinRegistries.STRUCTURE.getId(entry.getKey());
                 if (id == null || !"minecraft".equals(id.getNamespace())) continue;
                 SeedObservationStore119.StructureType type = fromPath(id.getPath());
-                if (type != null) store.addClientObserved(type, chunk.getPos().x, chunk.getPos().z);
+                if (type != null) store.addClientObserved(type, start.getPos().x, start.getPos().z);
             }
         });
     }

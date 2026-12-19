@@ -28,7 +28,7 @@ Open the main Chaos Client menu while inside a world and choose **Seed Analysis*
 
 1. Enter a world containing a generated structure from the supported list and approach it until its origin chunk is received by the client.
 2. Open Seed Analysis and confirm the matching structure appears with `CLIENT_OBSERVED` source and `LOW` confidence.
-3. Confirm the saved chunk coordinates match the structure-start origin chunk, not an adjacent chunk that merely intersects the visible structure.
+3. Confirm the saved chunk coordinates match the structure-start origin chunk, not an adjacent chunk that merely intersects the visible structure. The collector reads the origin position from the `StructureStart` object itself.
 4. Move through an area with no supported structures; no observation should be added.
 5. Re-enter or reload an already visited chunk; the same structure must not be duplicated.
 6. Confirm no distant chunk is force-loaded and no structure outside received chunks is discovered.
