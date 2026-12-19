@@ -18,6 +18,8 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HexFormat;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.List;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -30,6 +32,7 @@ public final class SeedObservationStore264 {
     public static final String GAME_VERSION = "26.4";
     private static final int SCHEMA = 1;
     private static final int MAX_OBSERVATIONS = 4096;
+    private static final long MAX_STORE_BYTES = 2L * 1024L * 1024L;
     private static final int MAX_CHUNK_COORDINATE = 1_875_000;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final int MAX_CACHED_STORES = 32;
@@ -168,6 +171,11 @@ public final class SeedObservationStore264 {
     private void load() {
         if (!Files.isRegularFile(file)) return;
         try {
+            // Refuse oversized local files before allocating their full contents.
+            if (Files.size(file) > MAX_STORE_BYTES) {
+                readOnly = true;
+                return;
+            }
             JsonObject root = JsonParser.parseString(
                     Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
             if (!root.has("schema") || root.get("schema").getAsInt() != SCHEMA
@@ -177,6 +185,7 @@ public final class SeedObservationStore264 {
                 readOnly = true;
                 return;
             }
+            Set<String> seenIds = new HashSet<>();
             for (JsonElement element : root.getAsJsonArray("observations")) {
                 Observation item = GSON.fromJson(element, Observation.class);
                 if (!valid(item)) {
@@ -184,10 +193,11 @@ public final class SeedObservationStore264 {
                     observations.clear();
                     return;
                 }
-                boolean duplicate = observations.stream().anyMatch(old ->
+                boolean duplicateLocation = observations.stream().anyMatch(old ->
                         old.structure() == item.structure() && old.chunkX() == item.chunkX()
                                 && old.chunkZ() == item.chunkZ());
-                if (duplicate || observations.size() >= MAX_OBSERVATIONS) {
+                boolean duplicateId = !seenIds.add(item.id());
+                if (duplicateLocation || duplicateId || observations.size() >= MAX_OBSERVATIONS) {
                     readOnly = true;
                     observations.clear();
                     return;
