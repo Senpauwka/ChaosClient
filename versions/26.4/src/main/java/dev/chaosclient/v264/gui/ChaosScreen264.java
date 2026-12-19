@@ -55,9 +55,12 @@ public final class ChaosScreen264 extends Screen {
         addRenderableWidget(Button.builder(Component.literal("Seed Analysis"), button -> {
             Minecraft client = Minecraft.getInstance();
             if (client.level != null && client.player != null) {
-                SeedObservationStore264 store = SeedObservationStore264.open(
-                        Minimap264.seedWorldIdentity(client), client.level.dimension().toString());
-                client.gui.setScreen(new SeedAnalysisScreen264(this, store));
+                String worldIdentity = Minimap264.seedWorldIdentity(client);
+                if (worldIdentity != null) {
+                    SeedObservationStore264 store = SeedObservationStore264.open(
+                            worldIdentity, client.level.dimension().toString());
+                    client.gui.setScreen(new SeedAnalysisScreen264(this, store));
+                }
             }
         }).bounds(left + panelWidth - 190, top + 12, 132, 24).build());
 
