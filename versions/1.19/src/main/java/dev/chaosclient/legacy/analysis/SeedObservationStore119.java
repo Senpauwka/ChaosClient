@@ -89,26 +89,37 @@ public final class SeedObservationStore119 {
             if (existing.structure() == structure && existing.chunkX() == chunkX
                     && existing.chunkZ() == chunkZ) return false;
         }
-        observations.add(new Observation(
+        Observation added = new Observation(
                 java.util.UUID.randomUUID().toString(), structure, chunkX, chunkZ,
                 dimension, GAME_VERSION, Source.MANUAL, Confidence.UNVERIFIED,
-                Instant.now().toEpochMilli()));
-        save();
-        return true;
+                Instant.now().toEpochMilli());
+        observations.add(added);
+        if (save()) return true;
+        observations.remove(added);
+        return false;
     }
 
     public synchronized boolean remove(String observationId) {
         if (readOnly || observationId == null) return false;
-        boolean removed = observations.removeIf(item -> observationId.equals(item.id()));
-        if (removed) save();
-        return removed;
+        int index = -1;
+        for (int i = 0; i < observations.size(); i++) {
+            if (observationId.equals(observations.get(i).id())) { index = i; break; }
+        }
+        if (index < 0) return false;
+        Observation removed = observations.remove(index);
+        if (save()) return true;
+        observations.add(index, removed);
+        return false;
     }
 
     /** Clears only this world's current dimension. Caller must obtain UI confirmation first. */
     public synchronized boolean clear() {
         if (readOnly) return false;
+        List<Observation> previous = new ArrayList<>(observations);
         observations.clear();
-        return save();
+        if (save()) return true;
+        observations.addAll(previous);
+        return false;
     }
 
     private void load() {
@@ -117,6 +128,8 @@ public final class SeedObservationStore119 {
             JsonObject root = JsonParser.parseString(
                     Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
             if (!root.has("schema") || root.get("schema").getAsInt() != SCHEMA
+                    || !root.has("gameVersion") || !GAME_VERSION.equals(root.get("gameVersion").getAsString())
+                    || !root.has("dimension") || !dimension.equals(root.get("dimension").getAsString())
                     || !root.has("observations") || !root.get("observations").isJsonArray()) {
                 readOnly = true;
                 return;
