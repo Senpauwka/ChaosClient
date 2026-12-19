@@ -20,7 +20,6 @@ public final class SeedStructureCollector119 {
             String identity = Minimap119.seedWorldIdentity(client);
             if (identity == null) return;
             String dimension = world.getRegistryKey().getValue().toString();
-            String dimension = dimension;
             String key = identity + "|" + dimension;
             if (!key.equals(activeKey)) {
                 activeStore = SeedObservationStore119.open(identity, dimension);
