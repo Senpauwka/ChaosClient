@@ -492,6 +492,12 @@ public final class Minimap264 extends ClientModule264 {
     }
 
     public static String seedWorldIdentity(Minecraft client) {
+        if (client == null || client.level == null) return null;
+        if (client.isLocalServer()) {
+            if (client.getSingleplayerServer() == null) return null;
+        } else if (client.getCurrentServer() == null) {
+            return null;
+        }
         return worldKey(client);
     }
 
