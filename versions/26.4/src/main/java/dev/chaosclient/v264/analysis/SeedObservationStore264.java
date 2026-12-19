@@ -49,7 +49,7 @@ public final class SeedObservationStore264 {
     private final List<Observation> observations = new ArrayList<>();
     private boolean readOnly;
 
-    private SeedObservationStore(Path file, String dimension) {
+    private SeedObservationStore264(Path file, String dimension) {
         this.file = file;
         this.dimension = dimension;
         load();
@@ -70,7 +70,7 @@ public final class SeedObservationStore264 {
         Path file = FabricLoader.getInstance().getConfigDir()
                 .resolve("chaosclient").resolve("seed-analysis")
                 .resolve(GAME_VERSION).resolve(worldHash + "-" + dimensionHash + ".json");
-        return new SeedObservationStore(file, dimension);
+        return new SeedObservationStore264(file, dimension);
     }
 
     public synchronized List<Observation> observations() {
