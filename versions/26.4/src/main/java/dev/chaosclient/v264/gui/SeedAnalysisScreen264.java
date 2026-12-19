@@ -119,14 +119,14 @@ public final class SeedAnalysisScreen264 extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor graphics) {
         int panelWidth = Math.min(500, width - 24);
         int left = (width - panelWidth) / 2;
         int top = Math.max(12, (height - 370) / 2);
         graphics.fill(0, 0, width, height, 0xD9000000);
         graphics.fill(left, top, left + panelWidth, top + 370, 0xF0111118);
         graphics.fill(left, top, left + panelWidth, top + 3, 0xFFFF304F);
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
 
         graphics.text(font, "SEED ANALYSIS  /  " + SeedObservationStore264.GAME_VERSION,
                 left + 18, top + 16, 0xFFFFFFFF, true);
