@@ -202,10 +202,16 @@ public final class SeedObservationStore264 {
     }
 
     private boolean valid(Observation item) {
+        // Confidence is provenance, not a user-editable flag. Until a verified finder
+        // exists, only the states produced by the collector and manual UI are accepted.
+        boolean allowedConfidence = item != null && (
+                (item.source() == Source.MANUAL && item.confidence() == Confidence.UNVERIFIED)
+                || (item.source() == Source.CLIENT_OBSERVED && item.confidence() == Confidence.LOW));
         return item != null && item.id() != null && !item.id().isBlank()
                 && item.structure() != null && item.source() != null
-                && item.confidence() != null && validChunk(item.chunkX())
-                && validChunk(item.chunkZ()) && dimension.equals(item.dimension())
+                && item.confidence() != null && allowedConfidence
+                && validChunk(item.chunkX()) && validChunk(item.chunkZ())
+                && dimension.equals(item.dimension())
                 && GAME_VERSION.equals(item.gameVersion())
                 && item.observedAtEpochMillis() > 0;
     }
