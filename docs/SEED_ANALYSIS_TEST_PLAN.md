@@ -33,11 +33,14 @@ Open the main Chaos Client menu while inside a world and choose **Seed Analysis*
 5. Re-enter or reload an already visited chunk; the same structure must not be duplicated.
 6. Confirm no distant chunk is force-loaded and no structure outside received chunks is discovered.
 7. Confirm unknown or modded structure IDs are ignored rather than guessed.
+8. Add a manual observation while the collector is already active, then approach a different supported structure. Confirm both entries remain after the automatic observation is saved; the collector and screen must share the same in-memory store.
+9. Manually add the exact structure and origin chunk that the collector later discovers. Confirm the existing record is promoted to `CLIENT_OBSERVED` / `LOW` without creating a duplicate or changing its record ID.
 
 ## Integrity checks
 
 - A damaged or incompatible file must open read-only and remain untouched.
 - A failed disk write must not leave the in-memory list claiming that an add/remove/clear operation succeeded.
+- Opening the same world/dimension store from the screen and collector must return the same cached instance; cache eviction must not leave the collector writing through an obsolete snapshot.
 - The storage path must be under the local Fabric config directory and include the exact game version.
 - Raw world identity is hashed before it is used in the filename and is not written into the JSON payload.
 - The UI must not display a calculated seed or claim that a manual observation is verified.
