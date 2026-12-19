@@ -3,7 +3,7 @@ package dev.chaosclient.v264.analysis;
 import dev.chaosclient.v264.modules.Minimap264;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents;
 import net.minecraft.client.Minecraft;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 
@@ -29,10 +29,10 @@ public final class SeedStructureCollector264 {
             for (var entry : chunk.getAllStarts().entrySet()) {
                 StructureStart start = entry.getValue();
                 if (start == null || start.getPieces().isEmpty()) continue;
-                Identifier id = BuiltInRegistries.STRUCTURE.getKey(entry.getKey());
+                Identifier id = client.level.registryAccess().lookupOrThrow(Registries.STRUCTURE).getKey(entry.getKey());
                 if (id == null || !"minecraft".equals(id.getNamespace())) continue;
                 SeedObservationStore264.StructureType type = fromPath(id.getPath());
-                if (type != null) store.addClientObserved(type, chunk.getPos().x, chunk.getPos().z);
+                if (type != null) store.addClientObserved(type, chunk.getPos().x(), chunk.getPos().z());
             }
         });
     }
