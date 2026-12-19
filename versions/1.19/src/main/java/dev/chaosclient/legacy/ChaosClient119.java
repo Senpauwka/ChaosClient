@@ -1,5 +1,6 @@
 package dev.chaosclient.legacy;
 
+import dev.chaosclient.legacy.analysis.SeedStructureCollector119;
 import dev.chaosclient.legacy.config.LegacyConfig119;
 import dev.chaosclient.legacy.core.LegacyModule;
 import dev.chaosclient.legacy.core.LegacyModuleManager;
@@ -64,6 +65,7 @@ public final class ChaosClient119 implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        SeedStructureCollector119.register();
         MODULES.register(new Freecam119());
         MODULES.register(new ContainerTracker119());
         MODULES.register(new Minimap119());

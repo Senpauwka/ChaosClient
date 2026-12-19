@@ -44,8 +44,8 @@ Open the main Chaos Client menu while inside a world and choose **Seed Analysis*
 
 ## Current limitations
 
-Only the first five entries are visible at once; the underlying store can hold up to 4,096 observations. Pagination/search is a later UI improvement. Loaded-chunk structure-start discovery is implemented for the seven mapped vanilla structure IDs. Visual/block-based recognition, candidate generation, information accounting, and exact seed solving are not implemented in this milestone.
+Only the first five entries are visible at once; use Previous/Next to browse the remaining observations. The underlying store can hold up to 4,096 observations. Loaded-chunk structure-start discovery is implemented for the seven mapped vanilla structure IDs and is registered during client initialization in all three targets. Visual/block-based recognition, candidate generation, information accounting, and exact seed solving are not implemented in this milestone.
 
 ## Build and runtime status
 
-Run the repository CI for Java 17 / Minecraft 1.19.0 and Java 25 / Minecraft 26.1.2 and 26.4. CI compilation is not a substitute for in-game testing.
+Run the repository CI for Java 17 / Minecraft 1.19.0 and Java 25 / Minecraft 26.1.2 and 26.4. Confirm the collector is registered at client startup for each target. CI compilation is not a substitute for in-game testing.

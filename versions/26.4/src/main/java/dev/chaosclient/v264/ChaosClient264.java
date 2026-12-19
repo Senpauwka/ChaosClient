@@ -1,5 +1,6 @@
 package dev.chaosclient.v264;
 
+import dev.chaosclient.v264.analysis.SeedStructureCollector264;
 import dev.chaosclient.v264.config.ClientConfig264;
 import dev.chaosclient.v264.core.ClientModule264;
 import dev.chaosclient.v264.core.ModuleManager264;
@@ -66,6 +67,7 @@ public final class ChaosClient264 implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        SeedStructureCollector264.register();
         MODULES.register(new Coordinates264());
         MODULES.register(new Direction264());
         MODULES.register(new Freecam264());

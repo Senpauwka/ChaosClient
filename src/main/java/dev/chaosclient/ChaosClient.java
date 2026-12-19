@@ -1,5 +1,6 @@
 package dev.chaosclient;
 
+import dev.chaosclient.analysis.SeedStructureCollector;
 import com.mojang.blaze3d.platform.InputConstants;
 import dev.chaosclient.core.ClientModule;
 import dev.chaosclient.core.ModuleManager;
@@ -59,6 +60,7 @@ public final class ChaosClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        SeedStructureCollector.register();
         MODULES.register(new FreecamModule());
         MODULES.register(new ProjectileAimModule());
         MODULES.register(new TriggerBotModule());

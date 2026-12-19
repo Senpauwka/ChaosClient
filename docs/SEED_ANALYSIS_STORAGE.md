@@ -43,12 +43,13 @@ Supported initial structure labels: igloo, desert pyramid, jungle temple, swamp 
 
 ## Current boundary
 
-This commit adds the storage/model API only. It does **not** yet collect structures automatically, expose the manual-entry screen, calculate information bits, or solve seeds. Those features must be layered on after UI integration and exact-version generation validation. In particular, 26.4 must not inherit 26.1.2 structure constants without independent fixtures.
+The local store, manual-entry screen, review/removal/confirmed-clear controls, pagination, and loaded-chunk structure-start collector are implemented for all three targets. The collector is registered during each target's client initialization. It reads only received chunks and records the origin chunk from the structure-start metadata with `LOW` confidence. These behaviors still require in-game runtime testing.
+
+Information-bit accounting, candidate generation, and exact seed solving are not implemented. In particular, 26.4 must not inherit 26.1.2 generation constants without independent fixtures.
 
 ## Next implementation steps
 
-1. Add a dedicated Seed Analysis screen with manual structure type and chunk X/Z entry.
-2. Connect the active world/dimension lifecycle to the correct store and show the observation list.
-3. Add review/removal and confirmed clear controls.
-4. Add safe recognition of structures in already-loaded chunks.
-5. Build exact-version test fixtures before information accounting or candidate solving.
+1. Runtime-test collection, persistence, duplicate handling, and world/dimension isolation on each exact target version.
+2. Build known-seed fixtures for each structure family and target version.
+3. Add version-specific plausibility checks and information accounting only after the fixtures are verified.
+4. Implement a bounded, cancellable local solver and independent candidate verification.
