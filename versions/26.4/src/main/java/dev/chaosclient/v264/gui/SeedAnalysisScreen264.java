@@ -105,7 +105,7 @@ public final class SeedAnalysisScreen264 extends Screen {
         graphics.fill(0, 0, width, height, 0xD9000000);
         graphics.fill(left, top, left + panelWidth, top + 334, 0xF0111118);
         graphics.fill(left, top, left + panelWidth, top + 3, 0xFFFF304F);
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+        super.extractRenderState(graphics);
         graphics.text(font, "SEED ANALYSIS  /  " + SeedObservationStore264.GAME_VERSION,
                 left + 18, top + 16, 0xFFFFFFFF, true);
         graphics.text(font, "World: " + store.dimension(), left + 18, top + 37, 0xFFB8B8C0, false);
