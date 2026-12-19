@@ -1,0 +1,103 @@
+name: Publish Chaos Client downloads
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build Minecraft ${{ matrix.minecraft }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - minecraft: "1.19.0"
+            project_dir: "versions/1.19"
+            java: "17"
+            gradle: "7.5.1"
+            artifact: "chaos-client-minecraft-1.19.0"
+            jar_path: "versions/1.19/build/libs/*.jar"
+          - minecraft: "26.1.2"
+            project_dir: "."
+            java: "25"
+            gradle: "9.7.1"
+            artifact: "chaos-client-minecraft-26.1.2"
+            jar_path: "build/libs/*.jar"
+          - minecraft: "26.4"
+            project_dir: "versions/26.4"
+            java: "25"
+            gradle: "9.8.0"
+            artifact: "chaos-client-minecraft-26.4"
+            jar_path: "versions/26.4/build/libs/*.jar"
+    defaults:
+      run:
+        working-directory: ${{ matrix.project_dir }}
+    steps:
+      - name: Checkout selected branch
+        uses: actions/checkout@v4
+      - name: Set up Java ${{ matrix.java }}
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - name: Set up Gradle ${{ matrix.gradle }}
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: ${{ matrix.gradle }}
+      - name: Build mod
+        run: gradle --no-daemon clean build --stacktrace
+      - name: Upload versioned JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            ${{ matrix.jar_path }}
+            !**/*-sources.jar
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish one download page
+    runs-on: ubuntu-latest
+    needs: build
+    if: ${{ needs.build.result == 'success' }}
+    steps:
+      - name: Download all three JARs
+        uses: actions/download-artifact@v4
+        with:
+          pattern: chaos-client-minecraft-*
+          path: release-assets
+          merge-multiple: true
+      - name: Verify release assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Release files:"
+          find release-assets -maxdepth 2 -type f -name '*.jar' -print
+          count=$(find release-assets -maxdepth 2 -type f -name '*.jar' | wc -l)
+          test "$count" -eq 3
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-build-${{ github.run_number }}
+          name: Chaos Client — test build #${{ github.run_number }}
+          prerelease: true
+          draft: false
+          generate_release_notes: false
+          body: |
+            Automated test build for all supported Minecraft versions.
+
+            Built from branch: `work/multiversion-foundation`
+            Commit: `${{ github.sha }}`
+
+            Downloads:
+            - Minecraft 1.19.0 — Java 17
+            - Minecraft 26.1.2 — Java 25
+            - Minecraft 26.4 — Java 25
+
+            These are test builds, not a stable release. Runtime testing is still required.
+          files: release-assets/*.jar
