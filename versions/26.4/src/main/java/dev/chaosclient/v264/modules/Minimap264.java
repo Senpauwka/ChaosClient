@@ -228,6 +228,31 @@ public final class Minimap264 extends ClientModule264 {
         lastCenter = playerPosition;
     }
 
+    private String nearestWaypointInfo(Minecraft client) {
+        if (client.player == null || waypoints.isEmpty()) return null;
+        Waypoint nearest = null;
+        double bestDistanceSquared = Double.MAX_VALUE;
+        int playerX = client.player.getBlockX();
+        int playerZ = client.player.getBlockZ();
+        for (Waypoint waypoint : waypoints) {
+            double dx = waypoint.x() - playerX;
+            double dz = waypoint.z() - playerZ;
+            double distanceSquared = dx * dx + dz * dz;
+            if (distanceSquared < bestDistanceSquared) {
+                bestDistanceSquared = distanceSquared;
+                nearest = waypoint;
+            }
+        }
+        if (nearest == null) return null;
+        double dx = nearest.x() - playerX;
+        double dz = nearest.z() - playerZ;
+        double bearing = (Math.toDegrees(Math.atan2(dx, -dz)) + 360.0D) % 360.0D;
+        String[] directions = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+        String name = nearest.name().length() > 18 ? nearest.name().substring(0, 18) : nearest.name();
+        return name + " • " + Math.round(Math.sqrt(bestDistanceSquared)) + "m • "
+                + directions[(int) Math.floor((bearing + 22.5D) / 45.0D) % 8];
+    }
+
     public void renderHud(GuiGraphicsExtractor graphics, Minecraft client) {
         if (!isEnabled() || client.level == null || client.player == null || texture == null) {
             return;
@@ -239,6 +264,10 @@ public final class Minimap264 extends ClientModule264 {
         graphics.text(client.font,
                 client.player.getBlockX() + "  " + client.player.getBlockZ(),
                 x, y + SIZE + 3, 0xFFE6E6E6, true);
+        String waypointInfo = nearestWaypointInfo(client);
+        if (waypointInfo != null) {
+            graphics.text(client.font, waypointInfo, x, y + SIZE + 15, 0xFFFFD60A, true);
+        }
     }
 
     public void renderFullMap(GuiGraphicsExtractor graphics, Minecraft client,

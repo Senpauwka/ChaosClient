@@ -285,6 +285,31 @@ public final class Minimap119 extends LegacyModule {
         }
     }
 
+    private static String nearestWaypointInfo(MinecraftClient client) {
+        if (instance == null || client.player == null || instance.waypoints.isEmpty()) return null;
+        Waypoint nearest = null;
+        double bestDistanceSquared = Double.MAX_VALUE;
+        int playerX = client.player.getBlockPos().getX();
+        int playerZ = client.player.getBlockPos().getZ();
+        for (Waypoint waypoint : instance.waypoints) {
+            double dx = waypoint.x() - playerX;
+            double dz = waypoint.z() - playerZ;
+            double distanceSquared = dx * dx + dz * dz;
+            if (distanceSquared < bestDistanceSquared) {
+                bestDistanceSquared = distanceSquared;
+                nearest = waypoint;
+            }
+        }
+        if (nearest == null) return null;
+        double dx = nearest.x() - playerX;
+        double dz = nearest.z() - playerZ;
+        double bearing = (Math.toDegrees(Math.atan2(dx, -dz)) + 360.0D) % 360.0D;
+        String[] directions = {"N", "NE", "E", "SE", "S", "SW", "W", "NW"};
+        String name = nearest.name().length() > 18 ? nearest.name().substring(0, 18) : nearest.name();
+        return name + " • " + Math.round(Math.sqrt(bestDistanceSquared)) + "m • "
+                + directions[(int) Math.floor((bearing + 22.5D) / 45.0D) % 8];
+    }
+
     public static void renderHud(MatrixStack matrices) {
         if (instance == null || !instance.isEnabled()) {
             return;
@@ -302,6 +327,11 @@ public final class Minimap119 extends LegacyModule {
         client.textRenderer.drawWithShadow(matrices,
                 client.player.getBlockPos().getX() + "  " + client.player.getBlockPos().getZ(),
                 x, y + MAP_SIZE + 3, 0xFFE6E6E6);
+        String waypointInfo = nearestWaypointInfo(client);
+        if (waypointInfo != null) {
+            client.textRenderer.drawWithShadow(matrices, waypointInfo,
+                    x, y + MAP_SIZE + 15, 0xFFFFD60A);
+        }
     }
 
     public static void renderFullMap(MatrixStack matrices, int x, int y, int size) {

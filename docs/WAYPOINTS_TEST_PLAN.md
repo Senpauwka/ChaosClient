@@ -1,15 +1,16 @@
 # Persistent world waypoints — runtime test plan
 
-Targets: Minecraft 26.1.2 and 1.19.0. Minecraft 26.4 receives an independent port and checklist after its client foundation is implemented.
+Targets: Minecraft 1.19.0, 26.1.2, and 26.4.
 
 ## Add, display, and remove
 1. Join a single-player world and open the fullscreen map with F8.
-2. Press B. Verify a yellow marker named "Waypoint 1" appears at the player's exact X/Y/Z.
+2. Press Insert. Verify a yellow marker named "Waypoint 1" appears at the player's exact X/Y/Z.
 3. Move away, pan the map, and verify the marker remains at the correct relative world position.
 4. Zoom through 1, 2, 4, and 8 blocks per pixel; verify the marker position scales with the map.
 5. Return within 64 blocks of the waypoint and press Delete. Verify the nearest waypoint is removed.
 6. Press Delete while farther than 64 blocks; verify no waypoint is removed.
 7. Add two waypoints at different positions and verify both remain independently visible.
+10. Verify the minimap HUD guides toward the nearest waypoint with its name, horizontal distance, and one of eight compass directions; move around the waypoint and confirm the direction updates correctly.
 8. Try adding a duplicate at the same block position; verify no duplicate is created.
 9. Add waypoints up to the configured cap; verify additional additions are safely rejected.
 
@@ -24,6 +25,8 @@ Targets: Minecraft 26.1.2 and 1.19.0. Minecraft 26.4 receives an independent por
 
 ## Regression
 - Minimap and fullscreen map remain non-pausing.
+- Insert adds a waypoint consistently in all three versions and does not trigger another module's keybind.
+- The nearest-waypoint HUD direction uses world compass bearings (N/NE/E/SE/S/SW/W/NW), and distance is horizontal.
 - Existing pan, zoom, Home reset, F8 close, and HUD map behavior remain unchanged.
 - No chunks are force-loaded for waypoint rendering.
 - No network request or remote storage is used.

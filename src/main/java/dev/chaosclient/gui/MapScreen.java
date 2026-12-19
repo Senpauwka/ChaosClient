@@ -127,7 +127,7 @@ public final class MapScreen extends Screen {
     public boolean keyPressed(KeyEvent event) {
         int keyCode = event.key();
         Minecraft client = Minecraft.getInstance();
-        if (keyCode == GLFW.GLFW_KEY_B) {
+        if (keyCode == GLFW.GLFW_KEY_INSERT) {
             minimap.addWaypoint(client);
             return true;
         }
