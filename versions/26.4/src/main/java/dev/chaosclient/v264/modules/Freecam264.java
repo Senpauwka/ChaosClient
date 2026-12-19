@@ -42,7 +42,6 @@ public final class Freecam264 extends ClientModule264 {
 
         detachedCamera.setNoGravity(true);
         detachedCamera.setInvisible(true);
-        detachedCamera.setInvulnerable(true);
         detachedCamera.setPos(player.getX(),
                 player.getEyeY() - detachedCamera.getEyeHeight(), player.getZ());
         detachedCamera.setYRot(player.getYRot());
