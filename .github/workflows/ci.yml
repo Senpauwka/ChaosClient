@@ -62,6 +62,34 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+
+  build-optifine-bootstrap:
+    name: Build standalone OptiFine 1.19.0 bootstrap (Java 17)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Set up Gradle 8.10.2
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.10.2"
+      - name: Build and smoke-test standalone OptiFine hook
+        working-directory: optifine/1.19
+        run: gradle --no-daemon clean agentSmokeTest
+      - name: Upload experimental OptiFine bootstrap
+        uses: actions/upload-artifact@v4
+        with:
+          name: chaos-client-optifine-1.19-bootstrap
+          path: optifine/1.19/build/libs/chaos-client-optifine-1.19-0.1.0.jar
+          if-no-files-found: error
+          retention-days: 30
+
   publish:
     name: Publish one download page
     runs-on: ubuntu-latest
